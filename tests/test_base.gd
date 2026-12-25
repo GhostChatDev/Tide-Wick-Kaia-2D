@@ -28,6 +28,7 @@ func _again() -> void:
 	held = 0
 	game.start()
 	room = game.room
+	room.fight.on = false                  # no waves while a test looks
 	hero = room.hero
 	hero.control = func() -> int: return held
 	await frames(5)
@@ -35,13 +36,13 @@ func _again() -> void:
 
 ## The bodies can be painted, the sheets are baked from them as they are now, and every picture the rules ask for is there.
 func _drawn() -> void:
-	for who: String in ["hero", "foe"]:
+	for who: String in ["hero", "watch", "lamp"]:
 		var body := DrwBody.open("res://game/%s_body.gd" % who)
 		var art := SprSheet.open("res://art/%s" % who)
 		check(body.problems().is_empty() and art.problems.is_empty(), "%s_body.gd can be painted and art/%s opens %s %s" % [who, who, body.problems(), art.problems])
 		check(art.made_from == body.mark(), "art/%s shows %s_body.gd as it is now (if not: bake it again, the first lines of that file say how)" % [who, who])
 		check(art.missing.is_empty(), "%s: a picture for everything so far %s" % [who, art.missing])
-		var high: int = hero.size.y if who == "hero" else int(GameData.FOE.size.y)
+		var high: int = hero.size.y if who == "hero" else int(GameData.FOES[who].size.y)
 		check(absf(art.height_px - high) < high * 0.35, "%s: drawn about as tall (%d px) as its size in data.gd (%d)" % [who, art.height_px, high])
 	var sheet := SprSheet.open("res://art/hero")
 	var gone := hero.feel.attacks.values().filter(func(a: ActAttack) -> bool: return not sheet.has(a.clip, "active")).map(func(a: ActAttack) -> String: return a.clip)
@@ -75,7 +76,9 @@ func _answers() -> void:
 		check(absf(thing.speed[-1] - speed) > 0.0005, "a hit near it makes the %s swing" % thing.kind)
 	FxFeel.of(hero).lit.emit(hero.position, 1.0)
 	check(room.place._pulse.w > 0.0, "the light of a great blow runs over the stones")
-	check(room.foes.all(func(f: GameFoe) -> bool: return f.look_body().material is ShaderMaterial) and hero.look_body().material is ShaderMaterial, "hero and foes stand in the light of the place")
+	room.add_foe(hero.position + Vector2(100, 0), "watch")
+	room.add_foe(hero.position + Vector2(-100, 0), "lamp")
+	check(room.foes.size() == 2 and room.foes.all(func(f: GameFoe) -> bool: return f.look_body().material is ShaderMaterial) and hero.look_body().material is ShaderMaterial, "hero and foes stand in the light of the place")
 	await _again()
 
 

@@ -1,68 +1,79 @@
 class_name GameRoom
 extends Node2D
-## The room from GameData.ROOM: walls, foes, the light at the goal, and the buttons that are shown to whoever needs them. Behind it stands the place
-## (place.gd, baked into art/place): one light that also falls on hero, foes and walls, and lamps, cloth, dust and water that answer every blow.
+## The room from GameData.ROOM: walls, Kaia, the fight (fight.gd) and what a fight feels like: style, slow motion, the dodge view. Behind it stands
+## the place (place.gd, baked into art/place): one light that also falls on Kaia, foes and walls, and lamps, cloth, rain and water that answer blows.
 
 var place := StgRoom.open(GameData.PLACE)
 var map: ActMap
 var hero: GameHero
 var camera: ActCamera
 var foes: Array[GameFoe] = []
-var coins: GameCoins
-var goal: Vector2
-var front := Node2D.new()              # before the walls
+var fight: GameFight
+var style := GameStyle.new()
+var view3d: GameDodgeView
+var front := Node2D.new()             # before the walls
 var clock: int = 0
 var teaches: bool = false             # shows the buttons of HINTS: while somebody plays
-var _learned: Dictionary = {}          # letters of HINTS that he has done
-var _shown: String = ""                # the one over his head
+var _learned: Dictionary = {}          # letters of HINTS that she has done
+var _shown: String = ""                # the one over her head
+var _shot_parts: Array[String] = []
 
 
 func _init() -> void:
 	map = ActMap.make(GameData.ROOM, GameData.TILE)
 	map.colours.merge({"wood": place.colour(8), "spike": place.colour(7)}, true)
 	map.painter = _tile
-	goal = map.spawn("G")
 	hero = _who()
 	camera = ActCamera.new()
-	front.draw.connect(_draw_front.bind(front))
 	add_child(place)
 	add_child(map)
 	add_child(front)
-	for at: Vector2 in map.spawns.get("f", []):
-		foes.append(GameFoe.make_at(at))
-	coins = GameCoins.new(map.spawns.get("o", []), hero)
-	add_child(coins)
 	var juice := ActJuice.new()
-	juice.numbers = false              # the counter in the corner says enough
-	for n: Node in foes + [hero, ActShots.new(), juice, camera]:
+	juice.numbers = false
+	for n: Node in [hero, ActShots.new(), juice, camera]:
 		add_child(n)
+	add_child(GameWick.new(hero))
+	fight = GameFight.new(self)
+	add_child(fight)
+	view3d = GameDodgeView.new(camera, place)
+	add_child(view3d)
 
 
 func _ready() -> void:
 	ActStep.reset()
-	for f in foes:
-		f.place(f.position)
 	hero.place(map.spawn("P"))
 	camera.follow(hero)
-	for who: Node2D in foes + [hero] + map.get_children().filter(func(n: Node) -> bool: return not n is StaticBody2D):      # of the map what is seen
+	for who: Node2D in [hero] + map.get_children().filter(func(n: Node) -> bool: return not n is StaticBody2D):      # of the map what is seen
 		place.light_on(who)
 	FxFeel.of(hero).lit.connect(place.answer)              # a great blow: light runs over the stones
 	hero.moved.connect(_felt)
+	hero.dashed.connect(func(_kind: String) -> void: view3d.start(hero.dash_dir, hero.dash_len))
+	hero.dodged_perfectly.connect(_perfect_dodge)
+	hero.deflected.connect(_deflect)
+	hero.connected_hit.connect(_scored)
+	hero.was_hurt.connect(func(_damage: int) -> void: style.hurt())
 
 
-## Another kind of game may bring a hero with rules of his own.
+## Another kind of game may bring a hero with rules of her own.
 func _who() -> GameHero:
 	return GameHero.new()
 
 
-## Whoever touches the flame is there, also in the middle of a jump.
-func reached() -> bool:
-	return hero.st != "dead" and Rect2i(hero.box()).intersects(Rect2i(Vector2i(goal) - Vector2i(14, 52), Vector2i(28, 52)))
+## A foe in the room, behind Kaia, in the light of the place.
+func add_foe(at: Vector2, which: String = "watch") -> GameFoe:
+	var f := GameFoe.make_at(at, which)
+	add_child(f)
+	move_child(f, hero.get_index())
+	f.place(at)
+	f.st = "move"
+	place.light_on(f)
+	foes.append(f)
+	return f
 
 
-## What a kind of game counts beside coins and foes, for the corner of the picture and for the end. "" for nothing.
+## What the corner of the picture says about the fight.
 func tells() -> String:
-	return ""
+	return "WAVE %d/%d" % [fight.wave, GameData.WAVES.size()] if fight.wave > 0 else ""
 
 
 func foes_left() -> int:
@@ -71,17 +82,48 @@ func foes_left() -> int:
 
 func _physics_process(_delta: float) -> void:
 	clock += 1
-	front.queue_redraw()
+	if ActStep.running():
+		style.step()
 	_teach()
 
 
 ## Every other blow and every landing: lamps and cloth swing, dust flies, a ring on the wet ground.
 func _felt(what: String, how: Dictionary) -> void:
-	if what == "hit" or (what == "land" and how.weight >= 2):
+	if what == "hit" or (what == "land" and how.weight >= 2) or what == "shot":
 		place.answer(how.get("at", hero.position), 0.45 if what == "hit" else 0.3)
 
 
-## The buttons of GameData.HINTS over his head, those of the nearest letter that he has not done yet.
+## A good parry: a blow fills its posture at once; a bullet goes back and does it there.
+func _deflect(from: Node, hit: Dictionary) -> void:
+	style.score("parry" if hit.get("kind", "") != "shot" else "reflect", not hero.on_floor)
+	if from is GameFoe and hit.get("kind", "") != "shot":
+		(from as GameFoe).parried_by()
+	ActJuice.burst(hit.get("at", hero.middle()), 12, Color.WHITE)
+
+
+## A dodge that would have been a hit: time slows, Wick marks who struck.
+func _perfect_dodge(from: Node) -> void:
+	ActStep.slow(GameData.DODGE.slow_steps, GameData.DODGE.slow_speed)
+	style.score("dodge")
+	if from is GameFoe:
+		(from as GameFoe).mark()
+	ActJuice.burst(hero.middle(), 10, GameData.COLOURS.wick)
+	SndBox.play("catch", hero.position, 0.0)
+
+
+## A blow or shot that hit: the style meter. Last Light: slow motion and a look at it.
+func _scored(move: String, result: String) -> void:
+	if result != "hit":
+		return
+	style.score(move, not hero.on_floor)
+	if move == "last_light":
+		ActStep.slow(GameData.LAST_LIGHT.slow_steps, GameData.LAST_LIGHT.slow_speed)
+		ActJuice.flash(0.45, GameData.COLOURS.light)
+		camera.compose(hero.middle() + Vector2(hero.facing * 40, 0), Vector2(0.5, 0.56), 8)
+		get_tree().create_timer(0.9, false, true).timeout.connect(func() -> void: camera.let_go(24))
+
+
+## The buttons of GameData.HINTS over her head, those of the nearest letter that she has not done yet.
 func _teach() -> void:
 	var now := [hero.st, hero.state().clip, hero.attack.name if hero.attack != null else ""]
 	var nearest := GameData.TILE * 7.0
@@ -115,28 +157,3 @@ func _tile(canvas: Node2D, m: ActMap, cell: Vector2i, kind: int, at: Vector2) ->
 		canvas.draw_rect(Rect2(at, Vector2(t, 3)), place.colour(5))
 		canvas.draw_rect(Rect2(at, Vector2(t, 1)), place.colour(7))
 	return true
-
-
-## A round light of whole px, flat, without a soft edge.
-func _disc(c: CanvasItem, middle: Vector2, r: float, colour: Color) -> void:
-	for y in range(-int(r), int(r), 4):
-		var half := floorf(sqrt(maxf(r * r - (y + 2.0) * (y + 2.0), 0.0)) / 4.0) * 4.0
-		c.draw_rect(Rect2((middle + Vector2(-half, y)).round(), Vector2(half * 2.0, 4)), colour)
-
-
-## The flame of the goal in its bowl, slow sparks in its light.
-func _draw_front(c: Node2D) -> void:
-	var col := GameData.COLOURS
-	for r: float in [60.0, 32.0]:
-		_disc(c, goal - Vector2(0, 26), r + sin(clock * 0.05) * 3.0, Color(col.light, 0.10))
-	c.draw_rect(Rect2(goal + Vector2(-14, -8), Vector2(28, 8)), place.colour(2))
-	c.draw_rect(Rect2(goal + Vector2(-14, -8), Vector2(28, 2)), place.colour(6))
-	var high := roundf(sin(clock * 0.06) * 3.0)
-	for part: Array in [[13.0, Color(col.goal, 0.35)], [9.0, col.goal], [4.0, Color.WHITE]]:
-		var r: float = part[0]
-		for y in range(-int(r * 2.0), int(r), 2):                # a drop: narrow at the top, and it flickers
-			var half := roundf(r * sqrt(maxf(1.0 - pow(y / r, 2.0), 0.0)) if y > 0 else r * (1.0 + y / (r * 2.0)))
-			c.draw_rect(Rect2(roundf(goal.x + sin(clock * 0.25 + y * 0.3) * (-y / 14.0 if y < 0 else 0.0)) - half, goal.y - 26.0 + high + y, half * 2.0, 2), part[1])
-	for i in 12:
-		var life := fmod(clock * 0.004 + i * 0.37, 1.0)
-		c.draw_rect(Rect2((goal + Vector2(sin(i * 5.1 + life * 3.0) * 48.0, -10.0 - life * 130.0)).round(), Vector2(2, 2)), Color(col.goal, 1.0 - life))

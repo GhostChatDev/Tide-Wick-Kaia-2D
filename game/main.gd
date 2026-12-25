@@ -13,12 +13,11 @@ var view := ActPixelView.new(GameData.PICTURE)
 var hud := GameHud.new()
 var room: GameRoom
 var clock: int = 0                   # steps of this run
-var combo: int = 0
-var combo_left: int = 0
 var menu: Array[String] = ["GO ON", "START AGAIN", "SOUND", "MUSIC", "LESS MOTION"]
 var menu_at: int = 0
 var settings: Dictionary = {"SOUND": 8, "MUSIC": 6, "LESS MOTION": 0}      # volumes 0..10
 var _rested: int = 0                  # steps since the last change of mode
+var _full: bool = false               # the thumbs have the LIGHT button
 
 
 func _ready() -> void:
@@ -46,7 +45,8 @@ func _ready() -> void:
 	hud.game = self
 	view.hud.add_child(hud)
 	if not OS.has_feature("web") or JavaScriptBridge.get_interface("window").RemiPage == null:      # the page of Remi Studio has its own buttons for thumbs
-		TchPad.begin({"play": {"move": "cross", "buttons": GameData.THUMBS}, "menu": {"move": "cross", "buttons": [["A", "OK"]]}})
+		TchPad.begin({"play": {"move": "cross", "buttons": GameData.THUMBS}, "play_full": {"move": "cross", "buttons": GameData.THUMBS_FULL},
+			"menu": {"move": "cross", "buttons": [["A", "OK"]]}})
 		TchPad.use("off")
 	build()
 	if GameData.MUSIC != "":
@@ -83,12 +83,13 @@ func build() -> void:
 	view.world.add_child(room)
 	room.hero.control = func() -> int: return 0        # waits on the title
 	room.hero.connected_hit.connect(func(move: String, result: String) -> void:
-		if result == "hit":
-			combo = combo + 1 if combo_left > 0 else 1
-			combo_left = 60
-			if move in GameData.FEEL.signature:
-				SndBand.finale(1.2, ""))                 # the music stops for it and comes back on the bar
+		if result == "hit" and move in GameData.FEEL.signature:
+			SndBand.finale(1.2, ""))                 # the music stops for it and comes back on the bar
 	room.hero.died.connect(func() -> void: _end(Mode.LOST, "ko"))
+	room.fight.won.connect(func() -> void:
+		if mode == Mode.PLAY:
+			_end(Mode.WON, "level_up")
+			SndBand.sting("won"))
 
 
 func _room() -> GameRoom:
@@ -98,8 +99,8 @@ func _room() -> GameRoom:
 func start() -> void:
 	if mode != Mode.TITLE:
 		build()
+	room.fight.on = true
 	clock = 0
-	combo_left = 0
 	SndBox.play("select")
 	_go_on()
 
@@ -108,6 +109,7 @@ func _go_on() -> void:
 	mode = Mode.PLAY
 	_rested = 0
 	TchPad.use("play")
+	_full = false
 	get_tree().paused = false
 	room.hero.control = ActInput.read
 	room.teaches = true
@@ -132,24 +134,28 @@ func _end(how: Mode, sound: String) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	clock += int(mode != Mode.PAUSE and mode != Mode.WON)
-	combo_left = maxi(combo_left - int(ActStep.running()), 0)
+	clock += int(mode == Mode.PLAY)
 	_rested += 1
+	if mode == Mode.PLAY:
+		_buttons()
 	ActHint.pad = ActHint.pad or TchPad.on()           # the hints show the round buttons that lie under the thumbs
 	var jump := Input.is_action_just_pressed("act_jump")
 	var pause := Input.is_action_just_pressed("game_pause")
 	match mode:
-		Mode.PLAY:
-			if room.reached():
-				ActJuice.burst(room.goal - Vector2(0, 36), 60, GameData.COLOURS.goal)
-				_end(Mode.WON, "level_up")
-				SndBand.sting("won")
-			elif pause:
-				_hold()
+		Mode.PLAY when pause: _hold()
+		Mode.PLAY: pass
 		Mode.PAUSE when pause: _go_on()
 		Mode.PAUSE: _menu(jump)
 		_ when jump: start()
 	hud.queue_redraw()
+
+
+## A broken foe: one button more for the thumbs, gone when it is over.
+func _buttons() -> void:
+	var full := room.hero.broken_foe != null
+	if full != _full:
+		_full = full
+		TchPad.use("play_full" if full else "play")
 
 
 func _menu(chosen: bool) -> void:

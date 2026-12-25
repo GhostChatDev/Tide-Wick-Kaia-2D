@@ -18,6 +18,7 @@ func look_for(move: String) -> void:
 func _ready() -> void:
 	super()
 	start()
+	room.fight.on = false                             # no waves here
 	room.teaches = false                              # no buttons over his head
 	ActJuice.calm = false
 	var hero := room.hero
@@ -27,14 +28,12 @@ func _ready() -> void:
 	if _move in AWAY:
 		return
 	var up: bool = _move == "air" or (_move in hero.feel.air_chain and not _move in hero.feel.chain)
-	straw = GameFoe.make_at(hero.position)
-	room.add_child(straw)
-	room.move_child(straw, hero.get_index())           # behind the hero, as in the game
-	room.place.light_on(straw)
+	straw = room.add_foe(hero.position)
 	var high := minf(hero.size.y * 2.1, hero.feel.jump_height * 1.1)      # as high as a foe flies whom a lift has thrown, but never out of reach of his jump
 	straw.place(hero.position + Vector2(roundi(hero.size.y * 0.95), -roundi(high) if up else 0))
 	straw.data.merge({"speed": 0.0, "poise": 0, "guard": false, "touch": false, "sight": 0}, true)
 	straw.hp = 9999
+	straw.posture.most = 1000000.0
 	straw.rest_left = 9999
 	if up:
 		var pull: float = straw.data.pull

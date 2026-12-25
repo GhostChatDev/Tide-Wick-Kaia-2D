@@ -21,7 +21,7 @@ func run() -> void:
 	await _short_pictures()
 	await _hints()
 	await _foe()
-	await _there()
+	await _won()
 	DirAccess.remove_absolute(GameMain.settings_file)
 
 
@@ -30,6 +30,7 @@ func _again() -> void:
 	held = 0
 	game.start()
 	room = game.room
+	room.fight.on = false                  # no waves while a test looks
 	hero = room.hero
 	hero.control = func() -> int: return held
 	await frames(5)
@@ -39,18 +40,23 @@ func _data() -> void:
 	check(ActMap.problems(GameData.ROOM).is_empty(), "the room can be read %s" % [ActMap.problems(GameData.ROOM)])
 	check(GameData.feel().problems().is_empty(), "every blow is whole and every name in the chains exists %s" % [GameData.feel().problems()])
 	check(GameData.HERO.specials.keys().all(func(key: String) -> bool: return key in ActHands.SPECIAL), "specials: only %s are buttons" % [ActHands.SPECIAL.keys()])
-	check(ActPattern.problems(GameData.FOE.pattern).is_empty(), "the foe's attack is one a player can see coming %s" % [ActPattern.problems(GameData.FOE.pattern)])
+	for who: String in GameData.FOES:
+		var moves: Array = GameData.FOES[who].moves + ([GameData.FOES[who].near_move] if GameData.FOES[who].has("near_move") else [])
+		check(moves.all(func(p: Dictionary) -> bool: return ActPattern.problems(p).is_empty() and int(p.warn) >= 20 and int(p.warn) <= 34),
+			"every attack of '%s' warns 20 to 34 steps before it strikes" % who)
+	check(GameData.WAVES.all(func(wave: Array) -> bool: return wave.all(func(who: String) -> bool: return GameData.FOES.has(who))), "every foe of WAVES is in FOES")
 	var tiles := Vector2i(GameData.ROOM[0].length(), GameData.ROOM.size()) * GameData.TILE
 	check(tiles.x >= GameData.PICTURE.x and tiles.y >= GameData.PICTURE.y, "the room fills the picture: ROOM is %s px, PICTURE %s" % [tiles, GameData.PICTURE])
 	var map := ActMap.make(GameData.ROOM)
-	check(map.spawns.has("G") and map.spawns.has("f") and map.spawns.has("1"), "the room has a goal G, a foe f and marks for the bot")
+	check(map.spawns.has("P") and map.spawns.get("f", []).size() >= GameData.WAVES.reduce(func(n: int, w: Array) -> int: return maxi(n, w.size()), 0),
+		"the room has a place P for her and a place f for every foe of the largest wave")
 	map.free()
 
 
 ## Everything fills the picture, whatever its size: here the one of the game and a larger one.
 func _picture() -> void:
 	var seen := Rect2(Vector2(room.camera.corner), room.get_viewport_rect().size)
-	check(seen.grow(-8.0).has_point(room.goal), "the goal is on the first picture")
+	check(seen.grow(-8.0).has_point(hero.position), "she is on the first picture")
 	check(game.view.small.size == GameData.PICTURE and room.camera.view().size == GameData.PICTURE, "the picture has the size that GameData says")
 	check(room.place.view == Rect2i(room.camera.corner, GameData.PICTURE), "the place behind fills it, wherever the camera is (if not: bake it again, see place.gd): %s" % room.place.view)
 	check(game.view.fills, "the picture fills every window, not only those of a whole multiple of its size")
@@ -150,8 +156,7 @@ func _short_pictures() -> void:
 
 func _foe() -> void:
 	await _again()
-	var foe := room.foes[0]
-	foe.place(hero.position + Vector2(hero.size.y, 0))
+	var foe := room.add_foe(hero.position + Vector2(hero.size.y, 0), "watch")
 	foe.rest_left = 0
 	var warned := 0
 	var hp := hero.hp
@@ -164,21 +169,25 @@ func _foe() -> void:
 	check(warned >= 15 and SndBox.count("warn") == 1 and hero.hp < hp, "the foe warns for %d steps, one can hear it, then it hurts who stands there" % warned)
 	foe.take({"damage": 999, "dir": 1})
 	await frames(int(foe.data.dead_steps) + 20)
-	check(not is_instance_valid(foe) and room.foes_left() == room.foes.size() - 1, "a beaten foe is gone")
+	check(not is_instance_valid(foe) and room.foes_left() == 0, "a beaten foe is gone")
 
 
-## Whoever touches the flame is there, also in the middle of a jump, and nothing takes it away again.
-func _there() -> void:
+## Every wave comes, one after the other; the fight is won when the last foe of the last one is gone, and nothing takes it away again.
+func _won() -> void:
 	await _again()
-	var hero := game.room.hero
-	hero.place(game.room.goal - Vector2(0, 130))
-	hero.go("air")
-	hero.vel = Vector2.ZERO
-	await frames(2)
-	check(game.mode == GameMain.Mode.PLAY and not hero.on_floor, "above the flame nothing is won yet")
-	for i in 60:
+	room.fight.on = true
+	var came: Array[int] = []
+	for i in 60 * 60:
 		await physics_frame
+		for f: Variant in room.foes:
+			if is_instance_valid(f) and f.st != "dead":
+				if not f.get_instance_id() in came:
+					came.append(f.get_instance_id())
+					check(game.mode == GameMain.Mode.PLAY and not room.fight.done, "with a foe left nothing is won")
+				f.take({"damage": 999, "dir": 1})
 		if game.mode != GameMain.Mode.PLAY:
 			break
-	check(game.mode == GameMain.Mode.WON and not hero.on_floor, "touching the flame wins, before he stands")
+	var all: int = GameData.WAVES.reduce(func(n: int, w: Array) -> int: return n + w.size(), 0)
+	check(came.size() == all and room.fight.wave == GameData.WAVES.size(), "all %d foes of %d waves came: %d" % [all, GameData.WAVES.size(), came.size()])
+	check(game.mode == GameMain.Mode.WON and room.fight.done, "when the last one is gone the fight is won")
 	check(hero.take({"damage": 99, "dir": 1}) == "miss" and hero.hp > 0 and game.mode == GameMain.Mode.WON, "and who has won is not hurt any more")
