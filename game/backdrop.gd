@@ -1,6 +1,6 @@
 class_name GameBackdrop
 extends Node2D
-## The painted cave behind everything: three pictures from tools/backdrop.py, each going slower than the fighters, so it has depth. Only picture.
+## The painted clock hall behind everything: three pictures from tools/backdrop.py, each going slower than the fighters, so it has depth. Only picture.
 ## The numbers are those of the painter: depth (0 stands still, 1 goes with the camera), and the margin left and right.
 
 const DEPTH: Dictionary = {"sky": 0.06, "far": 0.2, "mid": 0.45}

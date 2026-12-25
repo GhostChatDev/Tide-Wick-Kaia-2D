@@ -1,12 +1,12 @@
 extends RefCounted
-## What lives in the cave: the light that falls on everybody, the lamps and weeds that hang and swing when somebody lands or strikes, and motes in
-## the air. The painted cave itself (sunset, drowned city, rocks, crystals) is tools/backdrop.py, shown by game/backdrop.gd.
+## What lives in the clock hall: the light that falls on everybody, the lamps and weeds that hang and swing when somebody lands or strikes, and motes in
+## the air. The painted hall itself (sunset, city, clock, windows) is tools/backdrop.py, shown by game/backdrop.gd.
 ## Bake it for the game, a second, then import. Again after a change here, of PICTURE or of ROOM in data.gd:
 ##   godot --headless -s kit/stage/tools/stage.gd -- place=res://game/place.gd out=res://art/place
 ##   godot --headless --import
 
 const RAMPS: Dictionary = {
-	"air": ["#0b0818", "#140e28", "#1e143a", "#2b1c4e", "#3a2662", "#4c3274", "#654284", "#8a5a90", "#c4849a", "#f4c4a8"],      # the rock of the walls; the light in the air
+	"air": ["#0b0c1a", "#121829", "#1a263a", "#243a4c", "#31525e", "#477072", "#6c9488", "#a8bc9c", "#dcd8b0", "#f4e8c0"],      # the stone of the hall; the light in the air
 	"sun": ["#4a2440", "#8a3c44", "#cc6434", "#f89c3c", "#ffd05c", "#fff0b8"],                                                   # the sunset on everybody, and lamp light
 	"cloth": ["#0a1c24", "#10333a", "#1a5254", "#2c7a6c", "#52a888"]}                                                            # the weeds that hang
 const TILE: int = GameData.TILE

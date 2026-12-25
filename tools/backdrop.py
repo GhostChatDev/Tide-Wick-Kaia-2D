@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Paints the backdrop: a flooded sea cave under Ossen that opens onto a sunset over the drowned city. Our own painting, made by code.
+"""Paints the backdrop: the flooded clock hall of Ossen's harbour tower. Tall arched windows onto a sunset over the drowned city, a great amber
+clock, brass wheels, and through the broken roof the night, the moon and the clock towers. Our own painting, made by code.
     python3 tools/backdrop.py            writes art/back/sky.png, far.png, mid.png      (needs Pillow and numpy)
     godot --headless --import
 Everything is drawn in picture px (480 x 270, one px of the game each) with a few tones and ordered dithering, so it stays pixel art.
@@ -97,211 +98,248 @@ def moved(mask, dx, dy):
     return out
 
 
-def jagged(points, rough, seed, step=6):
-    """A ragged outline along the points."""
-    rng = np.random.default_rng(seed)
-    out = []
-    for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]):
-        n = max(int(math.hypot(x1 - x0, y1 - y0) / step), 1)
-        for i in range(n):
-            t = i / n
-            out.append((x0 + (x1 - x0) * t + rng.uniform(-rough, rough), y0 + (y1 - y0) * t + rng.uniform(-rough, rough)))
-    return out
+STONE = rgb("0b0c1a", "121829", "1a263a", "243a4c", "31525e", "477072", "6c9488", "a8bc9c", "dcd8b0")
+WARM = rgb("5a2234", "943c34", "d06a30", "f8a040", "ffd474", "fff0b8")
+BRASS = rgb("26140c", "4a2a10", "7c4e1a", "b07c26", "e0ac3c", "ffd870", "fff0b8")
+GLASS = rgb("5a1c12", "983a16", "d8661e", "f8942a", "ffbc48", "ffdc80", "fff2bc")
 
 
-def stone(layer, mask, ramp, rim, sun_x, seed, base=0.42):
-    """Paints rock: streaked from top to bottom as water runs down it, darker inward, a lit rim on the side that looks at the sun."""
-    streak = fbm(layer, 5, 46, seed, 3)
-    lump = fbm(layer, 34, 28, seed + 9, 4)
-    shade = base + (streak - 0.5) * 1.1 + (lump - 0.5) * 0.9
-    for d, k in ((3, 0.10), (8, 0.08), (16, 0.08)):          # nearer to its lower edge it catches light off the water
-        shade = shade + k * (mask & ~moved(mask, 0, -d))
-    layer.put(mask, layer.tones(shade, ramp))
-    toward = np.where(layer.x < sun_x, -1, 1)
-    side = np.where(toward < 0, mask & ~moved(mask, -3, 0), mask & ~moved(mask, 3, 0))
-    under = mask & ~moved(mask, 0, -2)
-    lit = (side | under) & (streak > 0.36)
-    near = np.clip(1.15 - np.abs(layer.x - sun_x) / 300, 0.15, 1)
-    layer.put(lit, layer.tones(near * (0.55 + lump * 0.7), rim))
-    layer.put((mask & ~moved(mask, 0, 1)) & (lump > 0.55), layer.tones(near * 0.5, rim))
-
-
-def spike(layer, x, top, length, wide, seed, up=False):
-    """A stalactite from the roof, or with up a stalagmite from below."""
-    rng = np.random.default_rng(seed)
-    way = -1 if up else 1
-    left, right = [], []
-    n = max(int(length / 7), 3)
-    lean = rng.uniform(-0.08, 0.08)
-    for i in range(n + 1):
-        t = i / n
-        half = wide / 2 * (1 - t) ** 0.85 + 0.6
-        mid = x + lean * length * t + rng.uniform(-1.6, 1.6)
-        left.append((mid - half + rng.uniform(-1.2, 1.2), top + way * length * t))
-        right.append((mid + half + rng.uniform(-1.2, 1.2), top + way * length * t))
-    return layer.poly(left + right[::-1])
-
-
-def crystal(layer, x, y, high, wide, lean, ramp):
-    """A crystal with three faces: dark, middle, bright, and a white edge."""
-    a, tip = math.radians(lean), None
-    dx, dy = math.sin(a), -math.cos(a)
-    nx, ny = -dy, dx
-    tip = (x + dx * high, y + dy * high)
-    shoulder = high * 0.74
-    pts = [(x - nx * wide / 2, y - ny * wide / 2), (x + dx * shoulder - nx * wide / 2, y + dy * shoulder - ny * wide / 2), tip,
-           (x + dx * shoulder + nx * wide / 2, y + dy * shoulder + ny * wide / 2), (x + nx * wide / 2, y + ny * wide / 2)]
-    whole = layer.poly(pts)
-    layer.put(whole, ramp[1])
-    layer.put(layer.poly([pts[0], pts[1], tip, (x + dx * shoulder, y + dy * shoulder), (x, y)]), ramp[2])
-    layer.put(layer.poly([(x + nx * wide / 6, y + ny * wide / 6), (x + dx * shoulder + nx * wide / 6, y + dy * shoulder + ny * wide / 6), tip, pts[3], pts[4]]), ramp[0])
-    layer.put(whole & ~moved(whole, 1, 0), ramp[3])
-
-
-def cluster(layer, x, y, ramp, size=1.0, seed=1):
-    rng = np.random.default_rng(seed)
-    layer.glow(x, y - 8 * size, 34 * size, ramp[2], 0.45)
-    for i, lean in enumerate((-48, 34, -22, 14, -4)):
-        crystal(layer, x + (i - 2) * 3.2 * size + rng.uniform(-2, 2), y + rng.uniform(-1, 2), (9 + i * 3.4) * size * rng.uniform(0.8, 1.1),
-                (3.6 + i * 0.5) * size, lean + rng.uniform(-7, 7), ramp)
-
-
-CYAN = rgb("12506e", "1f8fa8", "66e0dc", "e4fff6")
-VIOLET = rgb("3b2068", "7a3fa8", "d281e0", "ffe4ff")
-GOLD = rgb("7a3a14", "d07a1c", "ffc24a", "fff0b8")
-
-
-# ------------------------------------------------------------------------------------------------ the sunset
+# ------------------------------------------------------------------------------------------------ night above, sunset below
 
 def sky():
     s = Layer("sky")
     everywhere = np.ones((s.h, s.w), bool)
-    # from deep violet above to gold on the sea
-    ramp = rgb("140a2e", "22104a", "3a1761", "5c2070", "8a2c70", "b84466", "dc6650", "f08c3c", "fab23c", "ffd25a", "ffe88c")
-    up = np.clip((s.y + 30) / 172, 0, 1)
-    sun_x, sun_y = 236, 126
-    glow = np.clip(1 - np.hypot((s.x - sun_x) / 1.7, s.y - sun_y) / 130, 0, 1)
-    s.put(everywhere, s.tones(up ** 1.25 * 0.86 + glow * 0.28, ramp))
-    # great clouds, lit from below by the low sun
+    ramp = rgb("0c0a22", "151038", "231852", "371f66", "562670", "843070", "b44466", "da6450", "f0903c", "fbb842", "ffd864", "ffec98")
+    up = np.clip((s.y + 6) / 168, 0, 1)
+    sun_x, sun_y = 250, 134
+    glow = np.clip(1 - np.hypot((s.x - sun_x) / 1.7, s.y - sun_y) / 120, 0, 1)
+    s.put(everywhere, s.tones(up ** 1.15 * 0.84 + glow * 0.26, ramp))
+    rng = np.random.default_rng(2)
+    for _ in range(90):
+        sx, sy = rng.uniform(-10, s.w - 20), rng.uniform(-12, 52)
+        s.put((np.abs(s.x - sx) < 0.6) & (np.abs(s.y - sy) < 0.6), rgb("e8e4ff")[0], rng.uniform(0.35, 0.95))
     warp = (fbm(s, 70, 40, 3) - 0.5) * 60
-    body = fbm(s, 120, 34, 11, 5) + (warp / 200)
-    bands = np.clip(1 - np.abs(s.y - 46) / 105, 0, 1)
-    dense = body * 0.85 + bands * 0.28
-    cloud = dense > 0.66
-    lit = np.clip((dense - moved(dense, 0, -7)) * 6 + 0.34, 0, 1) * 0.7 + glow * 0.55 + np.clip(s.y / 260, 0, 0.3)
-    cramp = rgb("1c0c34", "351252", "571c5e", "85285c", "b83c4c", "dc5c30", "f4862c", "ffb342", "ffdc7a")
+    body = fbm(s, 110, 26, 11, 5) + warp / 200
+    dense = body * 0.85 + np.clip(1 - np.abs(s.y - 84) / 62, 0, 1) * 0.26
+    cloud = dense > 0.68
+    lit = np.clip((dense - moved(dense, 0, -6)) * 6 + 0.34, 0, 1) * 0.7 + glow * 0.55 + np.clip((s.y - 40) / 260, 0, 0.3)
+    cramp = rgb("191040", "2c1656", "501c60", "842a60", "b83c4c", "dc5c32", "f4862c", "ffb444", "ffdc7c")
     s.put(cloud, s.tones(lit, cramp))
-    s.put(cloud & ~moved(cloud, 0, -2) & (glow > 0.12), s.tones(0.62 + glow * 0.6, cramp))
-    small = (fbm(s, 60, 9, 23, 4) > 0.64) & (s.y > 60) & (s.y < 132)
-    s.put(small, s.tones(0.52 + glow * 0.6, cramp))
-    # the sun
-    disc = np.hypot(s.x - sun_x, s.y - sun_y) < 19
-    s.put(disc, s.tones(0.75 + (sun_y - s.y) / 60, rgb("ffb43c", "ffd86a", "fff0b4", "fffbe4")))
-    s.glow(sun_x, sun_y, 70, (255, 214, 110), 0.55)
-    # the sea and the light on it
-    sea = s.y >= 142
-    s.put(sea, s.tones(np.clip((s.y - 142) / 70, 0, 1), rgb("b8506a", "7a3a74", "48286a", "2a1c56", "1a1644", "101232")))
-    ripple = noise(s, 9, 1.2, 41)
-    path = np.clip(1 - np.abs(s.x - sun_x) / (16 + (s.y - 142) * 1.3), 0, 1)
-    s.put(sea & (ripple + path * 0.5 - np.clip((s.y - 184) / 60, 0, 0.45) > 0.9) & (path > 0), s.tones(path - np.clip((s.y - 190) / 80, 0, 0.5), rgb("c8506a", "f08c3c", "ffd25a", "fff0b4")))
+    s.put(cloud & ~moved(cloud, 0, -2) & (glow > 0.1), s.tones(0.6 + glow * 0.6, cramp))
+    disc = np.hypot(s.x - sun_x, s.y - sun_y) < 22
+    s.put(disc, s.tones(0.55 + (sun_y - s.y) / 50, rgb("ffa030", "ffc846", "ffe478", "fff6c4")))
+    s.glow(sun_x, sun_y, 72, (255, 200, 90), 0.5)
     s.save()
 
 
-# ------------------------------------------------------------------------------------------------ the city and the mouth of the cave
+# ------------------------------------------------------------------------------------------------ the city, the towers and the moon
+
+def clock_face(layer, cx, cy, r, hour, minute):
+    """A lit dial: brass rim, amber glass, twelve marks and two hands."""
+    far = np.hypot(layer.x - cx, layer.y - cy)
+    layer.put(far < r + 3, layer.tones(0.3 + (cy - layer.y) / (r * 3) + (cx - layer.x) / (r * 4), BRASS))
+    layer.put(far < r, BRASS[1])
+    layer.put(far < r - 1.5, layer.tones(1.0 - far / r * 0.55 + (cy - layer.y) / (r * 6), GLASS))
+    for i in range(12):
+        a = math.radians(i * 30)
+        for k in np.linspace(0.72, 0.9 if i % 3 else 0.92, 8):
+            px, py = cx + math.sin(a) * r * k, cy - math.cos(a) * r * k
+            layer.put(np.hypot(layer.x - px, layer.y - py) < (1.3 if i % 3 == 0 and r > 20 else 0.7), BRASS[0])
+    for turn, long, wide in ((hour * 30 + minute * 0.5, 0.5, 2.4), (minute * 6, 0.76, 1.4)):
+        a = math.radians(turn)
+        dx, dy = math.sin(a), -math.cos(a)
+        nx, ny = -dy * wide * r / 56, dx * wide * r / 56
+        layer.put(layer.poly([(cx - dx * r * 0.12 + nx, cy - dy * r * 0.12 + ny), (cx + dx * r * long, cy + dy * r * long),
+                              (cx - dx * r * 0.12 - nx, cy - dy * r * 0.12 - ny)]), BRASS[0])
+    layer.put(far < max(r * 0.08, 1.2), BRASS[4])
+
 
 def far():
     s = Layer("far")
     rng = np.random.default_rng(7)
-    # the drowned city: towers, gables and an old aqueduct, black against the glow
+    # the moon, high over the roofs
+    mx, my = 468, 18
+    moon = np.hypot(s.x - mx, s.y - my) < 30
+    s.put(np.hypot(s.x - mx, s.y - my) < 38, rgb("6a5a9c")[0], 0.28)
+    s.put(np.hypot(s.x - mx, s.y - my) < 33, rgb("8c7cb4")[0], 0.35)
+    s.put(moon, s.tones(0.72 + (mx - s.x + my - s.y) / 110 + (fbm(s, 9, 9, 71, 3) - 0.5) * 0.9, rgb("9c96b4", "c4bcc4", "e4dcc8", "fbf4d8")))
     city = np.zeros((s.h, s.w), bool)
     windows = []
     x = -EDGE
     while x < s.w - EDGE:
-        wide, high = int(rng.integers(14, 34)), int(rng.integers(16, 46))
+        wide, high = int(rng.integers(12, 30)), int(rng.integers(14, 40))
         base = 176
-        city |= s.poly([(x, WATERLINE), (x, base - high), (x + wide, base - high), (x + wide, WATERLINE)])
-        if rng.random() < 0.5:
-            city |= s.poly([(x - 2, base - high), (x + wide / 2, base - high - wide * 0.55), (x + wide + 2, base - high)])
+        city |= s.poly([(x, 300), (x, base - high), (x + wide, base - high), (x + wide, 300)])
+        if rng.random() < 0.6:
+            city |= s.poly([(x - 2, base - high), (x + wide / 2, base - high - wide * 0.6), (x + wide + 2, base - high)])
         for _ in range(int(rng.integers(0, 3))):
-            windows.append((x + int(rng.integers(3, max(wide - 4, 4))), base - int(rng.integers(8, max(high - 2, 9)))))
-        x += wide + int(rng.integers(-2, 12))
-    for tx, th in ((92, 104), (330, 82), (486, 96)):                       # towers
-        city |= s.poly([(tx - 9, WATERLINE), (tx - 8, 176 - th), (tx + 8, 176 - th), (tx + 9, WATERLINE)])
-        city |= s.poly([(tx - 12, 178 - th), (tx - 11, 172 - th), (tx + 11, 172 - th), (tx + 12, 178 - th)])
-        city |= s.poly([(tx - 10, 172 - th), (tx, 150 - th), (tx + 10, 172 - th)])
-        windows += [(tx - 2, 188 - th), (tx - 2, 204 - th)]
-    for ax in range(352, 470, 30):                                          # the arches of the aqueduct
-        city |= s.poly([(ax, WATERLINE), (ax, 140), (ax + 30, 140), (ax + 30, WATERLINE), (ax + 24, WATERLINE), (ax + 24, 164), (ax + 19, 154), (ax + 15, 152), (ax + 11, 154), (ax + 6, 164), (ax + 6, WATERLINE)])
-    s.put(city, s.tones(np.clip((s.y - 110) / 120, 0, 1) * 0.8 + (fbm(s, 4, 4, 5, 2) - 0.5) * 0.25, rgb("6a2a62", "48205c", "2e1a52", "1c1646", "141238")))
-    near = np.clip(1 - np.abs(s.x - 236) / 250, 0, 1)
-    s.put(city & ~moved(city, 0, 1), s.tones(near, rgb("5c2a6c", "a8446c", "f08c4c", "ffc86a")))
+            windows.append((x + int(rng.integers(3, max(wide - 4, 4))), base - int(rng.integers(6, max(high - 2, 7)))))
+        x += wide + int(rng.integers(-4, 2))
+    for tx, th, half in ((130, 132, 17), (330, 84, 11), (540, 108, 13)):                   # the clock towers
+        top = 176 - th
+        city |= s.poly([(tx - half - 2, 300), (tx - half, top), (tx + half, top), (tx + half + 2, 300)])
+        city |= s.poly([(tx - half - 4, top + 3), (tx - half - 3, top - 4), (tx + half + 3, top - 4), (tx + half + 4, top + 3)])
+        city |= s.poly([(tx - half + 2, top - 4), (tx - half + 3, top - 20), (tx + half - 3, top - 20), (tx + half - 2, top - 4)])
+        city |= s.poly([(tx - half, top - 20), (tx, top - 20 - half * 2.1), (tx + half, top - 20)])
+        city |= s.poly([(tx - 1, top - 20 - half * 2.6), (tx + 1, top - 20 - half * 2.6), (tx + 1, top - 18 - half * 2), (tx - 1, top - 18 - half * 2)])
+        for side in (-1, 1):
+            city |= s.poly([(tx + side * half - 2, top - 4), (tx + side * half, top - 18), (tx + side * half + 2, top - 4)])
+        windows += [(tx - 4, top - 15), (tx + 2, top - 15), (tx - 1, top + half * 2 + 14)]
+    s.put(city, s.tones(np.clip((s.y - 40) / 170, 0, 1) * 0.8 + (fbm(s, 4, 4, 5, 2) - 0.5) * 0.22, rgb("241a50", "33205a", "4c2862", "342058", "1e1a46", "151640")))
+    near = np.clip(1 - np.abs(s.x - 250) / 280, 0, 1)
+    s.put(city & ~moved(city, 0, 1) & (s.y > 60), s.tones(near, rgb("4c2a6c", "a8446c", "f08c4c", "ffc86a")))
+    s.put(city & ~moved(city, 1, 0) & (s.y <= 60), rgb("6a62a0")[0], 0.8)
     for wx, wy in windows:
-        w = s.poly([(wx, wy), (wx + 2, wy), (wx + 2, wy + 3), (wx, wy + 3)])
-        s.put(w, rgb("ffc24a")[0])
-    # the water under the city: its image broken into rows, and gold from the windows
-    flipped = np.zeros_like(city)
-    line = WATERLINE + s.lift
-    for row in range(line, s.h):
-        src = line - 1 - int((row - line) * 1.3)
-        if src >= 0:
-            flipped[row] = np.roll(city[src], int(round(math.sin(row * 1.7) * min((row - line) * 0.12, 4))))
-    ripple = noise(s, 7, 1.0, 55)
-    s.put(flipped & (ripple < 0.66), s.tones(np.clip((s.y - WATERLINE) / 60, 0, 1), rgb("3a1c58", "241a50", "181844", "101234")), 0.92)
-    for wx, wy in windows:
-        ry = WATERLINE + int((WATERLINE - wy) * 0.75)
-        for k in range(5):
-            streak = s.poly([(wx - 2 + k % 2, ry + k * 4), (wx + 3 + k % 2, ry + k * 4), (wx + 3 + k % 2, ry + k * 4 + 1), (wx - 2 + k % 2, ry + k * 4 + 1)])
-            s.put(streak, rgb("d07a1c")[0], 1.0 - k * 0.18)
-    s.put((s.y == WATERLINE) & city, rgb("a8446c")[0], 0.8)
-    # low mist on the water, so that whoever stands before it is seen
-    mist = np.clip(1 - np.abs(s.y - 196) / 24, 0, 1) * (0.35 + fbm(s, 70, 8, 61) * 0.8)
-    s.put((mist > s.dither * 0.9 + 0.15) & (s.y > 172), rgb("2a3670")[0], 0.75)
-    # the mouth of the cave: roof and walls that frame the light
-    rock = rgb("120a26", "1b1138", "261848", "352058", "452a66", "583474")
-    rim = rgb("6a2a70", "a8385c", "e0603c", "ff9a3c", "ffd46a")
-    roof = s.poly(jagged([(-20, -90), (s.w, -90), (s.w, 44), (500, 26), (448, 40), (392, 12), (330, 30), (262, -2), (190, 24), (128, 6), (70, 46), (-20, 30)], 5, 3))
-    for i, (sx, ln, wd) in enumerate([(28, 62, 26), (62, 40, 16), (104, 74, 22), (150, 28, 14), (196, 46, 18), (302, 34, 16), (356, 62, 24), (384, 26, 12), (430, 48, 18),
-                                       (478, 80, 28), (522, 38, 18), (560, 56, 22), (8, 30, 14), (240, 16, 10)]):
-        roof |= spike(s, sx, 14 + (i * 7) % 18, ln, wd, 100 + i)
-    left = s.poly(jagged([(-20, 20), (30, 34), (54, 80), (34, 118), (58, 156), (44, 190), (74, 214), (66, 300), (-20, 300)], 6, 5))
-    right = s.poly(jagged([(s.w, 16), (500, 40), (470, 96), (492, 130), (458, 168), (478, 196), (440, 224), (446, 300), (s.w, 300)], 6, 6))
-    stone(s, roof | left | right, rock, rim, 236, 17, 0.4)
-    pillars = np.zeros((s.h, s.w), bool)
-    for i, (px_, h_, w_) in enumerate([(66, 58, 26), (92, 30, 16), (430, 66, 24), (408, 34, 18), (520, 50, 28)]):
-        pillars |= spike(s, px_, 226, h_, w_, 200 + i, up=True)
-    stone(s, pillars, rock, rim, 236, 29, 0.45)
-    cluster(s, 52, 150, VIOLET, 0.9, 3)
-    cluster(s, 470, 132, CYAN, 0.9, 4)
-    s.glow(236, 118, 170, (255, 150, 70), 0.16)
+        s.put(s.poly([(wx, wy), (wx + 2, wy), (wx + 2, wy + 3), (wx, wy + 3)]), rgb("ffc24a")[0])
+    clock_face(s, 130, 176 - 132 + 17, 11, 10, 8)
+    clock_face(s, 540, 176 - 108 + 14, 8, 4, 40)
     s.save()
 
 
-# ------------------------------------------------------------------------------------------------ the near rocks and crystals
+# ------------------------------------------------------------------------------------------------ the hall
+
+BAY = 132                        # from one window to the next
+CLOCK_X = 348                    # the middle of the bay with the great clock: the middle of the screen when the fight begins
+SPRING, SILL = 66, 178           # where the arches begin to bend, and the foot of the windows
+
+
+def arch(layer, cx, half, spring, base):
+    """A pointed arch as a mask."""
+    r = half * 1.5
+    pts = [(cx - half, base), (cx - half, spring)]
+    top = spring - math.sqrt(max(r * r - (r - half) ** 2, 0))
+    for i in range(1, 12):
+        y = spring + (top - spring) * i / 11
+        x = cx - half + r - math.sqrt(max(r * r - (spring - y) ** 2, 0))
+        pts.append((x, y))
+    pts += [(2 * cx - x, y) for x, y in pts[::-1]]
+    return layer.poly(pts)
+
+
+def blocks(layer, mask, ramp, base, seed, wide=19, high=10):
+    """Cut stone: blocks in courses, each a little lighter or darker, with dark joints and a lit upper edge."""
+    row = np.floor(layer.y / high).astype(int)
+    col = np.floor((layer.x + (row % 2) * wide / 2) / wide).astype(int)
+    each = ((np.sin(row * 12.9898 + col * 78.233 + seed) * 43758.5453) % 1.0).astype(np.float32)
+    shade = base + (each - 0.5) * 0.14 + (fbm(layer, 22, 18, seed, 4) - 0.5) * 0.34
+    joint = (np.mod(layer.y, high) < 1) | (np.mod(layer.x + (row % 2) * wide / 2, wide) < 1)
+    lip = (np.mod(layer.y, high) >= 1) & (np.mod(layer.y, high) < 2) & (each > 0.45)
+    shade = np.where(joint, shade - 0.17, shade)
+    shade = np.where(lip, shade + 0.09, shade)
+    layer.put(mask, layer.tones(shade, ramp))
+
+
+def moulding(layer, x0, x1, y, rows):
+    """Stacked stone courses that stand out: (height, how far it grows, tone)."""
+    for high, grows, tone in rows:
+        layer.put(layer.poly([(x0 - grows, y), (x1 + grows, y), (x1 + grows, y + high), (x0 - grows, y + high)]), STONE[tone])
+        y += high
+
+
+def wheel(layer, cx, cy, r, teeth, turn, shade=0.0):
+    """A brass cogwheel with spokes."""
+    far = np.hypot(layer.x - cx, layer.y - cy)
+    angle = np.arctan2(layer.y - cy, layer.x - cx) + turn
+    rim = r + np.where(np.mod(angle * teeth / (2 * math.pi), 1.0) < 0.5, 3.0, 0.0)
+    ring = (far < rim) & (far > r * 0.68)
+    spokes = (far <= r * 0.68) & (np.abs(np.sin(angle * 2.5)) * far < 2.4)
+    mask = ring | spokes | (far < r * 0.2)
+    light = 0.42 - shade + (cx - layer.x + cy - layer.y) / (r * 5) + (fbm(layer, 5, 5, 3, 2) - 0.5) * 0.35
+    layer.put(mask, layer.tones(light, BRASS))
+    layer.put(mask & ~moved(mask, 0, -1), BRASS[0])
+    layer.put(mask & ~moved(mask, 0, 1) & (layer.x < cx + r), BRASS[max(int(4 - shade * 6), 1)])
+
 
 def mid():
     s = Layer("mid")
-    rock = rgb("080a1c", "0d1230", "131c42", "1b2a56", "25396a", "31507e")
-    rim = rgb("24406e", "2a6a92", "3ea6ac", "86e4cc")
-    hung = np.zeros((s.h, s.w), bool)
-    for i, (sx, ln, wd) in enumerate([(14, 92, 34), (46, 46, 18), (118, 34, 16), (146, 58, 20), (268, 30, 14), (398, 44, 18), (430, 96, 32), (466, 52, 20),
-                                       (584, 70, 28), (620, 34, 16), (666, 84, 30), (706, 40, 18)]):
-        hung |= spike(s, sx, -s.lift - 4, ln + s.lift * 0.62, wd, 300 + i)
-    hung |= s.poly(jagged([(-20, -200), (s.w, -200), (s.w, -44), (600, -32), (500, -52), (380, -30), (250, -58), (120, -34), (-20, -44)], 6, 8))
-    stone(s, hung, rock, rim, 250, 33, 0.38)
-    banks = s.poly(jagged([(-20, 132), (26, 150), (40, 186), (86, 204), (104, 228), (100, 300), (-20, 300)], 4, 9))
-    banks |= s.poly(jagged([(232, 300), (262, 228), (275, 210), (284, 222), (296, 216), (326, 300)], 3, 10, 4))
-    banks |= s.poly(jagged([(s.w, 124), (652, 154), (640, 190), (592, 204), (574, 232), (580, 300), (s.w, 300)], 4, 11))
-    stone(s, banks, rock, rim, 250, 39, 0.4)
-    # a drowned arch and a broken post of the old quarter
-    arch = s.poly([(486, 240), (486, 150), (494, 132), (508, 122), (524, 120), (540, 124), (550, 134), (538, 140), (526, 134), (512, 136), (502, 146), (500, 162), (500, 240)])
-    arch |= s.poly([(482, 150), (504, 150), (504, 156), (482, 156)])
-    stone(s, arch, rock, rim, 250, 45, 0.55)
-    cluster(s, 30, 156, CYAN, 1.25, 11)
-    cluster(s, 88, 212, VIOLET, 0.8, 12)
-    cluster(s, 279, 216, GOLD, 0.55, 13)
-    cluster(s, 660, 160, VIOLET, 1.2, 14)
-    cluster(s, 596, 210, CYAN, 0.8, 15)
-    cluster(s, 430, -s.lift + 118, CYAN, 0.45, 16)
+    bays = [CLOCK_X + BAY * i for i in range(-3, 4)]
+    wall = (s.y >= 14)
+    holes = np.zeros((s.h, s.w), bool)
+    for cx in bays:
+        if cx != CLOCK_X:
+            holes |= arch(s, cx, 44, SPRING, SILL)
+    blocks(s, wall, STONE, 0.33 - np.clip((s.y - 150) / 260, 0, 0.14), 21)
+    # the broken gallery above: stumps of pillars against the night
+    crown = np.zeros((s.h, s.w), bool)
+    rng = np.random.default_rng(5)
+    for i, cx in enumerate(bays):
+        px_ = cx - BAY // 2
+        high = int(rng.integers(20, 74))
+        crown |= s.poly([(px_ - 9, 16), (px_ - 9, 14 - high), (px_ - 4, 8 - high), (px_ + 1, 13 - high), (px_ + 9, 6 - high), (px_ + 9, 16)])
+        if i % 2 == 0:
+            span = arch(s, cx, 57, -22, 16) & ~arch(s, cx, 46, -18, 18) & (s.y < 16) & (s.x < cx + rng.integers(0, 50))
+            crown |= span
+    blocks(s, crown, STONE, 0.26, 33, 13, 8)
+    s.put(crown & ~moved(crown, 1, 0), STONE[6], 0.6)
+    s.put(crown & ~moved(crown, 0, 1), STONE[5], 0.7)
+    # the windows: a stone ring round each, then the opening, then its tracery
+    for cx in bays:
+        if cx == CLOCK_X:
+            continue
+        ring = arch(s, cx, 52, SPRING, SILL) & ~arch(s, cx, 44, SPRING, SILL)
+        blocks(s, ring, STONE, 0.52, 44, 9, 9)
+        s.put(ring & ~moved(ring, 0, -1), STONE[1])
+    s.px[..., 3] = np.where(holes, 0, s.px[..., 3])
+    for cx in bays:
+        if cx == CLOCK_X:
+            continue
+        hole = arch(s, cx, 44, SPRING, SILL)
+        inner = arch(s, cx, 41, SPRING, SILL + 4)
+        edge = hole & ~inner
+        s.put(edge, STONE[1])
+        s.put(edge & ~moved(edge, 1 if cx > CLOCK_X else -1, 0), s.tones(0.5 + (s.y - 40) / 260, WARM))      # the sunset on the jamb
+        bars = hole & ((np.abs(s.x - cx) < 1.6) | (np.abs(np.abs(s.x - cx) - 22) < 0.9) | (np.abs(s.y - SPRING) < 1.6) | (np.abs(s.y - 122) < 0.9))
+        rose = np.hypot(s.x - cx, s.y - (SPRING - 24))
+        bars |= hole & (np.abs(rose - 13) < 1.5)
+        bars |= hole & (rose < 13) & (np.abs(np.sin(np.arctan2(s.y - (SPRING - 24), s.x - cx) * 3)) * rose < 1.1)
+        s.put(bars, STONE[0])
+        s.put(bars & ~moved(bars, 1, 0) & hole, STONE[3])
+    # the great clock: stone ring, brass wheels behind it, and the lit glass
+    far_ = np.hypot(s.x - CLOCK_X, s.y - 88)
+    ring = (far_ < 57) & (far_ >= 46)
+    blocks(s, ring, STONE, 0.55, 55, 11, 11)
+    for i in range(24):
+        a = math.radians(i * 15)
+        s.put(np.hypot(s.x - CLOCK_X - math.sin(a) * 51.5, s.y - 88 + math.cos(a) * 51.5) < 1.8, BRASS[4])
+    s.put(ring & ~moved(ring, 0, -1), STONE[0])
+    s.put(ring & ~moved(ring, 0, 1) & (s.y < 88), STONE[7])
+    for dx, dy, r, t in ((-43, -36, 14, 0.2), (44, -38, 11, 0.7), (42, 42, 17, 0.1), (-44, 43, 10, 0.5)):
+        wheel(s, CLOCK_X + dx, 88 + dy, r, int(r * 0.9), t)
+    clock_face(s, CLOCK_X, 88, 40, 11, 52)
+    s.glow(CLOCK_X, 88, 112, (255, 178, 80), 0.34)
+    # pillars between the bays
+    for cx in bays:
+        px_ = cx - BAY // 2
+        shaft = s.poly([(px_ - 11, 46), (px_ + 11, 46), (px_ + 11, 196), (px_ - 11, 196)])
+        across = (s.x - px_) / 11
+        towards = -np.sign(px_ - CLOCK_X)
+        s.put(shaft, s.tones(0.34 + np.sqrt(np.clip(1 - across * across, 0, 1)) * 0.2 + across * towards * 0.16, STONE))
+        for groove in (-5, 0, 5):
+            s.put(shaft & (np.abs(s.x - px_ - groove) < 0.7), STONE[1], 0.8)
+        s.put(shaft & (across * towards > 0.78), s.tones(0.45 + (s.y - 40) / 300, WARM))
+        moulding(s, px_ - 11, px_ + 11, 34, ((3, 8, 6), (4, 6, 4), (3, 3, 5), (2, 1, 2)))       # capital
+        moulding(s, px_ - 11, px_ + 11, 190, ((3, 2, 5), (4, 5, 4), (6, 8, 3)))                 # base
+        s.put((np.hypot(s.x - px_, s.y - 40) < 3.2), BRASS[4])
+    # the gallery floor over the windows, with a rail
+    moulding(s, -40, s.w + 40, 6, ((2, 0, 7), (3, 0, 5), (2, 0, 2), (4, 0, 4), (2, 0, 1)))
+    for x in range(-12, s.w, 11):
+        s.put(s.poly([(x, -8), (x + 3, -8), (x + 3, 6), (x, 6)]), STONE[2])
+        s.put(s.poly([(x, -8), (x + 1, -8), (x + 1, 6), (x, 6)]), STONE[5])
+    moulding(s, -40, s.w + 40, -11, ((1, 0, 6), (3, 0, 3)))
+    # under the windows: a dark wainscot with blind arches, so that whoever fights there is seen
+    low = s.y >= 196
+    blocks(s, low, STONE, 0.14, 66, 24, 12)
+    for x in range(-20, s.w, 44):
+        niche = arch(s, x + 22, 14, 222, 250)
+        s.put(niche, STONE[1])
+        s.put(niche & ~moved(niche, 0, 1), STONE[3])
+    moulding(s, -40, s.w + 40, 196, ((2, 0, 6), (3, 0, 3), (2, 0, 1)))
+    # chains, and weights of the clockwork
+    for x, long in ((CLOCK_X - 118, 62), (CLOCK_X + 118, 48), (CLOCK_X - 250, 38), (CLOCK_X + 250, 70)):
+        for y in range(14, 14 + long, 5):
+            s.put((np.abs(s.x - x) < (1.6 if y % 10 < 5 else 0.6)) & (np.abs(s.y - y) < 2.6), BRASS[2])
+        weight = s.poly([(x - 5, 14 + long), (x + 5, 14 + long), (x + 4, 30 + long), (x - 4, 30 + long)])
+        s.put(weight, s.tones(0.45 + (x - s.x) / 16, BRASS))
     s.save()
 
 

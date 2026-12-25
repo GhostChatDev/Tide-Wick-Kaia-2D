@@ -27,7 +27,7 @@ A Godot 4.7 game seen from the side: Kaia Harrow with katana and revolver, parry
 | Foes: posture bar, Wick's mark, attack signs | `game/foe.gd`, `game/posture.gd` |
 | The tides of the fight; style rank | `game/fight.gd`; `game/style.gd` |
 | 3D view of the dodge, drips, Wick's glow | `game/dodge_view.gd`, `game/drips.gd`, `game/wick.gd` |
-| The painted cave: sunset, drowned city, rocks, crystals | `tools/backdrop.py`, then import; shown by `game/backdrop.gd`, mirrored by `game/water.gd` |
+| The painted clock hall: sunset, city, clock, windows | `tools/backdrop.py`, then import; shown by `game/backdrop.gd`, mirrored by `game/water.gd` |
 | Light on everybody, hanging lamps and weeds | `game/place.gd`; see and bake: its first lines |
 | Ledges and walls, what the fight feels like | `game/room.gd` |
 | Title, health, drum, menus, thumbs | `game/hud.gd`, `game/main.gd` |
