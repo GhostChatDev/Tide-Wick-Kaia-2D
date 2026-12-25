@@ -76,7 +76,7 @@ func add_foe(at: Vector2, which: String = "watch") -> GameFoe:
 
 ## What the corner of the picture says about the fight.
 func tells() -> String:
-	return "WAVE %d/%d" % [fight.wave, GameData.WAVES.size()] if fight.wave > 0 else ""
+	return "TIDE %d/%d" % [fight.wave, GameData.WAVES.size()] if fight.wave > 0 else ""        # not "WAVE": the kit's W looks like an H
 
 
 func foes_left() -> int:
