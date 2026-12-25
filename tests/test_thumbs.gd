@@ -23,6 +23,11 @@ func run() -> void:
 	await frames(3)
 	var hero := game.room.hero
 	var from := hero.position.x
+	var sizes := {}
+	for b: Dictionary in pad.spots.buttons:
+		sizes[b.name] = b.r
+	check(sizes.LB >= sizes.X and sizes.Y < sizes.LB, "PARRY is as big as CUT, SHOOT is the small one")
+	game.room.fight.on = false
 	_touch(0, pad.spots.pad.at + Vector2(pad.spots.pad.r * 0.7, 0), true)
 	await frames(30)
 	check(hero.position.x > from + hero.size.x, "the thumb on the left sends him to the right")

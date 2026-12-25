@@ -40,6 +40,8 @@ func _begin() -> void:
 	var from := _room.hero.position
 	places.sort_custom(func(a: Vector2, b: Vector2) -> bool: return absf(a.x - from.x) > absf(b.x - from.x))
 	var list: Array = GameData.WAVES[wave]
+	if wave > 0:
+		_room.hero.heal(GameData.WAVE_HEAL)
 	wave += 1
 	wait = GameData.WAVE_WAIT
 	for i in list.size():

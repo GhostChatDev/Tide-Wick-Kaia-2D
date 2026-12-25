@@ -48,6 +48,7 @@ func _ready() -> void:
 		TchPad.begin({"play": {"move": "cross", "buttons": GameData.THUMBS}, "play_full": {"move": "cross", "buttons": GameData.THUMBS_FULL},
 			"menu": {"move": "cross", "buttons": [["A", "OK"]]}})
 		TchPad.use("off")
+	get_viewport().size_changed.connect(_thumbs, CONNECT_DEFERRED)
 	build()
 	if GameData.MUSIC != "":
 		SndBand.start(GameData.MUSIC)
@@ -110,6 +111,7 @@ func _go_on() -> void:
 	_rested = 0
 	TchPad.use("play")
 	_full = false
+	_thumbs()
 	get_tree().paused = false
 	room.hero.control = ActInput.read
 	room.teaches = true
@@ -156,6 +158,23 @@ func _buttons() -> void:
 	if full != _full:
 		_full = full
 		TchPad.use("play_full" if full else "play")
+		_thumbs()
+
+
+## PARRY is pressed far more than SHOOT: it takes the big place in the diamond, SHOOT the small one beside it. The buttons stay the same.
+func _thumbs() -> void:
+	var pad: TchPad = TchPad._one
+	if not is_instance_valid(pad) or pad.spots.buttons.is_empty():
+		return
+	var by := {}
+	for b: Dictionary in pad.spots.buttons:
+		by[b.name] = b
+	if by.has("Y") and by.has("LB") and by.Y.r > by.LB.r:
+		var big := {"at": by.Y.at, "r": by.Y.r}
+		by.Y.at = by.LB.at
+		by.Y.r = by.LB.r
+		by.LB.at = big.at
+		by.LB.r = big.r
 
 
 func _menu(chosen: bool) -> void:

@@ -3,7 +3,7 @@ extends GameMain
 ## and in front of the hero a foe who only stands there. So a film shows the contact too: the world that stops, sparks, shake and the white foe.
 ## For a blow in the air the foe hangs there until it is hit. No foe for moves without a blow (AWAY).
 
-const AWAY: Array[String] = ["idle", "start", "run", "turn", "skid", "jump", "hop", "run_jump", "dash", "crouch"]
+const AWAY: Array[String] = ["idle", "start", "run", "turn", "skid", "jump", "hop", "run_jump", "dash", "crouch", "parry", "shoot", "shoot_up", "shoot_air"]
 
 var straw: GameFoe
 var hands: ActHands
@@ -23,6 +23,10 @@ func _ready() -> void:
 	ActJuice.calm = false
 	var hero := room.hero
 	hands = ActHands.new(hero)
+	var guard := ActInput.SPECIAL                      # her own moves beside those of the kit
+	var bell := ActInput.SHOOT
+	hands.moves.merge({"parry": [[2, 0], [3, guard], [30, 0]], "shoot": [[2, 0], [3, bell], [14, 0], [3, bell], [20, 0]],
+		"shoot_up": [[2, 0], [3, ActInput.UP | bell], [20, 0]], "shoot_air": [[2, 0], [16, ActInput.JUMP], [3, bell], [12, 0], [3, bell], [30, 0]]})
 	room.add_child(hands)
 	hero.place(hero.position + Vector2(GameData.TILE * 3, 0))      # room behind him for the wind-up
 	if _move in AWAY:

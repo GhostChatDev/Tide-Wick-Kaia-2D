@@ -3,6 +3,16 @@ extends Node2D
 ## Words, health, the drum, the style rank and menus. Only reads the game (main.gd).
 
 const LINE: int = 20                   # px from one line of a menu to the next
+## The letters of the title, drawn for it: the small font of the kit can not tell its W from an H when it is large.
+const LOGO: Dictionary = {
+	"T": ["#######", "#######", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###.."],
+	"I": ["#####", "#####", ".###.", ".###.", ".###.", ".###.", ".###.", "#####", "#####"],
+	"D": ["#####..", "######.", "##..###", "##...##", "##...##", "##...##", "##..###", "######.", "#####.."],
+	"E": ["#######", "#######", "##.....", "##.....", "#####..", "##.....", "##.....", "#######", "#######"],
+	"W": ["##...##", "##...##", "##...##", "##.#.##", "##.#.##", "##.#.##", "#######", "###.###", "##...##"],
+	"C": [".#####.", "#######", "##...##", "##.....", "##.....", "##.....", "##...##", "#######", ".#####."],
+	"K": ["##...##", "##..##.", "##.##..", "####...", "###....", "####...", "##.##..", "##..##.", "##...##"],
+}
 
 var game: GameMain
 
@@ -14,7 +24,7 @@ func _draw() -> void:
 	match game.mode:
 		GameMain.Mode.TITLE:
 			draw_rect(Rect2(0, 36, picture.x, 96), Color(col.line, 0.72))
-			_big(Vector2(middle.x, 44), GameData.WORDS.name, 5.0, col.ink)
+			_logo(Vector2(middle.x, 42), GameData.WORDS.name, 3, col)
 			ActText.write(self, Vector2(middle.x, 80), GameData.WORDS.story, col.soft, true)
 			_big(Vector2(middle.x, 94), game.word("begin"), 2.0, col.gold if game.clock / 30 % 2 == 0 else col.ink)
 			ActText.write(self, Vector2(middle.x, 120), game.word("keys"), col.soft, true)
@@ -37,6 +47,27 @@ func _draw() -> void:
 	_rank(col, picture)
 	if game.mode == GameMain.Mode.PLAY and game.room.hero.broken_foe != null:
 		_big(Vector2(middle.x, 48), GameData.WORDS.last_light, 3.0, Color.WHITE if game.clock / 6 % 2 == 0 else col.gold)
+
+
+## The name in big letters: a dark edge, white above and gold below, like lamp light on it.
+func _logo(at: Vector2, text: String, k: int, col: Dictionary) -> void:
+	var wide := 0
+	for letter in text:
+		wide += LOGO[letter][0].length() + 1
+	for turn in 2:
+		var x := at.x - (wide - 1) * k * 0.5
+		for letter in text:
+			var rows: Array = LOGO[letter]
+			for y in rows.size():
+				for i in rows[y].length():
+					if rows[y][i] != "#":
+						continue
+					var p := Rect2(x + i * k, at.y + y * k, k, k).abs()
+					if turn == 0:
+						draw_rect(p.grow(2.0), col.line)
+					else:
+						draw_rect(p, col.ink if y < 4 else (col.light if y < 6 else col.gold))
+			x += (rows[0].length() + 1) * k
 
 
 func _health(col: Dictionary) -> void:

@@ -5,6 +5,8 @@ extends ActFoe
 
 signal broke(foe: GameFoe)              # its posture is full: Last Light may come
 
+static var _sheets: Dictionary = {}      # body -> its pictures, read once: a wave must not stop the game while it loads
+
 var who: String = "watch"
 var posture := GamePosture.new(100.0)
 var mark_left: int = 0
@@ -22,13 +24,19 @@ static func make_at(place_: Vector2, which: String = "watch") -> GameFoe:
 	f.setup(f.kind, f.data.merged(numbers, true))          # and our own numbers in px of this picture
 	f.data.pattern = numbers.moves[0]
 	f.posture = GamePosture.new(numbers.posture)
-	SprSkin.wear(f, SprSheet.open("res://art/%s" % numbers.body))
+	SprSkin.wear(f, sheet(numbers.body))
 	SndLayers.listen(f, {"as": "foe"})
 	f.position = place_
 	f.died.connect(func(_foe: ActFoe) -> void:
 		ActStep.freeze(10)
 		ActJuice.shake(0.5))
 	return f
+
+
+static func sheet(body: String) -> SprSheet:
+	if not _sheets.has(body):
+		_sheets[body] = SprSheet.open("res://art/%s" % body)
+	return _sheets[body]
 
 
 func marked() -> bool:

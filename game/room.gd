@@ -44,6 +44,8 @@ func _ready() -> void:
 	ActStep.reset()
 	hero.place(map.spawn("P"))
 	camera.follow(hero)
+	for who: String in GameData.FOES:
+		GameFoe.sheet(GameData.FOES[who].body)
 	for who: Node2D in [hero] + map.get_children().filter(func(n: Node) -> bool: return not n is StaticBody2D):      # of the map what is seen
 		place.light_on(who)
 	FxFeel.of(hero).lit.connect(place.answer)              # a great blow: light runs over the stones

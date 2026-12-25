@@ -138,6 +138,7 @@ const ATTACKERS: int = 2            # at most so many foes wind up or strike at 
 ## The fight in the room: waves of foes, one after the other. They rise at the f of ROOM that are farthest from Kaia.
 const WAVES: Array = [["watch"], ["watch", "lamp"], ["watch", "watch"], ["watch", "watch", "lamp"]]
 const WAVE_WAIT: int = 70           # steps between the last foe of a wave and the next one
+const WAVE_HEAL: int = 3            # health she gets back when a wave is down
 
 ## One sign is one tile. # wall, - platform to jump through, P Kaia, f a place where foes rise, l lamp, w cloth, hanging from the wall above.
 ## More signs: kit/action/act_map.gd. The pictures of the place are baked from place.gd.
@@ -178,13 +179,13 @@ const WORDS: Dictionary = {
 	"begin": "PRESS JUMP  (SPACE OR A)",
 	"keys": "X CUT   V SHOOT   SPACE JUMP   C DODGE   F PARRY   G LAST LIGHT",
 	"won": "THE LAMP HOLDS", "lost": "THE TIDE TAKES YOU", "again": "JUMP: AGAIN",
-	"begin_touch": "TAP TO PLAY", "keys_touch": "PARRY THE WHITE GLINT. DODGE THE RED ONE.", "again_touch": "TAP: AGAIN",
+	"begin_touch": "TAP TO PLAY", "keys_touch": "PARRY THE BRIGHT GLINT. DODGE THE RED ONE.", "again_touch": "TAP: AGAIN",
 	"last_light": "LAST LIGHT",
 }
 
 ## The buttons on a phone, each one of a controller with the word that stands on it (kit/touch/tch_layout.gd): the way to walk and pause come by themselves.
 ## THUMBS_FULL: when a foe's posture is broken, one button more.
-const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["B", "DODGE"], ["Y", "SHOOT"], ["LB", "PARRY"]]
+const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["B", "DODGE"], ["Y", "SHOOT"], ["LB", "PARRY"]]        # main.gd gives PARRY the big place
 const THUMBS_FULL: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["B", "DODGE"], ["Y", "SHOOT"], ["LB", "PARRY"], ["RB", "LIGHT"]]
 
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none

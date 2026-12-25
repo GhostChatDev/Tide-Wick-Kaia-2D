@@ -172,10 +172,11 @@ func _foe() -> void:
 	check(not is_instance_valid(foe) and room.foes_left() == 0, "a beaten foe is gone")
 
 
-## Every wave comes, one after the other; the fight is won when the last foe of the last one is gone, and nothing takes it away again.
+## Every wave comes, one after the other (and gives some health back); the fight is won when the last foe of the last one is gone, and nothing takes it away again.
 func _won() -> void:
 	await _again()
 	room.fight.on = true
+	hero.hp = 1
 	var came: Array[int] = []
 	for i in 60 * 60:
 		await physics_frame
@@ -190,4 +191,5 @@ func _won() -> void:
 	var all: int = GameData.WAVES.reduce(func(n: int, w: Array) -> int: return n + w.size(), 0)
 	check(came.size() == all and room.fight.wave == GameData.WAVES.size(), "all %d foes of %d waves came: %d" % [all, GameData.WAVES.size(), came.size()])
 	check(game.mode == GameMain.Mode.WON and room.fight.done, "when the last one is gone the fight is won")
+	check(hero.hp == mini(1 + GameData.WAVE_HEAL * (GameData.WAVES.size() - 1), hero.feel.max_hp), "each wave gave health back: %d" % hero.hp)
 	check(hero.take({"damage": 99, "dir": 1}) == "miss" and hero.hp > 0 and game.mode == GameMain.Mode.WON, "and who has won is not hurt any more")
