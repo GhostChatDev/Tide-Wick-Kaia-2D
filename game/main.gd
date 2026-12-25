@@ -39,8 +39,9 @@ func _ready() -> void:
 		settings["FULL SCREEN"] = 0
 	settings.merge(file.get_value("game", "settings", {}), true)
 	_apply()
-	view.fills = true                    # sharp pixels that fill every window; false: only whole multiples, with a black frame
+	view.fills = true                    # fills every window
 	add_child(view)
+	_finer()
 	view.world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	hud.game = self
 	view.hud.add_child(hud)
@@ -52,6 +53,18 @@ func _ready() -> void:
 	build()
 	if GameData.MUSIC != "":
 		SndBand.start(GameData.MUSIC)
+
+
+## The picture is drawn GameData.HD times as fine: everything still stands on the px of the game, but the painted fighters and the hall
+## have HD px of their own for each, and nothing is blown up in blocks.
+func _finer() -> void:
+	view.small.size = GameData.PICTURE * GameData.HD
+	view.small.size_2d_override = GameData.PICTURE
+	view.small.size_2d_override_stretch = true
+	view.small.snap_2d_transforms_to_pixel = false
+	view.small.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
+	view._picture.material = null
+	view._picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 func _exit_tree() -> void:

@@ -24,7 +24,7 @@ static func make_at(place_: Vector2, which: String = "watch") -> GameFoe:
 	f.setup(f.kind, f.data.merged(numbers, true))          # and our own numbers in px of this picture
 	f.data.pattern = numbers.moves[0]
 	f.posture = GamePosture.new(numbers.posture)
-	SprSkin.wear(f, sheet(numbers.body))
+	GameData.wear(f, sheet(numbers.body))
 	SndLayers.listen(f, {"as": "foe"})
 	f.position = place_
 	f.died.connect(func(_foe: ActFoe) -> void:

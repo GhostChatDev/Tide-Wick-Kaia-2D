@@ -18,6 +18,8 @@ const COLOURS: Dictionary = {
 ## How big the fighters are: every px of Kaia and the foes (speed, jump, reach, hit areas and the art) grows by this. Steps, health and damage stay.
 ## The px below are written for 1.0 (Kaia 72 px). After a change: python3 tools/render3d.py hero watch lamp, then godot --headless --import.
 const SIZE: float = 1.3
+## How many px of the drawn picture one px of the game is: the characters and the painted hall are made this much finer. Rules do not change.
+const HD: int = 2
 
 ## The hero: all numbers of this preset (kit/action/act_feel.gd shows them), and here those that you want different. Every name of ActFeel may stand here.
 ## chain: X, X, X. air_chain: the same in the air. specials: "up" (up + X), "crouch" (down + X), "dash" (X in a dodge), "air_up", "air_down".
@@ -193,6 +195,13 @@ const THUMBS: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["B", "DODGE"], ["Y",
 const THUMBS_FULL: Array[Array] = [["A", "JUMP"], ["X", "CUT"], ["B", "DODGE"], ["Y", "SHOOT"], ["LB", "PARRY"], ["RB", "LIGHT"]]
 
 const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, see there. "" for none
+
+
+## Dresses an actor in a painted sheet: its pictures have HD px for one px of the game, so they are shown that much smaller.
+static func wear(who: Node2D, art: SprSheet) -> void:
+	var skin := SprSkin.wear(who, art)
+	skin.body.scale = Vector2.ONE / HD
+	skin.over.scale = Vector2.ONE / HD
 
 
 static func room() -> GameRoom:

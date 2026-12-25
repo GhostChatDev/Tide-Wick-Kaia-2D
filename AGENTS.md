@@ -2,7 +2,7 @@
 
 A Godot 4.7 game seen from the side: Kaia Harrow with katana and revolver, parry and dodge, against the Drowned. Milestone 1 is one room, four tides of foes.
 
-## Looks: 3D models in Blender, turned into pixels
+## Looks: 3D models in Blender, rendered as painted cartoon sprites
 The models, colours, light and faces are in `tools/render3d.py`. Bones, cloth and moves are in `game/hero_body.gd`, `watch_body.gd`, `lamp_body.gd`
 (their flat parts are no longer painted; never bake with `kit/draw/tools/draw.gd`, that would bring the old look back).
 1. See: `python3 tools/render3d.py hero preview=shots/look.png`, LOOK, change, again.
@@ -29,7 +29,7 @@ Blender comes as a module of Python 3.13: in the studio `node tools/setup.mjs bl
 | Foes: posture bar, Wick's mark, attack signs | `game/foe.gd`, `game/posture.gd` |
 | The tides of the fight; style rank | `game/fight.gd`; `game/style.gd` |
 | 3D view of the dodge, drips, Wick's glow | `game/dodge_view.gd`, `game/drips.gd`, `game/wick.gd` |
-| The painted clock hall: sunset, city, clock, windows | `tools/backdrop.py`, then import; shown by `game/backdrop.gd`, mirrored by `game/water.gd` |
+| The painted clock hall (soft, `GameData.HD` times as fine): sunset, city, clock, windows | `tools/backdrop.py`, then import; shown by `game/backdrop.gd`, mirrored by `game/water.gd` |
 | Light on everybody, hanging lamps and weeds | `game/place.gd`; see and bake: its first lines |
 | Ledges and walls, what the fight feels like | `game/room.gd` |
 | Title, health, drum, menus, thumbs | `game/hud.gd`, `game/main.gd` |

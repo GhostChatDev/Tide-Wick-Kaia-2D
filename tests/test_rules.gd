@@ -57,11 +57,13 @@ func _data() -> void:
 func _picture() -> void:
 	var seen := Rect2(Vector2(room.camera.corner), room.get_viewport_rect().size)
 	check(seen.grow(-8.0).has_point(hero.position), "she is on the first picture")
-	check(game.view.small.size == GameData.PICTURE and room.camera.view().size == GameData.PICTURE, "the picture has the size that GameData says")
+	check(game.view.small.size == GameData.PICTURE * GameData.HD and game.view.small.size_2d_override == GameData.PICTURE and room.camera.view().size == GameData.PICTURE,
+		"the picture has the size that GameData says, drawn HD times as fine")
 	check(room.place.view == Rect2i(room.camera.corner, GameData.PICTURE), "the place behind fills it, wherever the camera is (if not: bake it again, see place.gd): %s" % room.place.view)
 	check(game.view.fills, "the picture fills every window, not only those of a whole multiple of its size")
 	for size: Vector2i in [GameData.PICTURE, Vector2i(640, 360)]:
-		game.view.small.size = size
+		game.view.small.size = size * GameData.HD
+		game.view.small.size_2d_override = size
 		check(Rect2(Vector2.ZERO, size).encloses(game.hud.menu_box()) and game.hud.menu_box().get_center().is_equal_approx(Vector2(size) * 0.5), "the menu stands in its middle")
 	await _again()
 

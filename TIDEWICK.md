@@ -1,6 +1,6 @@
 # Tidewick
 
-**What kind of game:** a fast 2D hack-and-slash action adventure with a story, in pixelated 3D. Sword and gun together, parry and break your enemy's guard, long air combos. 8 stories of about 1 hour each. Stories 1 and 2 are playable; 3 to 8 show as "Coming soon".
+**What kind of game:** a fast 2D hack-and-slash action adventure with a story, in painted 3D. Sword and gun together, parry and break your enemy's guard, long air combos. 8 stories of about 1 hour each. Stories 1 and 2 are playable; 3 to 8 show as "Coming soon".
 
 **Feel (references only, never copied):** Sekiro's parry and posture, Devil May Cry's sword and gun style, Dust: An Elysian Tail's smooth animation and warm world, Dead Cells' speed.
 
@@ -9,7 +9,7 @@ Ossen is a harbor city that sinks a little every night into a black tide. Every 
 
 ## The hero: Kaia Harrow, 26
 - A swordswoman and gunslinger. Attractive, sharp and sure of herself, with a dry wit.
-- Anime pixel art, after the owner's reference sheet: rose-pink hair in a high tail tied with a red ribbon, big teal eyes.
+- Painted 3D cartoon, after the owner's references: rose-pink hair in a high tail tied with a red ribbon, big teal eyes.
 - A cropped wine jacket with dark sleeves, fitted dark trousers with a strap on each thigh, tall boots. (The owner's choice; it replaces the long coat and menswear.)
 - **Katana "Low Tide"** at her hip. **Revolver "Bellwether"**, six lamp-glass rounds.
 - **Wick**, a tiny blue flame in a brass cage on her belt. Wick lights dark places and marks foes.
@@ -24,7 +24,7 @@ Ossen is a harbor city that sinks a little every night into a black tide. Every 
 - **Style rank** D C B A S for mixing moves; the same move again is worth less.
 
 ## The look
-Pixel art at 480 x 270, hero about 72 pixels tall, bodies made in 3D and turned into pixels with 3 or 4 light steps and a dark outline. Ponytail and jacket ribbons move like cloth. Places painted in layers with lamp light: night blue, warm gold, and red only for danger.
+A painted 3D cartoon look (it replaces the pixel art planned first): 3D models made in Blender, soft cel shading, a thin dark line, big painted eyes. Ponytail and jacket ribbons move like cloth. Places painted in layers with lamp light: night blue, warm gold, and red only for danger.
 
 ---
 

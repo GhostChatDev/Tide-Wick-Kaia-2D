@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""The characters of Tidewick as 3D models, built and lit in Blender, then turned into pixel art for the game.
+"""The characters of Tidewick as 3D models, built and lit in Blender, then painted for the game.
 
     python3 tools/render3d.py hero watch lamp              bakes art/<name>.png and .json (then: godot --headless --import)
     python3 tools/render3d.py hero preview=shots/p.png     only a few pictures, large, to look at
 
 Godot poses (tools/pose_export.gd: every picture of every move, the joints in px), Blender builds the body on those joints and renders it with
-cel shading and a warm rim light from the sunset, and this script makes pixels of it: four render px become one, the most common colour wins,
-a dark line goes round the figure and between parts that lie over each other, and the faces are set by hand (an eye of 4 px can not be left to
-a renderer). Moves, timing and hit places stay exactly those of the game.
+soft cel shading with a painter's wandering edges and a warm rim light from the sunset; this script smooths it, draws a thin dark line round the
+figure and between parts that lie over each other, and paints the eyes, mouth and cheeks by hand. One px of the game is GameData.HD px of
+the sheet. Moves, timing and hit places stay exactly those of the game.
 
 Needs Blender as a module of Python (in the studio: node tools/setup.mjs blender), numpy, Pillow and Godot."""
 import hashlib
@@ -25,9 +25,9 @@ for place in [os.environ.get("BLENDER_PATH", ""), os.path.expanduser("~/.local/s
 import bpy                                    # noqa: E402
 import numpy as np                            # noqa: E402
 from mathutils import Vector                  # noqa: E402
-from PIL import Image                         # noqa: E402
+from PIL import Image, ImageDraw              # noqa: E402
 
-SS = 4                                        # render px for one game px, each way
+SS = 3                                        # render px for one px of the sheet, each way
 LINE = (23, 11, 32)                           # the outline
 LIGHT = Vector((0.55, -0.62, 0.56)).normalized()      # from the front, above (x forward, y away from the camera, z up)
 RIM = Vector((-0.86, 0.30, 0.42)).normalized()        # the sunset behind her
@@ -115,18 +115,24 @@ def make_material(name, far):
         return n.outputs[0]
 
     lit = math_("ADD", math_("MULTIPLY", dot(LIGHT), 0.5), 0.5)
+    brush = new("ShaderNodeTexNoise")                    # the hand of a painter: the edges of the shades wander a little
+    brush.inputs["Scale"].default_value = 0.34
+    brush.inputs["Detail"].default_value = 3.0
+    brush.inputs["Roughness"].default_value = 0.62
+    nt.links.new(geo.outputs["Position"], brush.inputs["Vector"])
+    lit = math_("ADD", lit, math_("MULTIPLY", math_("SUBTRACT", brush.outputs["Fac"], 0.5), 0.30))
     bands = new("ShaderNodeValToRGB")
-    bands.color_ramp.interpolation = "CONSTANT"
+    bands.color_ramp.interpolation = "LINEAR"
     stops = bands.color_ramp.elements
-    stops[0].position, stops[0].color = 0.0, colour(ramp[0])
-    stops[1].position, stops[1].color = 0.40, colour(ramp[1])
-    for at, c in ((0.70, ramp[2]), (0.955, ramp[3])):
+    stops[0].position, stops[0].color = 0.34, colour(ramp[0])
+    stops[1].position, stops[1].color = 0.46, colour(ramp[1])
+    for at, c in ((0.66, ramp[1]), (0.76, ramp[2]), (0.93, ramp[2]), (1.0, ramp[3])):
         e = stops.new(at)
         e.color = colour(c)
     nt.links.new(lit, bands.inputs["Fac"])
     # the rim: an edge (turned away from the camera) on the side of the sunset
-    edge = math_("LESS_THAN", math_("ABSOLUTE", dot((0.0, 1.0, 0.0)), 0.0), 0.44)
-    toward = math_("GREATER_THAN", dot(RIM), 0.52)
+    edge = math_("LESS_THAN", math_("ABSOLUTE", dot((0.0, 1.0, 0.0)), 0.0), 0.32)
+    toward = math_("GREATER_THAN", dot(RIM), 0.62)
     mix = new("ShaderNodeMix")
     mix.data_type = "RGBA"
     nt.links.new(math_("MULTIPLY", edge, toward), mix.inputs["Factor"])
@@ -234,7 +240,7 @@ class Studio:
         self.used.add(key)
         return ob
 
-    def tube(self, key, points, radii, paint, group, far=False, sides=12, depth_radii=None, paints=None, cap=True):
+    def tube(self, key, points, radii, paint, group, far=False, sides=20, depth_radii=None, paints=None, cap=True):
         """A round form along points, a radius at each; depth_radii flattens it front to back; paints: a name for each stretch."""
         verts, faces, of_face = [], [], []
         n = len(points)
@@ -267,7 +273,7 @@ class Studio:
         faces = [tuple(reversed(f)) for f in faces]
         return self.mesh(key, verts, faces, paint, group, far, face_paint=of_face or None)
 
-    def ball(self, key, centre, radii, paint, group, far=False, turn=0.0, tilt=0.0, sides=16, rings=12, shape=None, keep=None):
+    def ball(self, key, centre, radii, paint, group, far=False, turn=0.0, tilt=0.0, sides=26, rings=18, shape=None, keep=None):
         """An egg shape; turn round the up axis, tilt in the picture (degrees, + is down in front). shape changes a unit point,
         keep says which points of the unit ball stay."""
         rx, ry, rz = radii
@@ -362,10 +368,10 @@ def limb(studio, key, a, b, radii, paint, group, depth, far, paints=None, stops=
 
 
 def joint(studio, key, p, r, paint, group, depth, far):
-    studio.ball(key, V(p[0], p[1], depth), (r, r, r), paint, group, far, sides=10, rings=8)
+    studio.ball(key, V(p[0], p[1], depth), (r, r, r), paint, group, far, sides=20, rings=14)
 
 
-def torso(studio, key, pose, rows, paint, group, sides=18, turn=BODY_TURN, paints=None):
+def torso(studio, key, pose, rows, paint, group, sides=28, turn=BODY_TURN, paints=None):
     """rows: (height over the hip in px, half depth forward/back, half width, shift forward). Turned a little to the camera."""
     verts, faces, of_face = [], [], []
     for height, deep, wide, shift in rows:
@@ -402,7 +408,7 @@ def chain_tube(studio, key, chain, widths, paint, group, depth, flat=0.6, far=Fa
         t = i / (len(pts) - 1) * (len(widths) - 1)
         k = int(min(t, len(widths) - 2))
         rs.append(widths[k] + (widths[k + 1] - widths[k]) * (t - k))
-    studio.tube(key, pts, rs, paint, group, far, sides=10, depth_radii=[r * flat for r in rs])
+    studio.tube(key, pts, rs, paint, group, far, sides=18, depth_radii=[r * flat for r in rs])
 
 
 def blade_frame(pose):
@@ -495,11 +501,14 @@ def hero(studio, pose, stamps):
     head_and_hair(studio, p, stamps)
 
 
+HEAD = 1.16                                   # her head, against one of life: a little more, as in the cartoon the owner showed
+
+
 def head_and_hair(studio, p, stamps):
-    centre = V(p.head[0], p.head[1] - 0.6, -1.0)
+    centre = V(p.head[0], p.head[1] - 1.8, -1.0)
     tilt = p.head_deg
     turn = -FACE_TURN
-    R = (7.6, 7.3, 7.9)
+    R = (7.6 * HEAD, 7.3 * HEAD, 7.9 * HEAD)
 
     def face_shape(u):
         q = u.copy()
@@ -509,29 +518,32 @@ def head_and_hair(studio, p, stamps):
             q.x = q.x * (1.0 - 0.34 * k * k) + 0.20 * k * k
         return q
 
+    def near(x, y, z, turn, tilt):
+        return local(x * HEAD, y * HEAD, z * HEAD, turn, tilt)
+
     neck = p.trunk(0.2, -17.2)
     studio.tube("neck", [V(*neck, -0.4), V(p.head[0] - 0.6, p.head[1] + 4.0, -0.8)], [2.0, 1.9], "skin", 70)
-    studio.ball("face", centre, R, "skin", 71, turn=turn, tilt=tilt, shape=face_shape, sides=22, rings=16)
-    big = (8.35, 8.2, 8.6)
+    studio.ball("face", centre, R, "skin", 71, turn=turn, tilt=tilt, shape=face_shape, sides=36, rings=26)
+    big = (8.35 * HEAD, 8.2 * HEAD, 8.6 * HEAD)
     # the cap of hair: all but the face, which is framed by the bangs
-    studio.ball("cap", centre + local(0.0, 0.0, 0.5, turn, tilt), big, "hair", 72, turn=turn, tilt=tilt, sides=30, rings=22,
+    studio.ball("cap", centre + near(0.0, 0.0, 0.5, turn, tilt), big, "hair", 72, turn=turn, tilt=tilt, sides=40, rings=30,
                 keep=lambda u: not (u.x > 0.30 and u.z < 0.40) and not (u.x > -0.15 and u.z < -0.50))
     # bangs: pointed locks over the forehead
     for i, (yaw, long, thick) in enumerate(((-64, 9.4, 2.0), (-34, 4.8, 2.3), (-6, 5.4, 2.2), (20, 4.2, 2.1), (48, 4.8, 1.9), (80, 10.0, 1.7))):
         a = math.radians(yaw)
-        root = centre + local(math.cos(a) * 5.4, math.sin(a) * 5.4, 6.0, turn, tilt)
-        mid = centre + local(math.cos(a + 0.10) * 8.0, math.sin(a + 0.10) * 7.9, 3.6, turn, tilt)
-        tip = centre + local(math.cos(a + 0.17) * 8.3, math.sin(a + 0.17) * 8.1, 6.0 - long, turn, tilt)
-        studio.tube("bang%d" % i, [root, mid, tip], [thick, thick * 0.9, 0.25], "hair", 73 + i % 2, sides=8, depth_radii=[thick * 0.6, thick * 0.5, 0.2])
+        root = centre + near(math.cos(a) * 5.4, math.sin(a) * 5.4, 6.0, turn, tilt)
+        mid = centre + near(math.cos(a + 0.10) * 8.0, math.sin(a + 0.10) * 7.9, 3.6, turn, tilt)
+        tip = centre + near(math.cos(a + 0.17) * 8.3, math.sin(a + 0.17) * 8.1, 6.0 - long, turn, tilt)
+        studio.tube("bang%d" % i, [root, mid, tip], [thick, thick * 0.9, 0.25], "hair", 73 + i % 2, sides=14, depth_radii=[thick * 0.6, thick * 0.5, 0.2])
     # side locks that hang to the chest
     for side, name in ((-1, "lock_n"), (1, "lock_f")):
         ahead = 2.2 if side < 0 else -0.8
-        root = centre + local(ahead, side * 7.0, 3.0, turn, tilt)
-        low = centre + local(ahead + 1.4, side * 7.6, -3.0, turn, tilt)
-        end = centre + local(ahead + 0.2, side * 6.4, -10.8, turn, tilt)
-        studio.tube(name, [root, low, end], [1.9, 1.7, 0.25], "hair", 75 if side < 0 else 76, side > 0, sides=8)
+        root = centre + near(ahead, side * 7.0, 3.0, turn, tilt)
+        low = centre + near(ahead + 1.4, side * 7.6, -3.0, turn, tilt)
+        end = centre + near(ahead + 0.2, side * 6.4, -10.8, turn, tilt)
+        studio.tube(name, [root, low, end], [1.9, 1.7, 0.25], "hair", 75 if side < 0 else 76, side > 0, sides=14)
     # the volume at the back of the head
-    studio.ball("back", centre + local(-2.6, 0.0, -0.6, turn, tilt), (7.6, 7.9, 8.0), "hair", 72, turn=turn, tilt=tilt,
+    studio.ball("back", centre + near(-2.6, 0.0, -0.6, turn, tilt), (7.6 * HEAD, 7.9 * HEAD, 8.0 * HEAD), "hair", 72, turn=turn, tilt=tilt,
                 keep=lambda u: u.x < 0.45)
     # the long tail, two strands, and the red ribbon that holds it
     tail = p.cloth["tail"]
@@ -543,11 +555,11 @@ def head_and_hair(studio, p, stamps):
     bow = p.cloth["bow"]
     chain_tube(studio, "bow", bow, [1.6, 1.9, 0.6], "ribbon", 80, -6.0, 0.35)
     # where the eyes, the mouth and the cheek go, for the hand-set face
-    for name, yaw, z in (("eye_n", -28, -0.5), ("eye_f", 13, -0.5), ("mouth", -4, -4.6), ("cheek", -48, -3.0)):
+    for name, yaw, z in (("eye_n", -28, -1.2), ("eye_f", 14, -1.2), ("mouth", -6, -5.3), ("cheek", -46, -3.9)):
         a = math.radians(yaw)
         flat = math.sqrt(max(1.0 - (z / R[2]) ** 2, 0.1))
-        spot = centre + local(math.cos(a) * R[0] * flat, math.sin(a) * R[1] * flat, z, turn, tilt)
-        normal = local(math.cos(a), math.sin(a), 0.0, turn, tilt).normalized()
+        spot = centre + local(math.cos(a) * R[0] * flat, math.sin(a) * R[1] * flat, z * HEAD, turn, tilt)
+        normal = near(math.cos(a), math.sin(a), 0.0, turn, tilt).normalized()
         stamps.append((name, spot + normal * 0.3, -normal.y))
 
 
@@ -675,70 +687,107 @@ def lamp(studio, p, stamps):
 
 
 BUILD = {"hero": hero, "watch": watch, "lamp": lamp}
-FACE = {"hero": (EYES, HAND), "watch": (DROWNED_EYES, {"g": (200, 255, 244)}), "lamp": (DROWNED_EYES, {"g": (255, 214, 96)})}
 
 
-# ------------------------------------------------------------------------------------------------ from render to pixels
+# ------------------------------------------------------------------------------------------------ from render to painting
 
-def pixels(colour, ids):
-    """Four by four render px become one: there if half of them are, in the colour that most of them have."""
+def smooth(colour, ids):
+    """SS by SS render px become one, with soft edges; which part and how deep is taken from the middle one."""
     h, w = colour.shape[0] // SS, colour.shape[1] // SS
-    blocks = colour.reshape(h, SS, w, SS, 4).transpose(0, 2, 1, 3, 4).reshape(h, w, SS * SS, 4)
-    marks = ids.reshape(h, SS, w, SS, 4).transpose(0, 2, 1, 3, 4).reshape(h, w, SS * SS, 4)
-    there = blocks[..., 3] > 127
-    codes = (blocks[..., 0].astype(np.int64) << 16) | (blocks[..., 1].astype(np.int64) << 8) | blocks[..., 2]
-    codes = np.where(there, codes, -1)
-    votes = ((codes[..., :, None] == codes[..., None, :]) & there[..., None, :]).sum(-1) * there
-    best = votes.argmax(-1)[..., None]
-    out = np.zeros((h, w, 4), np.uint8)
-    code = np.take_along_axis(codes, best, -1)[..., 0]
-    solid = there.sum(-1) >= SS * SS * 0.45
-    for i, shift in enumerate((16, 8, 0)):
-        out[..., i] = np.where(solid, (code >> shift) & 255, 0)
-    out[..., 3] = np.where(solid, 255, 0)
-    mark = np.take_along_axis(marks, best[..., None].repeat(4, -1), -2)[..., 0, :]
-    group = np.where(solid, mark[..., 0], 0).astype(np.int16)
-    depth = np.where(solid, mark[..., 1] / 255.0 * 100.0 - 50.0, 999.0)
-    return out, group, depth
+    a = colour[..., 3:4].astype(np.float32) / 255.0
+    pre = np.concatenate([colour[..., :3].astype(np.float32) * a, a * 255.0], -1)
+    pre = pre.reshape(h, SS, w, SS, 4).mean((1, 3))
+    alpha = pre[..., 3:4] / 255.0
+    rgb_ = pre[..., :3] / np.maximum(alpha, 1e-4)
+    img = np.concatenate([np.clip(rgb_, 0, 255), alpha * 255.0], -1)
+    mid = ids[SS // 2::SS, SS // 2::SS]
+    solid = alpha[..., 0] > 0.5
+    group = np.where(solid, mid[..., 0], 0).astype(np.int16)
+    depth = np.where(solid, mid[..., 1] / 255.0 * 100.0 - 50.0, 999.0)
+    return img, group, depth
+
+
+def shifted(a, dy, dx):
+    out = np.zeros_like(a)
+    h, w = a.shape[:2]
+    out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = a[max(-dy, 0):h + min(-dy, 0), max(-dx, 0):w + min(-dx, 0)]
+    return out
 
 
 def lines(img, group, depth):
-    solid = img[..., 3] > 0
-    # between parts: the one that lies farther gets a darker edge where a nearer one lies over it
+    """A thin dark line in the colour of the thing itself: between parts that lie over each other, and round the whole figure."""
+    solid = group > 0
     darker = np.zeros_like(solid)
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-        g2 = np.roll(group, (dy, dx), (0, 1))
-        d2 = np.roll(depth, (dy, dx), (0, 1))
-        darker |= solid & (g2 > 0) & (g2 != group) & (depth - d2 > 2.2)
-    img[..., :3] = np.where(darker[..., None], (img[..., :3] * 0.45 + np.array(LINE) * 0.55).astype(np.uint8), img[..., :3])
-    round_ = np.zeros_like(solid)
-    round_[1:] |= solid[:-1]
-    round_[:-1] |= solid[1:]
-    round_[:, 1:] |= solid[:, :-1]
-    round_[:, :-1] |= solid[:, 1:]
-    edge = round_ & ~solid
-    img[edge] = (*LINE, 255)
-    return img
+        g2 = shifted(group, dy, dx)
+        d2 = np.where(g2 > 0, shifted(depth, dy, dx), 999.0)
+        darker |= solid & (g2 > 0) & (g2 != group) & (depth - d2 > 2.0)
+    img[..., :3] = np.where(darker[..., None], img[..., :3] * 0.55 + np.array(LINE) * 0.45, img[..., :3])
+    alpha = img[..., 3] / 255.0
+    pre = img[..., :3] * alpha[..., None]
+    grown, total, weight = alpha.copy(), np.zeros_like(pre), np.zeros_like(alpha)
+    for dy, dx, k in ((0, 1, 1.0), (0, -1, 1.0), (1, 0, 1.0), (-1, 0, 1.0), (1, 1, 0.6), (-1, -1, 0.6), (1, -1, 0.6), (-1, 1, 0.6), (0, 2, 0.3), (2, 0, 0.3), (0, -2, 0.3), (-2, 0, 0.3)):
+        other = shifted(alpha, dy, dx)
+        grown = np.maximum(grown, other * k)
+        total += shifted(pre, dy, dx)
+        weight += other
+    line = total / np.maximum(weight, 1e-4)[..., None] * 0.14 + np.array(LINE) * 0.86
+    under = np.clip(grown - alpha, 0, 1) * 0.92
+    out_a = alpha + under * (1 - alpha)
+    out_rgb = (pre + line * (under * (1 - alpha))[..., None]) / np.maximum(out_a, 1e-4)[..., None]
+    return np.clip(np.concatenate([out_rgb, out_a[..., None] * 255.0], -1) + 0.5, 0, 255).astype(np.uint8)
 
 
-def set_face(img, group, stamps, left, top_, size, name):
-    rows_of, colours = FACE[name]
+def paint_face(img, group, stamps, left, top_, size, name):
+    """Eyes, mouth and cheeks are painted by hand over the render, where the head looks our way and nothing lies over them."""
+    face_ = group == 71
     for part, spot, facing in stamps:
-        if facing < 0.12:
+        if facing < 0.10:
             continue
-        rows = rows_of[part]
         cx, cy = spot.x * size - left, -spot.z * size - top_
-        left, top = int(round(cx - len(rows[0]) / 2.0)), int(round(cy - len(rows) / 2.0))
-        for j, row in enumerate(rows):
-            for i, ch in enumerate(row):
-                y, x = top + j, left + i
-                if ch in colours and 0 <= y < img.shape[0] and 0 <= x < img.shape[1] and group[y, x] in (71, 73, 74):
-                    if part.startswith("eye") and group[y, x] != 71:
-                        continue                                  # the bangs lie over the eyes
-                    if part == "mouth" or part == "cheek":
-                        if group[y, x] != 71:
-                            continue
-                    img[y, x] = (*colours[ch], 255)
+        wide = max(min(facing * 1.25, 1.0), 0.45)
+        u = size * 4.0                                     # painted four times as large, then made small
+        box = int(8 * size) * 4
+        layer = Image.new("RGBA", (box, box), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        m = box / 2.0
+
+        def oval(x, y, rx, ry, fill):
+            d.ellipse((m + (x - rx) * u * wide, m + (y - ry) * u, m + (x + rx) * u * wide, m + (y + ry) * u), fill=fill)
+
+        def stroke(points, width, fill):
+            d.line([(m + x * u * wide, m + y * u) for x, y in points], fill=fill, width=max(int(width * u), 1), joint="curve")
+
+        if part.startswith("eye") and name == "hero":
+            rx, ry = 1.75, 2.15
+            oval(0, 0.05, rx, ry, (255, 250, 246, 255))
+            oval(0.30, 0.30, rx * 0.80, ry * 0.86, (18, 74, 104, 255))
+            oval(0.30, 0.75, rx * 0.68, ry * 0.60, (34, 150, 168, 255))
+            oval(0.30, 1.25, rx * 0.46, ry * 0.30, (132, 240, 226, 255))
+            oval(0.36, 0.35, rx * 0.34, ry * 0.46, (10, 30, 48, 255))
+            oval(-0.20, -0.55, 0.52, 0.56, (255, 255, 255, 255))
+            oval(0.85, 1.05, 0.25, 0.26, (255, 255, 255, 255))
+            stroke([(-2.25, -0.55), (-1.6, -1.75), (-0.2, -2.30), (1.2, -2.05), (2.05, -1.2)], 0.62, (46, 10, 40, 255))
+            stroke([(-2.25, -0.55), (-2.65, -0.20)], 0.42, (46, 10, 40, 255))
+            stroke([(-1.3, 2.15), (0.3, 2.35)], 0.22, (150, 74, 84, 255))
+            stroke([(-1.8, -3.50), (-0.2, -3.95), (1.5, -3.55)], 0.30, (126, 36, 88, 230))
+        elif part.startswith("eye"):
+            glow = (205, 255, 242, 255) if name == "watch" else (255, 222, 110, 255)
+            oval(0, 0, 1.9, 1.9, glow[:3] + (80,))
+            oval(0, 0, 1.15, 1.0, glow)
+            oval(0.2, 0, 0.45, 0.45, (255, 255, 255, 255))
+        elif part == "mouth":
+            stroke([(-0.95, -0.10), (-0.35, 0.35), (0.35, 0.36), (0.95, -0.14)], 0.34, (150, 40, 66, 255))
+        elif part == "cheek":
+            for k, a in ((1.0, 55), (0.66, 75)):
+                oval(0, 0, 1.9 * k, 1.1 * k, (255, 96, 118, a))
+        small = np.asarray(layer.resize((box // 4, box // 4), Image.LANCZOS)).astype(np.float32)
+        x0, y0 = int(round(cx - box / 8.0)), int(round(cy - box / 8.0))
+        for yy in range(max(y0, 0), min(y0 + box // 4, img.shape[0])):
+            for xx in range(max(x0, 0), min(x0 + box // 4, img.shape[1])):
+                a = small[yy - y0, xx - x0, 3] / 255.0
+                if a > 0 and face_[yy, xx]:
+                    img[yy, xx, :3] = (small[yy - y0, xx - x0, :3] * a + img[yy, xx, :3] * (1 - a) + 0.5).astype(np.uint8)
 
 
 def box_of(pose):
@@ -765,15 +814,15 @@ def render_one(studio, name, pose, bones, size):
     left, top = math.floor(x0 * size), math.floor(y0 * size)          # whole px, so that the feet lie on a px
     wide, high = math.ceil((x0 + w) * size) - left, math.ceil((y0 + h) * size) - top
     colour, ids = studio.shoot(left, top, wide, high, size)
-    img, group, depth = pixels(colour, ids)
+    img, group, depth = smooth(colour, ids)
     img = lines(img, group, depth)
-    set_face(img, group, stamps, left, top, size, name)
+    paint_face(img, group, stamps, left, top, size, name)
     return img, -left, -top
 
 
 # ------------------------------------------------------------------------------------------------ the sheet
 
-def pack(images, width=1024):
+def pack(images, width=4096):
     order = sorted(range(len(images)), key=lambda i: (-images[i].shape[0], i))
     spots, x, y, shelf = [None] * len(images), 1, 1, 0
     for i in order:
@@ -810,7 +859,7 @@ def bake(name, preview=""):
     data = export(name)
     studio = Studio()
     frames = data["frames"]
-    size = float(data["size"])
+    size = float(data["size"]) * float(data["hd"])              # sheet px for one unit of the body
     if preview:
         wanted = [("idle", 0), ("idle", 4), ("run", 2), ("run", 9), ("sword_1", 3), ("sword_2", 3), ("sword_up", 4), ("shoot", 1),
                   ("hook", 6), ("slam", 8), ("projectile", 6), ("sword_3", 4)]
@@ -822,18 +871,19 @@ def bake(name, preview=""):
         cells = []
         for f in picked[:8]:
             img, fx, fy = render_one(studio, name, f["pose"], data["bones"], size)
-            cell = np.zeros((180, 210, 4), np.uint8)
+            cell = np.zeros((360, 420, 4), np.uint8)
             cell[..., :] = (31, 58, 90, 255)
-            ox, oy = 92 - fx, 162 - fy
+            ox, oy = 184 - fx, 324 - fy
             h, w = img.shape[:2]
-            x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + w, 210), min(oy + h, 180)
+            x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + w, 420), min(oy + h, 360)
             part = img[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
-            cell[y0:y1, x0:x1] = np.where(part[..., 3:] > 0, part, cell[y0:y1, x0:x1])
-            cell[162:163, :] = (90, 159, 148, 255)
+            a_ = part[..., 3:].astype(np.float32) / 255.0
+            cell[y0:y1, x0:x1, :3] = (part[..., :3] * a_ + cell[y0:y1, x0:x1, :3] * (1 - a_)).astype(np.uint8)
+            cell[324:326, :] = (90, 159, 148, 255)
             cells.append(cell)
         rows = [np.hstack(cells[i:i + 4] + [np.zeros_like(cells[0])] * (4 - len(cells[i:i + 4]))) for i in range(0, len(cells), 4)]
         board = Image.fromarray(np.vstack(rows))
-        board.resize((board.width * 4, board.height * 4), Image.NEAREST).save(preview)
+        board.save(preview)
         print("preview", preview)
         return
     images, places, seen, order = [], [], {}, []
@@ -856,7 +906,9 @@ def bake(name, preview=""):
     for clip, phases in meta["clips"].items():
         for phase, list_ in phases.items():
             assert len(list_) == len(meta["times"][clip][phase]), (clip, phase)
-    # what the kit wrote down in px of the body, now in px of the picture
+    assert sheet.shape[0] <= 4096, "the sheet of %s is %d px high, a phone takes 4096" % (name, sheet.shape[0])
+    # what the kit wrote down in px of the body, now in px of the game
+    size = float(data["size"])
     meta["height_px"] = round(meta["height_px"] * size)
     meta["strides"] = {clip: round(px * size, 2) for clip, px in meta["strides"].items()}
     for phases in meta["points"].values():
@@ -868,6 +920,7 @@ def bake(name, preview=""):
         for row in way:
             row[1:] = [round(v * size, 1) for v in row[1:]]
     meta["size"] = size
+    meta["hd"] = data["hd"]
     meta["palette"] = []
     meta["painter"] = painter_mark()
     Image.fromarray(sheet, "RGBA").save(os.path.join(ROOT, "art", name + ".png"))

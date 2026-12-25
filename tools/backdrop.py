@@ -10,9 +10,10 @@ import math
 import os
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 W, H = 480, 270
+K = 2                            # px of the picture for one of the game (GameData.HD): coordinates below stay those of the game
 PAN_X, PAN_Y = 480, 186          # how far the camera goes in this room
 EDGE = 16                        # px to spare left and right, for the dodge view that slides the layers
 DEPTH = {"sky": 0.06, "far": 0.2, "mid": 0.45}
@@ -29,50 +30,61 @@ class Layer:
     def __init__(self, name):
         d = DEPTH[name]
         self.name = name
-        self.lift = int(math.ceil(PAN_Y * d))                 # rows above the lowest view
-        self.w = W + int(math.ceil(PAN_X * d)) + EDGE * 2
-        self.h = H + self.lift
+        self.lift = int(math.ceil(PAN_Y * d))                 # game px above the lowest view
+        self.wide = W + int(math.ceil(PAN_X * d)) + EDGE * 2
+        self.high = H + self.lift
+        self.w, self.h = self.wide * K, self.high * K
         self.px = np.zeros((self.h, self.w, 4), np.float32)
-        self.yy, self.xx = np.mgrid[0:self.h, 0:self.w].astype(np.float32)
-        self.x = self.xx - EDGE                               # picture coordinates of each px
+        self.yy, self.xx = (np.mgrid[0:self.h, 0:self.w].astype(np.float32) + 0.5) / K
+        self.x = self.xx - EDGE                               # game coordinates of each px
         self.y = self.yy - self.lift
-        self.dither = np.tile(BAYER, (self.h // 4 + 1, self.w // 4 + 1))[:self.h, :self.w]
 
     def tones(self, field, ramp):
-        """field 0..1 -> a colour of the ramp for each px, dithered between two tones."""
+        """field 0..1 -> a colour of the ramp, sliding softly from tone to tone."""
         k = np.clip(field, 0, 1) * (len(ramp) - 1)
-        low = np.floor(k)
-        i = (low + ((k - low - 0.5) * 2.2 + 0.5 > self.dither)).astype(int)
-        return ramp[np.clip(i, 0, len(ramp) - 1)]
+        low = np.clip(np.floor(k).astype(int), 0, len(ramp) - 2)
+        t = np.clip(k - low, 0, 1)
+        t = t * t * (3 - 2 * t)
+        return ramp[low] * (1 - t[..., None]) + ramp[low + 1] * t[..., None]
 
     def put(self, mask, colours, alpha=1.0):
         a = (mask.astype(np.float32) * alpha)[..., None]
         self.px[..., :3] = self.px[..., :3] * (1 - a) + colours * a
         self.px[..., 3:] = np.maximum(self.px[..., 3:], a * 255)
 
-    def glow(self, cx, cy, r, colour, strength=0.6, steps=5):
-        """Light round a point, in rings of a few strengths."""
+    def glow(self, cx, cy, r, colour, strength=0.6):
+        """Light round a point."""
         far = np.hypot(self.x - cx, (self.y - cy) * 1.15) / r
-        k = np.clip(1 - far, 0, 1) ** 1.6 * steps
-        k = np.floor(k + self.dither) / steps * strength
-        on = self.px[..., 3] > 0
-        self.px[..., :3] += (np.array(colour, np.float32) - self.px[..., :3]) * np.clip(k, 0, 1)[..., None] * on[..., None]
+        k = np.clip(1 - far, 0, 1) ** 1.8 * strength
+        on = self.px[..., 3] / 255.0
+        self.px[..., :3] += (np.array(colour, np.float32) - self.px[..., :3]) * (np.clip(k, 0, 1) * on)[..., None]
 
     def poly(self, points):
-        """A mask of a polygon given in picture coordinates."""
+        """A mask of a polygon given in game coordinates."""
         im = Image.new("1", (self.w, self.h), 0)
-        ImageDraw.Draw(im).polygon([(x + EDGE, y + self.lift) for x, y in points], fill=1)
+        ImageDraw.Draw(im).polygon([((x + EDGE) * K, (y + self.lift) * K) for x, y in points], fill=1)
         return np.array(im)
 
-    def save(self):
+    def paint(self, seed, much=14.0):
+        """The hand of a painter over all of it: soft dabs, a little lighter and darker."""
+        dab = (fbm(self, 9, 5, seed, 3) - 0.5) + (fbm(self, 26, 18, seed + 5, 3) - 0.5) * 0.8
+        self.px[..., :3] += (dab * much)[..., None]
+
+    def haze(self, colour, amount):
+        self.px[..., :3] += (np.array(colour, np.float32) - self.px[..., :3]) * np.asarray(amount, np.float32)[..., None]
+
+    def save(self, blur=0.0):
         os.makedirs(OUT, exist_ok=True)
-        Image.fromarray(np.clip(self.px, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, self.name + ".png"))
+        im = Image.fromarray(np.clip(self.px, 0, 255).astype(np.uint8), "RGBA")
+        if blur:
+            im = im.filter(ImageFilter.GaussianBlur(blur))
+        im.save(os.path.join(OUT, self.name + ".png"))
 
 
 def noise(layer, cell_x, cell_y, seed):
     """Smooth value noise 0..1."""
     rng = np.random.default_rng(seed)
-    grid = rng.random((int(layer.h / cell_y) + 3, int(layer.w / cell_x) + 3)).astype(np.float32)
+    grid = rng.random((int(layer.high / cell_y) + 3, int(layer.wide / cell_x) + 3)).astype(np.float32)
     gx, gy = layer.xx / cell_x, layer.yy / cell_y
     ix, iy = gx.astype(int), gy.astype(int)
     fx, fy = gx - ix, gy - iy
@@ -92,6 +104,7 @@ def fbm(layer, cell_x, cell_y, seed, octaves=4):
 
 
 def moved(mask, dx, dy):
+    dx, dy = dx * K, dy * K
     out = np.zeros_like(mask)
     h, w = mask.shape
     out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = mask[max(-dy, 0):h + min(-dy, 0), max(-dx, 0):w + min(-dx, 0)]
@@ -116,7 +129,7 @@ def sky():
     s.put(everywhere, s.tones(up ** 1.15 * 0.84 + glow * 0.26, ramp))
     rng = np.random.default_rng(2)
     for _ in range(90):
-        sx, sy = rng.uniform(-10, s.w - 20), rng.uniform(-12, 52)
+        sx, sy = rng.uniform(-10, s.wide - 20), rng.uniform(-12, 52)
         s.put((np.abs(s.x - sx) < 0.6) & (np.abs(s.y - sy) < 0.6), rgb("e8e4ff")[0], rng.uniform(0.35, 0.95))
     warp = (fbm(s, 70, 40, 3) - 0.5) * 60
     body = fbm(s, 110, 26, 11, 5) + warp / 200
@@ -128,8 +141,9 @@ def sky():
     s.put(cloud & ~moved(cloud, 0, -2) & (glow > 0.1), s.tones(0.6 + glow * 0.6, cramp))
     disc = np.hypot(s.x - sun_x, s.y - sun_y) < 22
     s.put(disc, s.tones(0.55 + (sun_y - s.y) / 50, rgb("ffa030", "ffc846", "ffe478", "fff6c4")))
-    s.glow(sun_x, sun_y, 72, (255, 200, 90), 0.5)
-    s.save()
+    s.glow(sun_x, sun_y, 90, (255, 204, 110), 0.6)
+    s.paint(101, 10.0)
+    s.save(1.6)
 
 
 # ------------------------------------------------------------------------------------------------ the city, the towers and the moon
@@ -166,7 +180,7 @@ def far():
     city = np.zeros((s.h, s.w), bool)
     windows = []
     x = -EDGE
-    while x < s.w - EDGE:
+    while x < s.wide - EDGE:
         wide, high = int(rng.integers(12, 30)), int(rng.integers(14, 40))
         base = 176
         city |= s.poly([(x, 300), (x, base - high), (x + wide, base - high), (x + wide, 300)])
@@ -193,7 +207,9 @@ def far():
         s.put(s.poly([(wx, wy), (wx + 2, wy), (wx + 2, wy + 3), (wx, wy + 3)]), rgb("ffc24a")[0])
     clock_face(s, 130, 176 - 132 + 17, 11, 10, 8)
     clock_face(s, 540, 176 - 108 + 14, 8, 4, 40)
-    s.save()
+    s.haze((250, 150, 120), np.clip((s.y - 60) / 180, 0, 0.34))          # the air over the water: far things are paler and warm
+    s.paint(102, 12.0)
+    s.save(1.1)
 
 
 # ------------------------------------------------------------------------------------------------ the hall
@@ -321,26 +337,31 @@ def mid():
         moulding(s, px_ - 11, px_ + 11, 190, ((3, 2, 5), (4, 5, 4), (6, 8, 3)))                 # base
         s.put((np.hypot(s.x - px_, s.y - 40) < 3.2), BRASS[4])
     # the gallery floor over the windows, with a rail
-    moulding(s, -40, s.w + 40, 6, ((2, 0, 7), (3, 0, 5), (2, 0, 2), (4, 0, 4), (2, 0, 1)))
-    for x in range(-12, s.w, 11):
+    moulding(s, -40, s.wide + 40, 6, ((2, 0, 7), (3, 0, 5), (2, 0, 2), (4, 0, 4), (2, 0, 1)))
+    for x in range(-12, s.wide, 11):
         s.put(s.poly([(x, -8), (x + 3, -8), (x + 3, 6), (x, 6)]), STONE[2])
         s.put(s.poly([(x, -8), (x + 1, -8), (x + 1, 6), (x, 6)]), STONE[5])
-    moulding(s, -40, s.w + 40, -11, ((1, 0, 6), (3, 0, 3)))
+    moulding(s, -40, s.wide + 40, -11, ((1, 0, 6), (3, 0, 3)))
     # under the windows: a dark wainscot with blind arches, so that whoever fights there is seen
     low = s.y >= 196
     blocks(s, low, STONE, 0.14, 66, 24, 12)
-    for x in range(-20, s.w, 44):
+    for x in range(-20, s.wide, 44):
         niche = arch(s, x + 22, 14, 222, 250)
         s.put(niche, STONE[1])
         s.put(niche & ~moved(niche, 0, 1), STONE[3])
-    moulding(s, -40, s.w + 40, 196, ((2, 0, 6), (3, 0, 3), (2, 0, 1)))
+    moulding(s, -40, s.wide + 40, 196, ((2, 0, 6), (3, 0, 3), (2, 0, 1)))
     # chains, and weights of the clockwork
     for x, long in ((CLOCK_X - 118, 62), (CLOCK_X + 118, 48), (CLOCK_X - 250, 38), (CLOCK_X + 250, 70)):
         for y in range(14, 14 + long, 5):
             s.put((np.abs(s.x - x) < (1.6 if y % 10 < 5 else 0.6)) & (np.abs(s.y - y) < 2.6), BRASS[2])
         weight = s.poly([(x - 5, 14 + long), (x + 5, 14 + long), (x + 4, 30 + long), (x - 4, 30 + long)])
         s.put(weight, s.tones(0.45 + (x - s.x) / 16, BRASS))
-    s.save()
+    s.paint(103, 17.0)
+    s.haze((14, 18, 44), np.clip((s.y - 188) / 70, 0, 0.45))           # darker to the floor, so that whoever fights there stands out
+    for cx in bays:                                                     # the evening comes in at every window
+        if cx != CLOCK_X:
+            s.glow(cx, 120, 84, (255, 170, 110), 0.20)
+    s.save(0.5)
 
 
 if __name__ == "__main__":

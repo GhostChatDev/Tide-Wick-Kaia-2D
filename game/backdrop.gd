@@ -19,6 +19,7 @@ func _init(camera: ActCamera) -> void:
 		var s := Sprite2D.new()
 		s.texture = load("res://art/back/%s.png" % name_)
 		s.centered = false
+		s.scale = Vector2.ONE / GameData.HD
 		s.set_meta("depth", DEPTH[name_])
 		add_child(s)
 		_layers.append(s)
