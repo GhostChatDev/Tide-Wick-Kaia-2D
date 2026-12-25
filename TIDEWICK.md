@@ -9,8 +9,8 @@ Ossen is a harbor city that sinks a little every night into a black tide. Every 
 
 ## The hero: Kaia Harrow, 26
 - A swordswoman and gunslinger. Attractive, sharp and sure of herself, with a dry wit.
-- High black ponytail with a red ribbon that whips through every move.
-- Dresses like a man: white shirt with rolled sleeves, fitted charcoal waistcoat, loose trousers in tall boots, long navy coat with tails, her father's captain tie pulled loose. Her style is the appeal; no revealing outfits.
+- Anime pixel art, after the owner's reference sheet: rose-pink hair in a high tail tied with a red ribbon, big teal eyes.
+- A cropped wine jacket with dark sleeves, fitted dark trousers with a strap on each thigh, tall boots. (The owner's choice; it replaces the long coat and menswear.)
 - **Katana "Low Tide"** at her hip. **Revolver "Bellwether"**, six lamp-glass rounds.
 - **Wick**, a tiny blue flame in a brass cage on her belt. Wick lights dark places and marks foes.
 
@@ -24,7 +24,7 @@ Ossen is a harbor city that sinks a little every night into a black tide. Every 
 - **Style rank** D C B A S for mixing moves; the same move again is worth less.
 
 ## The look
-Pixel art at 480 x 270, hero about 72 pixels tall, bodies made in 3D and turned into pixels with 3 or 4 light steps and a dark outline. Ponytail and coat tails move like cloth. Places painted in layers with lamp light: night blue, warm gold, and red only for danger.
+Pixel art at 480 x 270, hero about 72 pixels tall, bodies made in 3D and turned into pixels with 3 or 4 light steps and a dark outline. Ponytail and jacket ribbons move like cloth. Places painted in layers with lamp light: night blue, warm gold, and red only for danger.
 
 ---
 

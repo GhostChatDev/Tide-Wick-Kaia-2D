@@ -2,7 +2,7 @@
 References for feel only, never copied: Sekiro's parry, Devil May Cry's sword and gun style, Dust: An Elysian Tail's smooth animation, Dead Cells' speed.
 
 ## Look
-Pixel art at 480 x 270, Kaia about 72 px tall. Bodies made in 3D or drawn by data, turned into pixels with 3 or 4 light steps and a dark outline. Ponytail and coat tails move like cloth. Painted parallax layers with lamp light: night blue, warm gold, red only for danger. Kaia is clearly brighter than the walls.
+Pixel art at 480 x 270, Kaia about 72 px tall. Bodies made in 3D or drawn by data, turned into pixels with 3 or 4 light steps and a dark outline. Ponytail and jacket ribbons move like cloth. Painted parallax layers: a flooded clock hall, tall arched windows on a sunset, a great amber clock, brass, moon (the owner's reference for the theme). Red only for danger. Kaia is clearly brighter than the walls.
 
 ## Moves (start from ActFeel.preset("pixel480"); every number lives in data with a name)
 - Run 5.75 px a step, jump 138 px, dash 10 px a step for 18 steps with safe steps.
