@@ -147,7 +147,7 @@ func _short_pictures() -> void:
 	await see.call(8, 0)
 	await see.call(2, ActInput.JUMP)       # a tap is a small hop: whoever jumps higher than two bodies always lands hard
 	await see.call(60, 0)
-	hero.place(hero.position - Vector2(0, hero.height() * 3.0))
+	hero.place(room.map.spawn("P") - Vector2(170, hero.height() * 3.0))      # open floor: no ledge catches her
 	hero.go("air")
 	await see.call(60, 0)
 	check(["turn", "skid", "apex", "land", "land_hard"].all(func(clip: String) -> bool: return seen.has(clip)), "turn, skid, top, landing and deep landing are seen: %s" % [seen.keys()])

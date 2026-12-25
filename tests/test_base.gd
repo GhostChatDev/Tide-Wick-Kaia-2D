@@ -44,8 +44,9 @@ func _drawn() -> void:
 		var painted: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/%s.json" % who))
 		check(painted.get("painter") == FileAccess.get_file_as_string("res://tools/render3d.py").replace("\r\n", "\n").md5_text().left(12),
 			"art/%s is painted by tools/render3d.py as it is now, not by hand or the old flat painter (python3 tools/render3d.py %s)" % [who, who])
+		near(painted.get("size", 0.0), GameData.SIZE, 0.001, "art/%s is painted at the size of GameData.SIZE" % who)
 		check(art.missing.is_empty(), "%s: a picture for everything so far %s" % [who, art.missing])
-		var high: int = hero.size.y if who == "hero" else int(GameData.FOES[who].size.y)
+		var high: int = hero.size.y if who == "hero" else int(GameData.foe(who).size.y)
 		check(absf(art.height_px - high) < high * 0.35, "%s: drawn about as tall (%d px) as its size in data.gd (%d)" % [who, art.height_px, high])
 	var sheet := SprSheet.open("res://art/hero")
 	var gone := hero.feel.attacks.values().filter(func(a: ActAttack) -> bool: return not sheet.has(a.clip, "active")).map(func(a: ActAttack) -> String: return a.clip)

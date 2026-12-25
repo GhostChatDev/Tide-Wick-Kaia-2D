@@ -309,12 +309,12 @@ class Studio:
                 ob.hide_render = True
         self.used = set()
 
-    def shoot(self, x0, y0, wide, high):
-        """Both pictures of the box [x0, y0, wide, high] in game px."""
+    def shoot(self, left, top, wide, high, size):
+        """Both pictures of a box of the picture: left, top, wide, high in px of the game; one unit of the body is `size` px."""
         sc = self.scene
         sc.render.resolution_x, sc.render.resolution_y = wide * SS, high * SS
-        self.camera.data.ortho_scale = max(wide, high)
-        self.camera.location = (x0 + wide / 2.0, -400.0, -(y0 + high / 2.0))
+        self.camera.data.ortho_scale = max(wide, high) / size
+        self.camera.location = ((left + wide / 2.0) / size, -400.0, -(top + high / 2.0) / size)
         layer = sc.view_layers[0]
         out = []
         for override, view in ((None, "Standard"), (self.ids, "Raw")):
@@ -558,10 +558,10 @@ def local(x, y, z, turn, tilt):
     return Vector((x * math.cos(t) + z * math.sin(t), y, -x * math.sin(t) + z * math.cos(t)))
 
 
-# the face, px by px: l lash, w white, i iris, e dark of the iris, m mouth, b cheek
+# the face, px by px (drawn for GameData.SIZE 1.3): l lash, w white, i iris, e dark of the iris, m mouth, b cheek
 HAND = {"l": (44, 10, 40), "w": (255, 255, 255), "i": (84, 220, 222), "e": (16, 92, 122), "m": (178, 70, 92), "b": (246, 140, 140)}
-EYES = {"eye_n": ["llll", "lwie", ".wee", ".ii."], "eye_f": ["lll", "wie", "wee", ".i."], "mouth": ["mm"], "cheek": ["bb"]}
-DROWNED_EYES = {"eye_n": ["gg", "gg"], "eye_f": ["g", "g"]}
+EYES = {"eye_n": ["lllll", "lwiee", ".wiee", ".wee.", "..ii."], "eye_f": ["llll", "wiee", "wiee", ".ee.", ".ii."], "mouth": ["mmm"], "cheek": ["bbb"]}
+DROWNED_EYES = {"eye_n": ["ggg", "ggg"], "eye_f": ["gg", "gg"]}
 
 
 # ------------------------------------------------------------------------------------------------ the drowned
@@ -721,13 +721,13 @@ def lines(img, group, depth):
     return img
 
 
-def set_face(img, group, stamps, x0, y0, name):
+def set_face(img, group, stamps, left, top_, size, name):
     rows_of, colours = FACE[name]
     for part, spot, facing in stamps:
         if facing < 0.12:
             continue
         rows = rows_of[part]
-        cx, cy = spot.x - x0, -spot.z - y0
+        cx, cy = spot.x * size - left, -spot.z * size - top_
         left, top = int(round(cx - len(rows[0]) / 2.0)), int(round(cy - len(rows) / 2.0))
         for j, row in enumerate(rows):
             for i, ch in enumerate(row):
@@ -757,16 +757,18 @@ def box_of(pose):
     return x0, y0, x1 - x0, y1 - y0
 
 
-def render_one(studio, name, pose, bones):
+def render_one(studio, name, pose, bones, size):
     stamps = []
     BUILD[name](studio, Pose(pose, bones), stamps)
     studio.clear()
     x0, y0, w, h = box_of(pose)
-    colour, ids = studio.shoot(x0, y0, w, h)
+    left, top = math.floor(x0 * size), math.floor(y0 * size)          # whole px, so that the feet lie on a px
+    wide, high = math.ceil((x0 + w) * size) - left, math.ceil((y0 + h) * size) - top
+    colour, ids = studio.shoot(left, top, wide, high, size)
     img, group, depth = pixels(colour, ids)
     img = lines(img, group, depth)
-    set_face(img, group, stamps, x0, y0, name)
-    return img, -x0, -y0
+    set_face(img, group, stamps, left, top, size, name)
+    return img, -left, -top
 
 
 # ------------------------------------------------------------------------------------------------ the sheet
@@ -808,6 +810,7 @@ def bake(name, preview=""):
     data = export(name)
     studio = Studio()
     frames = data["frames"]
+    size = float(data["size"])
     if preview:
         wanted = [("idle", 0), ("idle", 4), ("run", 2), ("run", 9), ("sword_1", 3), ("sword_2", 3), ("sword_up", 4), ("shoot", 1),
                   ("hook", 6), ("slam", 8), ("projectile", 6), ("sword_3", 4)]
@@ -818,15 +821,15 @@ def bake(name, preview=""):
                 picked.append(of[min(n, len(of) - 1)])
         cells = []
         for f in picked[:8]:
-            img, fx, fy = render_one(studio, name, f["pose"], data["bones"])
-            cell = np.zeros((140, 160, 4), np.uint8)
+            img, fx, fy = render_one(studio, name, f["pose"], data["bones"], size)
+            cell = np.zeros((180, 210, 4), np.uint8)
             cell[..., :] = (31, 58, 90, 255)
-            ox, oy = 70 - fx, 124 - fy
+            ox, oy = 92 - fx, 162 - fy
             h, w = img.shape[:2]
-            x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + w, 160), min(oy + h, 140)
+            x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + w, 210), min(oy + h, 180)
             part = img[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
             cell[y0:y1, x0:x1] = np.where(part[..., 3:] > 0, part, cell[y0:y1, x0:x1])
-            cell[124:125, :] = (90, 159, 148, 255)
+            cell[162:163, :] = (90, 159, 148, 255)
             cells.append(cell)
         rows = [np.hstack(cells[i:i + 4] + [np.zeros_like(cells[0])] * (4 - len(cells[i:i + 4]))) for i in range(0, len(cells), 4)]
         board = Image.fromarray(np.vstack(rows))
@@ -835,7 +838,7 @@ def bake(name, preview=""):
         return
     images, places, seen, order = [], [], {}, []
     for f in frames:
-        img, fx, fy = render_one(studio, name, f["pose"], data["bones"])
+        img, fx, fy = render_one(studio, name, f["pose"], data["bones"], size)
         ys, xs = np.nonzero(img[..., 3])
         left, top, right, bottom = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
         cut = img[top:bottom, left:right].copy()
@@ -853,6 +856,18 @@ def bake(name, preview=""):
     for clip, phases in meta["clips"].items():
         for phase, list_ in phases.items():
             assert len(list_) == len(meta["times"][clip][phase]), (clip, phase)
+    # what the kit wrote down in px of the body, now in px of the picture
+    meta["height_px"] = round(meta["height_px"] * size)
+    meta["strides"] = {clip: round(px * size, 2) for clip, px in meta["strides"].items()}
+    for phases in meta["points"].values():
+        for list_ in phases.values():
+            for marks in list_:
+                for point, (x, y) in marks.items():
+                    marks[point] = [round(x * size, 1), round(y * size, 1)]
+    for way in meta["ways"].values():
+        for row in way:
+            row[1:] = [round(v * size, 1) for v in row[1:]]
+    meta["size"] = size
     meta["palette"] = []
     meta["painter"] = painter_mark()
     Image.fromarray(sheet, "RGBA").save(os.path.join(ROOT, "art", name + ".png"))

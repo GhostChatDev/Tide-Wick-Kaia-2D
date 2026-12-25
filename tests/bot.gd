@@ -26,9 +26,10 @@ func think() -> int:
 	if foe == null:
 		return 0
 	var dx := foe.position.x - hero.position.x
+	var k := GameData.SIZE                            # distances are written for a fighter of size 1
 	var side := ActInput.RIGHT if dx > 0.0 else ActInput.LEFT
 	for f: Variant in room.foes:                       # the sign of anyone near comes first
-		if is_instance_valid(f) and f.st == "warn" and f.pattern.type == "strike" and absf(f.position.x - hero.position.x) < 120.0:
+		if is_instance_valid(f) and f.st == "warn" and f.pattern.type == "strike" and absf(f.position.x - hero.position.x) < 120.0 * k:
 			var left: int = int(f.pattern.warn) - f.t
 			if f.pattern.get("pierces_guard", false) and left <= 4:
 				return ActInput.DASH | (ActInput.LEFT if f.position.x > hero.position.x else ActInput.RIGHT)
@@ -38,11 +39,11 @@ func think() -> int:
 				return 0
 	if ActShots.current != null:                       # glass that comes: turn it
 		for s: Dictionary in ActShots.current.list:
-			if s.team == ActBox.FOE and Vector2(s.at).distance_to(hero.middle()) < 46.0:
+			if s.team == ActBox.FOE and Vector2(s.at).distance_to(hero.middle()) < 46.0 * k:
 				return ActInput.SPECIAL
-	if absf(dx) > 220.0 and hero.gun.rounds > 0 and steps % 30 < 2:
+	if absf(dx) > 220.0 * k and hero.gun.rounds > 0 and steps % 30 < 2:
 		return side | ActInput.SHOOT
-	if absf(dx) > 74.0 and hero.st != "attack":
+	if absf(dx) > 74.0 * k and hero.st != "attack":
 		return side
 	if hero.facing * dx < 0.0 and hero.st == "stand":
 		return side

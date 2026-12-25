@@ -64,7 +64,7 @@ func _parry() -> void:
 		vel = Vector2.ZERO
 	else:
 		vel.x = move_toward(vel.x, 0.0, 0.4)
-		vel.y = minf(vel.y + feel.gravity(), float(GameData.PARRY.air_fall))
+		vel.y = minf(vel.y + feel.gravity(), float(GameData.PARRY.air_fall) * GameData.SIZE)
 	move(vel)
 	if t >= feel.parry + feel.parry_recovery - 1:
 		go("stand" if on_floor else "air")
@@ -113,13 +113,13 @@ func _last_light() -> void:
 
 func _broken_near() -> GameFoe:
 	var best: GameFoe = null
-	var near: float = float(GameData.LAST_LIGHT.reach)
+	var near: float = float(GameData.LAST_LIGHT.reach) * GameData.SIZE
 	for b: ActBox in ActBox.all:
 		var f := b.body as GameFoe
 		if f == null or not b.on or f.st != "broken":
 			continue
 		var way := f.position - position
-		if absf(way.x) <= near and absf(way.y) <= float(GameData.LAST_LIGHT.high):
+		if absf(way.x) <= near and absf(way.y) <= float(GameData.LAST_LIGHT.high) * GameData.SIZE:
 			near = absf(way.x)
 			best = f
 	return best
@@ -156,7 +156,7 @@ func shoot(charged: bool) -> void:
 		SndBox.play("block", position, 0.0)             # a dry click: the drum is open
 		gun.start_reload()
 		return
-	var data: Dictionary = GameData.GUN
+	var data := GameData.gun()
 	if st == "attack" or st == "parry":          # the shot breaks into the cut and keeps the chain
 		var keep := chain_i
 		go("stand" if on_floor else "air")
@@ -202,7 +202,7 @@ func aim_way() -> Vector2:
 		if f == null or not b.on or f.st == "dead":
 			continue
 		var to := Vector2(b.rect().get_center()) - from
-		if signf(to.x) != side or to.length() > 420.0:
+		if signf(to.x) != side or to.length() > 420.0 * GameData.SIZE:
 			continue
 		var off := rad_to_deg(absf(Vector2(side, 0).angle_to(to)))
 		if off > float(GameData.WICK.aim_assist if f.marked() else GameData.GUN.aim_assist):

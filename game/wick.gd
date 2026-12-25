@@ -22,5 +22,5 @@ func _draw() -> void:
 	var p := (hip + Vector2(_hero.facing * 3, -1)).round()
 	var col := GameData.COLOURS
 	var flicker := sin(_clock * 0.31) + sin(_clock * 0.53)
-	draw_circle(p, 11.0 + flicker, Color(col.wick, 0.08))
-	draw_circle(p, 6.0 + flicker * 0.5, Color(col.wick, 0.14))
+	draw_circle(p, (11.0 + flicker) * GameData.SIZE, Color(col.wick, 0.08))
+	draw_circle(p, (6.0 + flicker * 0.5) * GameData.SIZE, Color(col.wick, 0.14))

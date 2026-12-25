@@ -16,7 +16,7 @@ var _calm: int = 0              # steps without a hit
 
 
 static func make_at(place_: Vector2, which: String = "watch") -> GameFoe:
-	var numbers: Dictionary = GameData.FOES[which]
+	var numbers := GameData.foe(which)
 	var f := GameFoe.new()
 	f.who = which
 	f.setup(numbers.kind, KINDS[numbers.kind])

@@ -15,6 +15,10 @@ const COLOURS: Dictionary = {
 
 # --------------------------------------------------------------------------------------------- Kaia
 
+## How big the fighters are: every px of Kaia and the foes (speed, jump, reach, hit areas and the art) grows by this. Steps, health and damage stay.
+## The px below are written for 1.0 (Kaia 72 px). After a change: python3 tools/render3d.py hero watch lamp, then godot --headless --import.
+const SIZE: float = 1.3
+
 ## The hero: all numbers of this preset (kit/action/act_feel.gd shows them), and here those that you want different. Every name of ActFeel may stand here.
 ## chain: X, X, X. air_chain: the same in the air. specials: "up" (up + X), "crouch" (down + X), "dash" (X in a dodge), "air_up", "air_down".
 const PRESET: String = "pixel480"
@@ -205,4 +209,22 @@ static func feel() -> ActFeel:
 			f.get(key).assign(HERO[key])
 		else:
 			f.set(key, HERO[key])
-	return f
+	return f.scaled(SIZE)
+
+
+## A foe of FOES with every px of it at SIZE.
+static func foe(which: String) -> Dictionary:
+	var out: Dictionary = FOES[which].duplicate(true)
+	ActAttack.grow(out, ["size", "speed", "sight", "sight_y", "near", "reach"], SIZE)
+	for move: Dictionary in out.moves + ([out.near_move] if out.has("near_move") else []):
+		ActAttack.grow(move, ["box", "lunge"], SIZE)
+		ActAttack.grow(move.get("shot", {}), ["speed", "size"], SIZE)
+	return out
+
+
+## The revolver of GUN with every px of it at SIZE.
+static func gun() -> Dictionary:
+	var out: Dictionary = GUN.duplicate(true)
+	ActAttack.grow(out, ["speed", "size", "knock", "air_rise"], SIZE)
+	ActAttack.grow(out.charged, ["speed", "size", "knock"], SIZE)
+	return out
