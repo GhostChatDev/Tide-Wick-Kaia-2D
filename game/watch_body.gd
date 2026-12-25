@@ -1,7 +1,11 @@
 extends RefCounted
 ## THE DROWNED WATCHMAN: a harbour watchman the black tide gave back. Wet ochre oilskin, a slouched tar hat, sea-green skin, cold eyes, a dead
 ## memory lamp on his belt, and a boathook. He asks: can you parry? His red blow is another picture ("slam"): that one you dodge.
-## See and bake as hero_body.gd says, with body=res://game/watch_body.gd out=res://art/watch. Moves: kit/draw/drw_foe_moves.gd and own_moves here.
+## HOW IT IS PAINTED: not from the flat parts below. tools/render3d.py builds a 3D model in Blender on the joints of every picture and turns it
+## into pixels. This file says how the body is made (bones, cloth) and how it moves (own_moves). After a change here or there:
+##   python3 tools/render3d.py watch            a minute (needs Blender: in the studio node tools/setup.mjs blender)
+##   godot --headless --import
+## A look at a few pictures first: python3 tools/render3d.py watch preview=shots/look.png
 
 const BODY: Dictionary = {
 	"moves": DrwFoeMoves.ALL, "poses": DrwFoeMoves.POSES,

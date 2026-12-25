@@ -2,14 +2,12 @@ extends RefCounted
 ## KAIA HARROW, all of her look, drawn after the owner's reference sheet: anime pixel art, rose-pink hair in a high tail tied red, big teal eyes, a
 ## cropped wine jacket with dark sleeves, fitted dark trousers with straps, tall boots; the katana "Low Tide", the revolver "Bellwether" (it shows
 ## while she shoots) and Wick's brass cage on her belt. Our own character.
-## See her at once, no screen needed:
-##   godot --headless -s kit/draw/tools/draw.gd -- body=res://game/hero_body.gd look=shots/look.png clips=idle,run,sword_1
-## Bake her for the game, about a minute, then import:
-##   godot --headless -s kit/draw/tools/draw.gd -- body=res://game/hero_body.gd out=res://art/hero
+## HOW SHE IS PAINTED: not from the flat parts below. tools/render3d.py builds a 3D model in Blender on the joints of every picture and turns it
+## into pixels. This file says how the body is made (bones, cloth) and how it moves (own_moves). After a change here or there:
+##   python3 tools/render3d.py hero            a minute (needs Blender: in the studio node tools/setup.mjs blender)
 ##   godot --headless --import
+## A look at a few pictures first: python3 tools/render3d.py hero preview=shots/look.png
 ## Points are px on their bone, [x, y], the body looks right, y goes down. All words: kit/draw/drw_body.gd. All moves: kit/draw/drw_moves.gd.
-## Her face is drawn px by px (the rows between head-begin and head-end): h H P L are the hair from dark to light, s S F the skin, l the lashes,
-## w e i the eyes, m the mouth, b the cheek.
 
 const HAIR_AND_FACE: Dictionary = {"K": "#4a1238", "h": "#7e2458", "H": "#b4447c", "P": "#e26c9e", "L": "#ffaac6", "s": "#c0705e", "S": "#e89c80",
 	"F": "#ffd2b4", "l": "#2e0c28", "w": "#ffffff", "e": "#0e5a78", "i": "#4ed4dc", "m": "#c2506a", "b": "#ff9e98"}
@@ -130,6 +128,15 @@ const BODY: Dictionary = {
 		"aim_air": {"from": "floating", "lean": -4, "twist": -0.9, "hand_n": [-0.82, 0.30], "hand_f": [0.98, 0.0], "bend_f": 1, "blade": 160, "wind": [-3, -8], "loose": 0.12},
 	},
 	"own_moves": {
+	# The dodge as in the library, with one picture more on the way down.
+		"dash": {"phases": {"active": 18}, "blown": [-12, -6], "keys": [
+			[-1, {"from": "ready", "hip": [0.02, -0.80], "lean": 30, "blade": 100, "hand_n": [0.0, 0.9]}],
+			[0.4, {"hip": [0.02, -0.75], "lean": 46, "curl": -6, "twist": -0.5, "stretch": 1.04, "neck": -26, "look": -10, "hand_n": [-0.45, 0.6], "hand_f": [0.5, 0.45], "bend_f": 1, "blade": 137, "foot_n": [-0.62, -0.1, 45], "foot_f": [0.45, -0.07, 2], "wind": [-9, -5]}, "linear"],
+			[1, {"hip": [0.02, -0.70], "lean": 62, "curl": -14, "twist": -0.8, "stretch": 1.12, "neck": -44, "look": -18, "hand_n": [-0.90, 0.24], "hand_f": [0.90, 0.20], "bend_f": 1, "blade": 174,
+				"foot_n": [-1.24, -0.26, 84], "foot_f": [0.60, -0.14, 4], "wind": [-18, -10], "air": 1}, {"ease": "out"}],
+			[4, {"hip": [0.02, -0.64], "lean": 60, "curl": -10, "twist": -0.8, "stretch": 1.04, "neck": -40, "look": -16, "hand_n": [-0.90, 0.20], "hand_f": [0.74, 0.44], "blade": 176,
+				"foot_n": [-1.20, -0.28, 88], "foot_f": [0.68, -0.08, -4], "wind": [-18, -10], "air": 1}, {"ease": "both", "hold": 10, "drift": 0.3}],
+			[17, {"hip": [0.04, -0.76], "lean": 44, "curl": 2, "neck": -24, "stretch": 1.0, "hand_n": [-0.86, 0.3], "hand_f": [0.6, 0.5], "blade": 174, "foot_n": [-0.94, -0.20, 74], "foot_f": [0.60, -0.06, -12], "wind": [-12, -5], "air": 1}, "both"]]},
 	# The finisher as in the library, with one picture more before the blade lands.
 		"sword_final": {"phases": {"startup": 12, "active": 6, "recovery": 28}, "pictures": {"startup": [0, 2, 4, 6, 7, 8, 9, 10, 11], "active": [0, 1, 5], "recovery": [0, 2, 4, 8, 12, 17, 22, 27]}, "keys": [
 			[-1, "ready"], [3.6, {"hip": [-0.16, -0.60], "lean": 34, "curl": 18, "twist": -1, "stretch": 0.95, "neck": -14, "look": -16, "hand_n": [-0.80, 0.36], "hand_f": [-0.4, 0.5], "bend_f": 1, "grip": 1, "blade": -186, "foot_n": [-0.56, 0, 6], "foot_f": [0.34, 0, 0], "wind": [-1, 0]}, {"ease": "out", "hold": 2.6, "drift": 0.10}],

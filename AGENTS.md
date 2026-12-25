@@ -2,10 +2,12 @@
 
 A Godot 4.7 game seen from the side: Kaia Harrow with katana and revolver, parry and dodge, against the Drowned. Milestone 1 is one room, four tides of foes.
 
-## Looks
-`BODY` in `game/hero_body.gd`, `game/watch_body.gd`, `game/lamp_body.gd`: colours, bones, parts and own moves.
-1. See: `godot --headless -s kit/draw/tools/draw.gd -- body=res://game/hero_body.gd look=shots/look.png clips=idle,run,sword_1`, LOOK, change, again.
-2. Bake: the same with `out=res://art/hero` (or `watch`, `lamp`) instead of `look=` and `clips=`, then `godot --headless --import`. Before that `check` is red.
+## Looks: 3D models in Blender, turned into pixels
+The models, colours, light and faces are in `tools/render3d.py`. Bones, cloth and moves are in `game/hero_body.gd`, `watch_body.gd`, `lamp_body.gd`
+(their flat parts are no longer painted; never bake with `kit/draw/tools/draw.gd`, that would bring the old look back).
+1. See: `python3 tools/render3d.py hero preview=shots/look.png`, LOOK, change, again.
+2. Bake: `python3 tools/render3d.py hero watch lamp` (a minute), then `godot --headless --import`. Before that `check` is red.
+Blender comes as a module of Python 3.13: in the studio `node tools/setup.mjs blender`, or set BLENDER_PATH.
 
 ## Commands (in this folder; on Windows Godot's `_console.exe`)
 | | |

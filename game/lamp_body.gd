@@ -1,7 +1,11 @@
 extends RefCounted
 ## THE DROWNED LAMPLIGHTER: tall and thin in a long plum robe, a hood over a sea-green face, and a lamp pole whose glass still burns. It throws
 ## lamp glass from afar (move "projectile") and shoves whoever stands next to it ("hook"). It asks: can you close in, or send its glass back?
-## See and bake as hero_body.gd says, with body=res://game/lamp_body.gd out=res://art/lamp. Moves: kit/draw/drw_foe_moves.gd and own_moves here.
+## HOW IT IS PAINTED: not from the flat parts below. tools/render3d.py builds a 3D model in Blender on the joints of every picture and turns it
+## into pixels. This file says how the body is made (bones, cloth) and how it moves (own_moves). After a change here or there:
+##   python3 tools/render3d.py lamp            a minute (needs Blender: in the studio node tools/setup.mjs blender)
+##   godot --headless --import
+## A look at a few pictures first: python3 tools/render3d.py lamp preview=shots/look.png
 
 const BODY: Dictionary = {
 	"moves": DrwFoeMoves.ALL, "poses": DrwFoeMoves.POSES,
