@@ -26,8 +26,9 @@ A Godot 4.7 game seen from the side: Kaia Harrow with katana and revolver, parry
 | Kaia's own rules: revolver, parry, perfect dodge, Last Light | `game/hero.gd`, `game/gun.gd` |
 | Foes: posture bar, Wick's mark, attack signs | `game/foe.gd`, `game/posture.gd` |
 | The tides of the fight; style rank | `game/fight.gd`; `game/style.gd` |
-| 3D view of the dodge, rain, Wick's glow | `game/dodge_view.gd`, `game/rain.gd`, `game/wick.gd` |
-| The place behind: night sky, roofs, lamps | `game/place.gd`; see and bake: its first lines |
+| 3D view of the dodge, drips, Wick's glow | `game/dodge_view.gd`, `game/drips.gd`, `game/wick.gd` |
+| The painted cave: sunset, drowned city, rocks, crystals | `tools/backdrop.py`, then import; shown by `game/backdrop.gd`, mirrored by `game/water.gd` |
+| Light on everybody, hanging lamps and weeds | `game/place.gd`; see and bake: its first lines |
 | Ledges and walls, what the fight feels like | `game/room.gd` |
 | Title, health, drum, menus, thumbs | `game/hud.gd`, `game/main.gd` |
 | Free bodies, moves, shaders, add-ons | `godot --headless -s tools/studio.gd -- shelf`, then `-- add <name>`. Never change `addons/` |

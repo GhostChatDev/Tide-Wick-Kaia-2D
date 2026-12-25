@@ -11,6 +11,7 @@ var foes: Array[GameFoe] = []
 var fight: GameFight
 var style := GameStyle.new()
 var view3d: GameDodgeView
+var backdrop: GameBackdrop
 var front := Node2D.new()             # before the walls
 var clock: int = 0
 var teaches: bool = false             # shows the buttons of HINTS: while somebody plays
@@ -25,6 +26,8 @@ func _init() -> void:
 	map.painter = _tile
 	hero = _who()
 	camera = ActCamera.new()
+	backdrop = GameBackdrop.new(camera)
+	add_child(backdrop)
 	add_child(place)
 	add_child(map)
 	add_child(front)
@@ -35,8 +38,10 @@ func _init() -> void:
 	add_child(GameWick.new(hero))
 	fight = GameFight.new(self)
 	add_child(fight)
-	add_child(GameRain.new(camera, map.rows * GameData.TILE - 2 * GameData.TILE))
-	view3d = GameDodgeView.new(camera, place)
+	var floor_line := float(map.rows * GameData.TILE - 2 * GameData.TILE)
+	add_child(GameDrips.new(camera, floor_line))
+	add_child(GameWater.new(camera, floor_line))
+	view3d = GameDodgeView.new(camera, backdrop)
 	add_child(view3d)
 
 
@@ -143,21 +148,26 @@ func _teach() -> void:
 			ActHint.over(hero, GameData.HINTS[next].press, func() -> bool: return _shown != next, GameData.HINTS[next].get("wait", 0))
 
 
-## A ledge is a wet plank on iron braces.
+## A ledge is a slab of wet rock, lit along its top, with teeth of stone below and here and there a small crystal.
 func _plank(canvas: Node2D, m: ActMap, cell: Vector2i, at: Vector2) -> void:
 	var t := float(m.tile)
-	canvas.draw_rect(Rect2(at, Vector2(t, 7)), Color("#2a1b1c"))
-	canvas.draw_rect(Rect2(at, Vector2(t, 4)), Color("#5b3b2c"))
-	canvas.draw_rect(Rect2(at, Vector2(t, 1)), Color("#c99a6a"))
-	canvas.draw_rect(Rect2(at + Vector2(11, 1), Vector2(1, 6)), Color("#2a1b1c"))
-	for side: int in [-1, 1]:
-		if m.kind(cell.x + side, cell.y) != ActMap.ONE_WAY:           # a brace at each end
-			var x := at.x + (2.0 if side < 0 else t - 4.0)
-			canvas.draw_rect(Rect2(x, at.y + 7, 2, 9), Color("#1a1420"))
-			canvas.draw_line(Vector2(x + 1.0, at.y + 15), Vector2(x + 1.0 - side * 9.0, at.y + 7), Color("#1a1420"), 2.0)
+	var odd := (cell.x * 7 + cell.y * 3) % 5
+	canvas.draw_rect(Rect2(at, Vector2(t, 9)), Color("#1a1032"))
+	canvas.draw_rect(Rect2(at, Vector2(t, 5)), Color("#3a2660"))
+	canvas.draw_rect(Rect2(at, Vector2(t, 2)), Color("#e0764c"))
+	canvas.draw_rect(Rect2(at + Vector2(0, 0), Vector2(t, 1)), Color("#ffc070"))
+	for i in 3:
+		var x := at.x + 2.0 + i * 8.0
+		var long := float(3 + (odd + i * 3) % 7)
+		canvas.draw_colored_polygon(PackedVector2Array([Vector2(x, at.y + 8), Vector2(x + 6, at.y + 8), Vector2(x + 3, at.y + 8 + long)]), Color("#1a1032"))
+	canvas.draw_rect(Rect2(at + Vector2(odd * 4, 4), Vector2(3, 1)), Color("#654284"))
+	if odd == 2:
+		canvas.draw_colored_polygon(PackedVector2Array([at + Vector2(10, 0), at + Vector2(12, -7), at + Vector2(14, 0)]), Color("#1f8fa8"))
+		canvas.draw_colored_polygon(PackedVector2Array([at + Vector2(12, -7), at + Vector2(14, 0), at + Vector2(12, 0)]), Color("#66e0dc"))
+		canvas.draw_colored_polygon(PackedVector2Array([at + Vector2(14, 0), at + Vector2(17, -4), at + Vector2(16, 0)]), Color("#66e0dc"))
 
 
-## A wall is one dark shape with a light edge where one can stand; ActMap draws all other signs itself.
+## A wall is one dark shape with a lit edge where one can stand; ActMap draws all other signs itself.
 func _tile(canvas: Node2D, m: ActMap, cell: Vector2i, kind: int, at: Vector2) -> bool:
 	if kind == ActMap.ONE_WAY:
 		_plank(canvas, m, cell, at)
@@ -166,14 +176,16 @@ func _tile(canvas: Node2D, m: ActMap, cell: Vector2i, kind: int, at: Vector2) ->
 		return false
 	var t := float(m.tile)
 	var free := func(dx: int, dy: int) -> bool: return cell.y + dy in range(m.rows) and cell.x + dx in range(m.cols) and m.kind(cell.x + dx, cell.y + dy) != ActMap.SOLID
-	canvas.draw_rect(Rect2(at, Vector2(t, t)), place.colour(1).lerp(place.colour(2), 0.0 if (cell.x / 2 + cell.y) % 2 == 0 else 0.35))
+	canvas.draw_rect(Rect2(at, Vector2(t, t)), place.colour(1))
+	for i in 4:                                             # water has run down it
+		var seed_ := cell.x * 31 + cell.y * 17 + i * 13
+		canvas.draw_rect(Rect2(at + Vector2(i * 6 + seed_ % 4, seed_ % 9), Vector2(2, 8 + seed_ % 8)), place.colour(0 if i % 2 == 0 else 2))
 	for side: int in [-1, 1]:
 		if free.call(side, 0):
-			canvas.draw_rect(Rect2(at + Vector2(0.0 if side < 0 else t - 3.0, 0), Vector2(3, t)), place.colour(3))
-	if free.call(0, 1):
-		canvas.draw_rect(Rect2(at + Vector2(0, t - 3), Vector2(t, 3)), place.colour(0))
+			var x := at.x + (0.0 if side < 0 else t - 2.0)
+			canvas.draw_rect(Rect2(x, at.y, 2, t), Color("#cc6434"))
+			canvas.draw_rect(Rect2(x - side * 2.0, at.y + (cell.y * 7) % 11, 2, 9), Color("#8a3c44"))
 	if free.call(0, -1):
-		canvas.draw_rect(Rect2(at, Vector2(t, 9)), place.colour(2))
-		canvas.draw_rect(Rect2(at, Vector2(t, 3)), place.colour(5))
+		canvas.draw_rect(Rect2(at, Vector2(t, 4)), place.colour(3))
 		canvas.draw_rect(Rect2(at, Vector2(t, 1)), place.colour(7))
 	return true

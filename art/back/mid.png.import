@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://61u3w45u0xl6"
-path="res://.godot/imported/place_roofs.png-f539884ab2ea7a9efb5512d4f5e63089.ctex"
+uid="uid://6w5vi1qso4le"
+path="res://.godot/imported/mid.png-41b8a9f5405c8017e76dc42380ffcfa9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/place_roofs.png"
-dest_files=["res://.godot/imported/place_roofs.png-f539884ab2ea7a9efb5512d4f5e63089.ctex"]
+source_file="res://art/back/mid.png"
+dest_files=["res://.godot/imported/mid.png-41b8a9f5405c8017e76dc42380ffcfa9.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brdm2w0qtgda4"
-path="res://.godot/imported/place_sky.png-0dd480e35689078a8f8b0e99dd78000f.ctex"
+uid="uid://cexujil5hy023"
+path="res://.godot/imported/far.png-21d50b8d9fb3b5359e839ddc736d7fca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/place_sky.png"
-dest_files=["res://.godot/imported/place_sky.png-0dd480e35689078a8f8b0e99dd78000f.ctex"]
+source_file="res://art/back/far.png"
+dest_files=["res://.godot/imported/far.png-21d50b8d9fb3b5359e839ddc736d7fca.ctex"]
 
 [params]
 

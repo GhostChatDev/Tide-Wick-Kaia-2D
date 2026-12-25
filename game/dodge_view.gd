@@ -7,12 +7,12 @@ var amount: float = 0.0          # 0..1, how much of the view there is now
 var way: int = 1                 # of the dodge
 var _hold: int = 0
 var _camera: ActCamera
-var _place: StgRoom
+var _backdrop: GameBackdrop
 
 
-func _init(camera: ActCamera, place: StgRoom) -> void:
+func _init(camera: ActCamera, backdrop: GameBackdrop) -> void:
 	_camera = camera
-	_place = place
+	_backdrop = backdrop
 	process_physics_priority = 110          # after the camera
 	process_priority = 110
 
@@ -45,6 +45,7 @@ func apply() -> void:
 	var view := _camera.get_viewport()
 	var base := Transform2D(0.0, -_camera.position.floor())
 	if amount <= 0.0:
+		_backdrop.slide = 0.0
 		if view.canvas_transform != base:
 			view.canvas_transform = base
 		return
@@ -56,10 +57,6 @@ func apply() -> void:
 	_slide(k)
 
 
-## Far layers go with her, near ones against her: the yard opens up.
+## Far layers go with her, near ones against her: the cave opens up.
 func _slide(k: float) -> void:
-	for l: Dictionary in _place.layers:
-		if not l.has("node") or not l.node.material is ShaderMaterial:
-			continue
-		var by := (1.0 - float(l.depth)) * float(GameData.DODGE.slide) * k * -way
-		(l.node.material as ShaderMaterial).set_shader_parameter("shift", Vector2(l.shift) + Vector2(roundf(by), 0))
+	_backdrop.slide = -float(GameData.DODGE.slide) * k * way
