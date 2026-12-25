@@ -35,6 +35,7 @@ func _init() -> void:
 	add_child(GameWick.new(hero))
 	fight = GameFight.new(self)
 	add_child(fight)
+	add_child(GameRain.new(camera, map.rows * GameData.TILE - 2 * GameData.TILE))
 	view3d = GameDodgeView.new(camera, place)
 	add_child(view3d)
 
@@ -140,8 +141,25 @@ func _teach() -> void:
 			ActHint.over(hero, GameData.HINTS[next].press, func() -> bool: return _shown != next, GameData.HINTS[next].get("wait", 0))
 
 
+## A ledge is a wet plank on iron braces.
+func _plank(canvas: Node2D, m: ActMap, cell: Vector2i, at: Vector2) -> void:
+	var t := float(m.tile)
+	canvas.draw_rect(Rect2(at, Vector2(t, 7)), Color("#2a1b1c"))
+	canvas.draw_rect(Rect2(at, Vector2(t, 4)), Color("#5b3b2c"))
+	canvas.draw_rect(Rect2(at, Vector2(t, 1)), Color("#c99a6a"))
+	canvas.draw_rect(Rect2(at + Vector2(11, 1), Vector2(1, 6)), Color("#2a1b1c"))
+	for side: int in [-1, 1]:
+		if m.kind(cell.x + side, cell.y) != ActMap.ONE_WAY:           # a brace at each end
+			var x := at.x + (2.0 if side < 0 else t - 4.0)
+			canvas.draw_rect(Rect2(x, at.y + 7, 2, 9), Color("#1a1420"))
+			canvas.draw_line(Vector2(x + 1.0, at.y + 15), Vector2(x + 1.0 - side * 9.0, at.y + 7), Color("#1a1420"), 2.0)
+
+
 ## A wall is one dark shape with a light edge where one can stand; ActMap draws all other signs itself.
 func _tile(canvas: Node2D, m: ActMap, cell: Vector2i, kind: int, at: Vector2) -> bool:
+	if kind == ActMap.ONE_WAY:
+		_plank(canvas, m, cell, at)
+		return true
 	if kind != ActMap.SOLID:
 		return false
 	var t := float(m.tile)

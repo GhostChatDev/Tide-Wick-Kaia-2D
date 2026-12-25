@@ -115,10 +115,10 @@ const FEEL: Dictionary = {
 const FOES: Dictionary = {
 	"watch": {
 		"kind": "walker", "size": Vector2i(34, 66), "hp": 64, "damage": 2, "touch": false, "speed": 1.7, "sight": 900, "sight_y": 300, "near": 62, "reach": 92, "rest": 46,
-		"juggle": 10, "bounce": 0.5, "material": "wood", "posture": 150.0, "body": "watch", "flinch_most": 3,
+		"juggle": 10, "bounce": 0.5, "material": "cloth", "posture": 150.0, "body": "watch", "flinch_most": 3,
 		"moves": [
 			{"type": "strike", "warn": 30, "active": 5, "lunge": 3.6, "recover": 30, "box": Rect2i(0, -62, 76, 62)},
-			{"type": "strike", "warn": 34, "active": 6, "lunge": 5.0, "recover": 40, "box": Rect2i(-10, -54, 100, 54), "pierces_guard": true, "damage": 3, "weight": "heavy"},
+			{"type": "strike", "warn": 34, "active": 6, "lunge": 5.0, "recover": 40, "box": Rect2i(-10, -54, 100, 54), "pierces_guard": true, "damage": 3, "weight": "heavy", "clip": "slam"},
 			{"type": "strike", "warn": 24, "active": 5, "lunge": 4.0, "recover": 34, "box": Rect2i(0, -62, 76, 62)},
 		],
 	},

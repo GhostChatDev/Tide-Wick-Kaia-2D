@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dh8khx6rapwns"
-path="res://.godot/imported/place_sun.png-8ff3ab9a8467b60c8b9a95a0ee4275d7.ctex"
+uid="uid://cnk5p1ae2l2p6"
+path="res://.godot/imported/place_city.png-c817658dcb59bae0385be185f2c64a00.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/place_sun.png"
-dest_files=["res://.godot/imported/place_sun.png-8ff3ab9a8467b60c8b9a95a0ee4275d7.ctex"]
+source_file="res://art/place_city.png"
+dest_files=["res://.godot/imported/place_city.png-c817658dcb59bae0385be185f2c64a00.ctex"]
 
 [params]
 

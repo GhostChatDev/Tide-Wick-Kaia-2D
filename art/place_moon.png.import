@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjk0nq4vy7263"
-path="res://.godot/imported/place_grass.png-24cf145c5fa030f805bd6e570c01ded6.ctex"
+uid="uid://cdiju4nnnnxsi"
+path="res://.godot/imported/place_moon.png-32bba8e5e316be14b74de52b3aa753b0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/place_grass.png"
-dest_files=["res://.godot/imported/place_grass.png-24cf145c5fa030f805bd6e570c01ded6.ctex"]
+source_file="res://art/place_moon.png"
+dest_files=["res://.godot/imported/place_moon.png-32bba8e5e316be14b74de52b3aa753b0.ctex"]
 
 [params]
 

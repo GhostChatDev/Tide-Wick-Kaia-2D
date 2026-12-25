@@ -30,7 +30,10 @@ func _draw() -> void:
 				_big(Vector2(middle.x, menu_box().position.y + 14 + i * LINE), "> %s <" % word if i == game.menu_at else word, 2.0, col.gold if i == game.menu_at else col.ink)
 	_health(col)
 	_drum(col, game.room.hero.gun)
-	_big(Vector2(middle.x, 8), game.room.tells(), 1.0, col.soft)
+	var wave := game.room.tells()
+	if wave != "":
+		draw_rect(Rect2(middle.x - ActText.width(wave) * 0.5 - 4.0, 5, ActText.width(wave) + 8.0, 13), Color(col.line, 0.75))
+		_big(Vector2(middle.x, 8), wave, 1.0, col.ink)
 	_rank(col, picture)
 	if game.mode == GameMain.Mode.PLAY and game.room.hero.broken_foe != null:
 		_big(Vector2(middle.x, 48), GameData.WORDS.last_light, 3.0, Color.WHITE if game.clock / 6 % 2 == 0 else col.gold)
