@@ -1,0 +1,57 @@
+{
+	"godot": "4.7",
+	"kind": "side-action",
+	"kits": {
+		"action": {
+			"sha256": "68ec6576d3589160177a1946b5bdf25f546fe7e3dde80b89a57d12f9205c8422",
+			"version": "1.0.0"
+		},
+		"combo": {
+			"sha256": "1cfb83ecd22cf00d540eb43814a35225cad7ed6bdba4b5123f1627f3c50cf9e3",
+			"version": "1.0.0"
+		},
+		"draw": {
+			"sha256": "0d5b3ef0ca9538d6d4fcf8d82d9d965e189de5ca2d601ee6f3d9a2547ef46e1d",
+			"version": "1.0.0"
+		},
+		"feel": {
+			"sha256": "24601449ae0314cc7eeb2a780117a2d4ce319acf1c092b146f9e09ef178dd79c",
+			"version": "1.0.0"
+		},
+		"look": {
+			"sha256": "d4d329ef43b03b18058e8b6ddefe9452f7d09e313e17dd4ef793278714510f1a",
+			"version": "1.0.0"
+		},
+		"sound": {
+			"sha256": "8969ed08417249bf0c14518d5e24b96cc376d15a48a1e08a0e475e7ebb8360b1",
+			"version": "1.1.0"
+		},
+		"sprite": {
+			"sha256": "3fa856c1eaa5645719c50a431f759c1a645bc381be73d0ec3346e1529b8a49d2",
+			"version": "1.0.0"
+		},
+		"stage": {
+			"sha256": "62aaacea128e480f7826ec935e69ae871f1f2b0d152b11b2f0a5f369c682cea7",
+			"version": "1.0.0"
+		},
+		"test": {
+			"sha256": "db7ed8daf63239f113c8b5907404ca696a609485c5591125fc9716a138a251a6",
+			"version": "1.0.0"
+		},
+		"touch": {
+			"sha256": "88d66f59168f73b2cbe6ec7563d60ac446aa5cb6d7a993e8363aa132f780fbc3",
+			"version": "1.0.1"
+		}
+	},
+	"long": [
+		"test_draw_bake",
+		"test_fx_layers",
+		"test_look_measure",
+		"test_layers",
+		"test_scene"
+	],
+	"slow": [
+		"test_look_film",
+		"test_cmb_styles"
+	]
+}
