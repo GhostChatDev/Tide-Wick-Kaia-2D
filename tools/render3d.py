@@ -561,7 +561,7 @@ def local(x, y, z, turn, tilt):
 # the face, px by px: l lash, w white, i iris, e dark of the iris, m mouth, b cheek
 HAND = {"l": (44, 10, 40), "w": (255, 255, 255), "i": (84, 220, 222), "e": (16, 92, 122), "m": (178, 70, 92), "b": (246, 140, 140)}
 EYES = {"eye_n": ["llll", "lwie", ".wee", ".ii."], "eye_f": ["lll", "wie", "wee", ".i."], "mouth": ["mm"], "cheek": ["bb"]}
-DROWNED_EYES = {"eye_n": ["gg.", "ggg"], "eye_f": ["gg", "gg"]}
+DROWNED_EYES = {"eye_n": ["gg", "gg"], "eye_f": ["g", "g"]}
 
 
 # ------------------------------------------------------------------------------------------------ the drowned
@@ -638,7 +638,7 @@ def lamp(studio, p, stamps):
         studio.tube("foot" + side, [V(*add(foot, turned(x, y, deg)), depth) for x, y in sole], [2.4, 2.6, 1.2], "boot", group + 1, far)
     # the long robe, wide at the hem, a brass cord round it
     torso(studio, "robe", p, [(2.0, 5.0, 6.0, 0), (6.0, 4.0, 5.0, 0.2), (12.0, 4.8, 5.8, 0.2), (18.0, 4.6, 6.4, -0.4), (21.5, 2.4, 3.6, 0)], "robe", 30)
-    torso(studio, "skirt", p, [(-15.0, 7.0, 8.0, -1.2), (-8.0, 6.0, 7.2, -0.6), (0.0, 5.2, 6.4, -0.2), (3.0, 4.8, 5.9, 0)], "robe", 31)
+    torso(studio, "skirt", p, [(-15.0, 7.6, 9.6, -1.0), (-8.0, 6.6, 9.2, -0.4), (0.0, 5.6, 8.4, -0.2), (3.0, 4.8, 6.4, 0)], "robe", 31)
     torso(studio, "cord", p, [(4.2, 4.7, 5.8, 0.1), (6.4, 4.4, 5.4, 0.2)], "brass", 32)
     chain_tube(studio, "tail", p.cloth["tail"], [5.4, 7.0, 7.8, 8.4, 6.0], "robe", 33, 2.0, 0.4)
     for side, depth, far, group in (("_f", 6.0, True, 40), ("_n", -7.2, False, 50)):
@@ -665,10 +665,10 @@ def lamp(studio, p, stamps):
     studio.ball("face", centre, (5.4, 5.0, 6.2), "drown", 71, turn=turn, tilt=tilt, shape=lambda u: Vector((u.x, u.y * (1.0 - 0.3 * max(-u.z, 0.0)), u.z)))
     studio.ball("hood", centre + local(-0.8, 0.0, 0.8, turn, tilt), (7.6, 7.6, 8.4), "robe", 72, turn=turn, tilt=tilt, sides=26, rings=18,
                 keep=lambda u: not (u.x > 0.28 and u.z < 0.52))
-    peak = centre + local(-4.0, 0.0, 6.0, turn, tilt)
-    studio.tube("peak", [peak, peak + local(-4.4, 0.0, 1.8, turn, tilt), peak + local(-7.6, 0.0, -1.6, turn, tilt)], [4.0, 2.2, 0.3], "robe", 72, sides=10)
+    peak = centre + local(-3.0, 0.0, 6.6, turn, tilt)
+    studio.tube("peak", [peak, peak + local(-5.4, 0.0, 4.4, turn, tilt), peak + local(-10.4, 0.0, 3.0, turn, tilt)], [4.4, 2.6, 0.3], "robe", 72, sides=10)
     studio.tube("neck", [V(*p.trunk(0.0, -20.0), -1.0), V(p.head[0] - 0.4, p.head[1] + 3.0, -1.4)], [1.8, 1.6], "drown", 70)
-    for name, yaw in (("eye_n", -22), ("eye_f", 24)):
+    for name, yaw in (("eye_n", -30), ("eye_f", 26)):
         a = math.radians(yaw)
         spot = centre + local(math.cos(a) * 5.6, math.sin(a) * 5.2, 0.2, turn, tilt)
         stamps.append((name, spot, -local(math.cos(a), math.sin(a), 0.0, turn, tilt).y))
