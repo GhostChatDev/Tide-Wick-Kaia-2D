@@ -11,3 +11,4 @@ shots/*
 *.keystore
 *.jks
 !tools/apps/games/test-key.pem
+__pycache__/
