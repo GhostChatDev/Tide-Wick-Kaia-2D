@@ -31,16 +31,16 @@ def head(studio, p, stamps):
         pts = [centre + near(*q) for q in ((5.6, side * 0.8, 6.2), (1.6, side * 1.1, 8.7), (-3.6, side * 0.7, 8.4), (-6.6, side * 0.2, 6.6))]
         studio.tube("comb%d" % i, pts, [0.7, 1.25, 1.2, 0.5], "kaia_hair_light", 73, sides=12)
     # short strands on the forehead, longer ones beside the cheeks
-    for i, (yaw, end, thick) in enumerate(((-58, 0.6, 1.5), (-34, 2.0, 1.55), (-10, 1.0, 1.5), (14, 2.2, 1.35), (38, 0.8, 1.2))):
+    for i, (yaw, end, thick) in enumerate(((-62, 1.6, 1.5), (-38, 3.2, 1.5), (-12, 2.6, 1.4), (14, 3.4, 1.3), (38, 2.0, 1.1))):
         a = math.radians(yaw)
         root = centre + near(math.cos(a) * 4.6, math.sin(a) * 4.6, 7.4)
         mid = centre + near(math.cos(a + 0.12) * 7.5, math.sin(a + 0.12) * 7.0, 4.8)
         tip = centre + near(math.cos(a + 0.30) * 7.9, math.sin(a + 0.30) * 7.2, end)
         studio.tube("bang%d" % i, [root, mid, tip], [thick, thick * 0.9, 0.2], "kaia_hair_light" if i % 2 else "kaia_hair", 74 + i % 2, sides=14,
                     depth_radii=[thick * 0.6, thick * 0.5, 0.2])
-    for key, side, ahead, low in (("strand_n", -1, 1.6, -9.6), ("strand_f", 1, 3.2, -8.0)):
+    for key, side, ahead, low in (("strand_n", -1, 0.4, -8.4), ("strand_f", 1, 2.2, -6.6)):
         pts = [centre + near(*q) for q in ((ahead, side * 6.4, 4.4), (ahead + 1.0, side * 7.3, -0.8), (ahead + 1.8, side * 6.4, -5.6), (ahead + 0.8, side * 5.6, low))]
-        studio.tube(key, pts, [1.2, 1.35, 1.0, 0.2], "kaia_hair_light" if side < 0 else "kaia_hair", 77, sides=14)
+        studio.tube(key, pts, [1.0, 1.0, 0.75, 0.2], "kaia_hair_light" if side < 0 else "kaia_hair", 77, sides=14)
     studio.ball("ear", centre + near(-1.0, -6.5, -0.8), (1.0, 0.7, 1.6), "skin", 78, turn=turn, tilt=tilt)
     tail(studio, p)
     for name, yaw, z in (("eye_n", -27, -0.9), ("eye_f", 17, -0.9), ("mouth", -2, -5.6), ("nose", 2, -3.2), ("cheek", -44, -3.4)):

@@ -120,7 +120,7 @@ def skirt(studio, p):
             wide = math.hypot(front[0] - back[0], front[1] - back[1])
             deep = 4.6 + 5.0 * ease(t / 0.35)
             # the near half steps back from the leg, the far one shows its edge ahead of it
-            opening = (0.03 + 0.40 * ease((t - 0.04) / 0.80)) if way < 0 else -0.02
+            opening = (0.03 + 0.27 * ease((t - 0.10) / 0.85)) if way < 0 else -0.02
             for k in range(COLUMNS + 1):
                 s = k / COLUMNS
                 part = opening + (1.0 - opening) * math.sin(s * math.pi / 2) ** 0.9
@@ -203,10 +203,11 @@ def holster(studio, p):
     studio.ball("holster_stud", on(0.4, 9.0, -1.7), (0.95, 0.7, 0.95), "gold", 83)
     studio.tube("hanger", [on(-1.4, -2.6, 2.4), on(-1.2, 1.0, 0.2)], [1.5, 1.6], "kaia_strap", 79, depth_radii=[0.7, 0.8])
     if p.loose < 0.1:                                        # drawn, it is in her hand
-        studio.tube("holstered_frame", [on(0.6, 1.2), on(1.0, -1.8)], [1.7, 1.8], "gun", 84, depth_radii=[1.1, 1.1])
-        studio.ball("holstered_drum", on(1.1, -0.9, -0.8), (1.5, 0.9, 1.4), "gun", 85)
-        studio.tube("holstered_grip", [on(0.4, -2.0), on(-1.6, -3.8), on(-3.4, -4.4)], [1.25, 1.35, 1.6], "kaia_wood", 86, depth_radii=[0.9, 0.9, 1.0])
-        studio.ball("holstered_cap", on(-1.3, -3.7, -0.9), (0.55, 0.4, 0.55), "gold", 87)
+        studio.tube("holstered_frame", [on(0.0, 1.2, -0.6), on(0.6, -2.2, -0.6)], [2.5, 2.3], "gun", 84, depth_radii=[1.2, 1.2])
+        studio.ball("holstered_drum", on(1.0, -1.0, -1.4), (1.7, 0.9, 1.3), "gun", 85)
+        studio.tube("holstered_grip", [on(-0.2, -2.6, -0.8), on(-1.1, -5.2, -0.8), on(-2.9, -8.0, -0.8)], [1.45, 1.5, 1.7], "kaia_wood", 86,
+                    depth_radii=[1.0, 1.0, 1.1])
+        studio.ball("holstered_cap", on(-3.2, -8.5, -0.9), (1.7, 1.1, 1.1), "gold", 87)
 
 
 def sheath_and_wick(studio, p):
@@ -236,12 +237,15 @@ def arms(studio, p):
         end = add(mix(elbow, hand, 0.62), (0.0, sag))
         rim = add(mix(elbow, hand, 0.80), (0.0, sag * 1.15))
         turn_ = add(elbow, (0.0, sag * 0.4))
-        studio.tube("sleeve" + side, [V(*q, depth) for q in (shoulder, half, turn_, end)], [2.8, 3.1, 3.9, 5.2], "kaia_robe", group, far,
-                    depth_radii=[2.6, 2.7, 3.0, 3.4])
-        studio.tube("sleeve_edge" + side, [V(*q, depth) for q in (mix(turn_, end, 0.86), rim)], [5.2, 5.7], "kaia_trim", group + 1, far,
-                    depth_radii=[3.5, 3.7], cap=False)
-        studio.tube("sleeve_in" + side, [V(*mix(end, rim, 0.2), depth), V(*mix(end, rim, 0.75), depth)], [4.6, 5.0], "kaia_in", group + 2, far,
-                    depth_radii=[3.0, 3.2])
+        # the elbow bends softly inside the wide cloth
+        line = curve([shoulder, half, mix(mix(half, end, 0.4), turn_, 0.55), end], 5)
+        steps = [i / (len(line) - 1) for i in range(len(line))]
+        studio.tube("sleeve" + side, [V(*q, depth) for q in line], [along([2.9, 3.4, 4.6, 6.0], t) for t in steps], "kaia_robe", group, far,
+                    depth_radii=[along([2.6, 2.8, 3.2, 3.6], t) for t in steps])
+        studio.tube("sleeve_edge" + side, [V(*q, depth) for q in (mix(line[-2], end, 0.4), rim)], [6.05, 6.5], "kaia_trim", group + 1, far,
+                    depth_radii=[3.7, 3.9], cap=False)
+        studio.tube("sleeve_in" + side, [V(*mix(end, rim, 0.2), depth), V(*mix(end, rim, 0.75), depth)], [5.4, 5.8], "kaia_in", group + 2, far,
+                    depth_radii=[3.2, 3.4])
         limb(studio, "wrist" + side, mix(elbow, hand, 0.5), hand, [1.7, 1.5, 1.2], "skin", group + 3, depth, far)
         studio.ball("hand" + side, V(*hand, depth - 0.2), (1.8, 1.6, 1.8), "skin", group + 4, far)
 

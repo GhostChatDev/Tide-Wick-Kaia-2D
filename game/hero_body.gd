@@ -35,7 +35,7 @@ const BODY: Dictionary = {
 	"order": ["tail", "bow", "sash_far", "upper_f", "lower_f", "hand_f", "gun_f", "thigh_f", "foot_f", "shin_f", "thigh_n", "foot_n", "shin_n",
 		"waist", "top", "belt", "sash_near", "head", "upper_n", "weapon", "lower_n", "hand_n"],
 	"cloth": {
-		"tail": {"on": "head", "at": [-5.0, -7.2], "long": 37.0, "pieces": 5, "weight": 1.2, "out": [-1.0, 0.05], "stiff": 0.42},
+		"tail": {"on": "head", "at": [-5.0, -7.2], "long": 39.0, "pieces": 6, "weight": 1.7, "out": [-1.0, 0.0], "stiff": 0.20},
 		"bow": {"on": "head", "at": [-5.6, -7.4], "long": 10.0, "pieces": 2, "weight": 1.0, "out": [-1.0, 0.5], "stiff": 0.20},
 		"sash_far": {"on": "trunk", "at": [-1.6, -3.0], "long": 17.0, "pieces": 3, "weight": 1.1, "out": [-0.8, 1.0], "stiff": 0.12},
 		"sash_near": {"on": "trunk", "at": [-3.6, -3.6], "long": 21.0, "pieces": 3, "weight": 1.2, "out": [-0.7, 1.0], "stiff": 0.12}},

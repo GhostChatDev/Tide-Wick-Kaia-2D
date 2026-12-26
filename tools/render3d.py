@@ -783,7 +783,7 @@ def paint_face(img, group, stamps, left, top_, size, name):
             continue
         cx, cy = spot.x * size - left, -spot.z * size - top_
         wide = max(min(facing * 1.25, 1.0), 0.45)
-        u = size * 4.0                                     # painted four times as large, then made small
+        u = size * 4.0 * (0.80 if name == "hero" else 1.0)  # painted four times as large, then made small; a grown woman's eyes
         box = int(8 * size) * 4
         layer = Image.new("RGBA", (box, box), (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
