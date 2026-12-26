@@ -129,8 +129,10 @@ def skirt(studio, p):
                 folds = math.sin(part * 23.0 + 0.8 + sway * 4.0 + t * 1.4) * 0.75 + math.sin(part * 11.0 - 0.6 + t) * 0.45
                 size = min(wide / 26.0, 1.3) * 2.0 * ease((t - 0.08) / 0.9)
                 z = way * (deep * math.cos(math.pi / 2 * s ** 2.6) + folds * size * (1.0 - s ** 6))
+                if way < 0:                                  # low down the cloth stays before the near boot, also at its back edge
+                    z = min(z, -6.8 * ease((t - 0.25) / 0.35))
                 hem = (math.sin(part * 9.0 + 0.5) * 0.8 + (0.5 - part) * 1.6) * ease((t - 0.7) / 0.3)
-                verts.append(V(q[0], q[1] + hem, z))
+                verts.append(V(q[0], min(q[1] + hem, -1.0), z))      # the floor is at 0
         n = COLUMNS + 1
         for i in range(ROWS):
             for k in range(COLUMNS):
