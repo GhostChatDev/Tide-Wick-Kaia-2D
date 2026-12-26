@@ -244,3 +244,34 @@ def arms(studio, p):
                     depth_radii=[3.0, 3.2])
         limb(studio, "wrist" + side, mix(elbow, hand, 0.5), hand, [1.7, 1.5, 1.2], "skin", group + 3, depth, far)
         studio.ball("hand" + side, V(*hand, depth - 0.2), (1.8, 1.6, 1.8), "skin", group + 4, far)
+
+
+def weapons(studio, p):
+    """Bellwether in her far hand while she shoots; Low Tide: a bound grip, a small guard, a long curved blade with a bright edge."""
+    if p.loose >= 0.1:
+        def g(x, y):
+            return add(p.hand_f, turned(x, y, p.hand_f_deg))
+        studio.slab("barrel", [g(*q) for q in ((0.4, -3.4), (12.6, -3.2), (12.6, -0.8), (5.6, -0.6), (4.6, 1.2), (0.0, 1.0))], -7.4, 1.8, "gun", 46)
+        studio.slab("handle", [g(*q) for q in ((1.6, 0.4), (0.6, 4.8), (-1.9, 4.6), (-1.2, 0.0))], -7.4, 1.6, "kaia_wood", 47)
+        studio.ball("drum", V(*g(3.6, -1.9), -7.8), (2.1, 1.7, 2.1), "gold", 48)
+    at = blade_frame(p)
+    studio.tube("grip", [V(*at(-8.0, 0), -8.0), V(*at(2.0, 0), -8.0)], [1.25, 1.35], "grip", 60)
+    studio.ball("pommel", V(*at(-8.6, 0), -8.0), (1.7, 1.7, 1.7), "gold", 61)
+    studio.slab("guard", [at(*q) for q in ((1.4, -3.3), (3.4, -3.3), (3.4, 3.3), (1.4, 3.3))], -8.4, 2.6, "gold", 61)
+    back = [(3, -1.5), (14, -1.9), (26, -2.9), (36, -4.5), (46, -7.0)]
+    edge = [(43, -3.0), (34, -0.4), (22, 1.0), (12, 1.5), (3, 1.5)]
+    middle = [(45.0, -5.4), (35, -2.4), (24, -0.6), (13, 0.1), (3, 0.2)]
+    studio.slab("blade", [at(*q) for q in back + middle], -8.2, 1.0, "blade", 62)
+    studio.slab("edge", [at(*q) for q in [(46, -7.0)] + edge + middle[::-1]], -8.4, 1.0, "edge", 62)
+
+
+def hero(studio, p, stamps):
+    from kaia_head3d import head
+    legs(studio, p)
+    skirt(studio, p)
+    dress(studio, p)
+    sheath_and_wick(studio, p)
+    holster(studio, p)
+    arms(studio, p)
+    weapons(studio, p)
+    head(studio, p, stamps)

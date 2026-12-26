@@ -1,0 +1,73 @@
+"""The head of Kaia: a grown-up face, rose hair with short strands round it, the waist-long high tail with its red ribbon. Used by kaia3d.py."""
+import math
+
+from render3d import V, local, FACE_TURN
+from kaia3d import HEAD, curve, lock
+
+
+def head(studio, p, stamps):
+    centre = V(p.head[0] + 0.2, p.head[1] - 0.4, -1.0)
+    tilt, turn = p.head_deg, -FACE_TURN
+    R = (7.3 * HEAD, 6.7 * HEAD, 8.3 * HEAD)
+
+    def jaw(u):
+        q = u.copy()
+        if q.z < 0:                                          # narrow cheeks, a sharp chin that lies forward
+            k = -q.z
+            q.y *= 1.0 - 0.60 * k ** 1.7
+            q.x = q.x * (1.0 - 0.46 * k ** 1.9) + 0.30 * k ** 1.8
+        return q
+
+    def near(x, y, z):
+        return local(x * HEAD, y * HEAD, z * HEAD, turn, tilt)
+
+    neck = p.trunk(0.0, -17.0)
+    studio.tube("neck", [V(*neck, -0.4), V(p.head[0] - 0.7, p.head[1] + 3.6, -0.6)], [1.75, 1.6], "skin", 70)
+    studio.ball("face", centre, R, "skin", 71, turn=turn, tilt=tilt, shape=jaw, sides=36, rings=26)
+    studio.ball("cap", centre + near(-0.3, 0.0, 0.7), (7.9 * HEAD, 7.6 * HEAD, 8.6 * HEAD), "kaia_hair", 72, turn=turn, tilt=tilt, sides=40, rings=30,
+                keep=lambda u: not (u.x > 0.22 and u.z < 0.42) and not (u.x > -0.25 and u.z < -0.40))
+    # combed up and back into the tail: two lighter bands over the crown
+    for i, side in enumerate((-4.6, -1.0)):
+        pts = [centre + near(*q) for q in ((5.6, side * 0.8, 6.2), (1.6, side * 1.1, 8.7), (-3.6, side * 0.7, 8.4), (-6.6, side * 0.2, 6.6))]
+        studio.tube("comb%d" % i, pts, [0.7, 1.25, 1.2, 0.5], "kaia_hair_light", 73, sides=12)
+    # short strands on the forehead, longer ones beside the cheeks
+    for i, (yaw, end, thick) in enumerate(((-58, 0.6, 1.5), (-34, 2.0, 1.55), (-10, 1.0, 1.5), (14, 2.2, 1.35), (38, 0.8, 1.2))):
+        a = math.radians(yaw)
+        root = centre + near(math.cos(a) * 4.6, math.sin(a) * 4.6, 7.4)
+        mid = centre + near(math.cos(a + 0.12) * 7.5, math.sin(a + 0.12) * 7.0, 4.8)
+        tip = centre + near(math.cos(a + 0.30) * 7.9, math.sin(a + 0.30) * 7.2, end)
+        studio.tube("bang%d" % i, [root, mid, tip], [thick, thick * 0.9, 0.2], "kaia_hair_light" if i % 2 else "kaia_hair", 74 + i % 2, sides=14,
+                    depth_radii=[thick * 0.6, thick * 0.5, 0.2])
+    for key, side, ahead, low in (("strand_n", -1, 1.6, -9.6), ("strand_f", 1, 3.2, -8.0)):
+        pts = [centre + near(*q) for q in ((ahead, side * 6.4, 4.4), (ahead + 1.0, side * 7.3, -0.8), (ahead + 1.8, side * 6.4, -5.6), (ahead + 0.8, side * 5.6, low))]
+        studio.tube(key, pts, [1.2, 1.35, 1.0, 0.2], "kaia_hair_light" if side < 0 else "kaia_hair", 77, sides=14)
+    studio.ball("ear", centre + near(-1.0, -6.5, -0.8), (1.0, 0.7, 1.6), "skin", 78, turn=turn, tilt=tilt)
+    tail(studio, p)
+    for name, yaw, z in (("eye_n", -27, -0.9), ("eye_f", 17, -0.9), ("mouth", -2, -5.6), ("nose", 2, -3.2), ("cheek", -44, -3.4)):
+        a = math.radians(yaw)
+        flat = math.sqrt(max(1.0 - (z * HEAD / R[2]) ** 2, 0.1))
+        k = max(-z * HEAD / R[2], 0.0)
+        x = math.cos(a) * R[0] * flat * (1.0 - 0.46 * k ** 1.9) + 0.30 * k ** 1.8 * R[0]
+        y = math.sin(a) * R[1] * flat * (1.0 - 0.60 * k ** 1.7)
+        normal = local(math.cos(a), math.sin(a), 0.0, turn, tilt).normalized()
+        stamps.append((name, centre + local(x, y, z * HEAD, turn, tilt) + normal * 0.3, -normal.y))
+
+
+def tail(studio, p):
+    """The tail follows the chain the game has swung: a full middle, strands beside it and a pointed end."""
+    line = curve(p.cloth["tail"], 5)
+    z = 3.4
+    lock(studio, "tail", line, [2.0, 3.6, 4.5, 4.5, 3.8, 2.6, 0.3], "kaia_hair", 10, z, flat=0.62)
+    lock(studio, "tail_low", line, [1.2, 2.2, 2.6, 2.2, 1.4, 0.2], "kaia_hair", 11, z + 0.6, aside=2.9, start=0.10, end=0.88)
+    lock(studio, "tail_high", line, [0.8, 1.7, 2.0, 1.6, 0.2], "kaia_hair", 11, z + 0.6, aside=-2.9, start=0.16, end=0.80)
+    lock(studio, "shine_1", line, [0.3, 1.2, 1.4, 1.1, 0.2], "kaia_hair_light", 12, z - 2.2, aside=-1.5, start=0.05, end=0.72)
+    lock(studio, "shine_2", line, [0.2, 0.9, 1.1, 0.8, 0.2], "kaia_hair_light", 12, z - 2.2, aside=1.3, start=0.28, end=0.94)
+    # the red ribbon: a wound band, a knot with two loops and two loose ends
+    a, b = line[0], line[2]
+    studio.tube("band", [V(*a, z - 1.4), V(*b, z - 1.4)], [2.5, 2.7], "ribbon", 90)
+    for i, (dx, dy) in enumerate(((-2.2, -3.4), (1.8, -3.2))):
+        studio.tube("loop%d" % i, [V(a[0], a[1], z - 3.4), V(a[0] + dx * 0.7, a[1] + dy * 0.7, z - 3.8), V(a[0] + dx, a[1] + dy, z - 3.4)],
+                    [0.7, 1.7, 0.8], "ribbon", 91 + i, depth_radii=[0.6, 0.9, 0.6], sides=14)
+    ends = curve(p.cloth["bow"], 4)
+    lock(studio, "bow_1", ends, [0.8, 1.4, 1.5, 0.9], "ribbon", 93, z - 3.2, flat=0.4)
+    lock(studio, "bow_2", ends, [0.7, 1.2, 1.3, 0.7], "ribbon", 94, z - 2.8, aside=2.4, flat=0.4, end=0.8)

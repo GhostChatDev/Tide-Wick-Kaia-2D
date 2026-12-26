@@ -2,7 +2,7 @@
 """The characters of Tidewick as 3D models, built and lit in Blender, then painted for the game.
 
     python3 tools/render3d.py hero watch lamp              bakes art/<name>.png and .json (then: godot --headless --import)
-    python3 tools/render3d.py hero preview=shots/p.png     only a few pictures, large, to look at
+    python3 tools/render3d.py hero preview=shots/p.png     only a few pictures to look at; with zoom=3 clips=idle:0,run:2 large ones of your choice
 
 Godot poses (tools/pose_export.gd: every picture of every move, the joints in px), Blender builds the body on those joints and renders it with
 soft cel shading with a painter's wandering edges and a warm rim light from the sunset; this script smooths it, draws a thin dark line round the
@@ -717,7 +717,13 @@ def lamp(studio, p, stamps):
         stamps.append((name, spot, -local(math.cos(a), math.sin(a), 0.0, turn, tilt).y))
 
 
-BUILD = {"hero": hero, "watch": watch, "lamp": lamp}
+def kaia(studio, p, stamps):
+    """Kaia herself is built in tools/kaia3d.py."""
+    from kaia3d import hero as build
+    build(studio, p, stamps)
+
+
+BUILD = {"hero": kaia, "watch": watch, "lamp": lamp}
 
 
 # ------------------------------------------------------------------------------------------------ from render to painting
@@ -899,14 +905,18 @@ def painter_mark():
         return hashlib.md5(f.read().replace(b"\r\n", b"\n")).hexdigest()[:12]
 
 
-def bake(name, preview=""):
+def bake(name, preview="", clips="", zoom=1.0):
     data = export(name)
     studio = Studio()
     frames = data["frames"]
     size = float(data["size"]) * float(data["hd"])              # sheet px for one unit of the body
     if preview:
+        size *= zoom
         wanted = [("idle", 0), ("idle", 4), ("run", 2), ("run", 9), ("sword_1", 3), ("sword_2", 3), ("sword_up", 4), ("shoot", 1),
                   ("hook", 6), ("slam", 8), ("projectile", 6), ("sword_3", 4)]
+        if clips:
+            wanted = [(c.split(":")[0], int(c.split(":")[1])) for c in clips.split(",")]
+        wide, high, foot, middle = (round(v * zoom) for v in (420, 360, 324, 184))
         picked = []
         for clip, n in wanted:
             of = [f for f in frames if f["clip"] == clip]
@@ -915,15 +925,15 @@ def bake(name, preview=""):
         cells = []
         for f in picked[:8]:
             img, fx, fy = render_one(studio, name, f["pose"], data["bones"], size)
-            cell = np.zeros((360, 420, 4), np.uint8)
+            cell = np.zeros((high, wide, 4), np.uint8)
             cell[..., :] = (31, 58, 90, 255)
-            ox, oy = 184 - fx, 324 - fy
+            ox, oy = middle - fx, foot - fy
             h, w = img.shape[:2]
-            x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + w, 420), min(oy + h, 360)
+            x0, y0, x1, y1 = max(ox, 0), max(oy, 0), min(ox + w, wide), min(oy + h, high)
             part = img[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
             a_ = part[..., 3:].astype(np.float32) / 255.0
             cell[y0:y1, x0:x1, :3] = (part[..., :3] * a_ + cell[y0:y1, x0:x1, :3] * (1 - a_)).astype(np.uint8)
-            cell[324:326, :] = (90, 159, 148, 255)
+            cell[foot:foot + 2, :] = (90, 159, 148, 255)
             cells.append(cell)
         rows = [np.hstack(cells[i:i + 4] + [np.zeros_like(cells[0])] * (4 - len(cells[i:i + 4]))) for i in range(0, len(cells), 4)]
         board = Image.fromarray(np.vstack(rows))
@@ -976,6 +986,6 @@ def bake(name, preview=""):
 if __name__ == "__main__":
     # inside the Blender app our own words come after "--"
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    preview = next((a[8:] for a in args if a.startswith("preview=")), "")
+    words = dict(a.split("=", 1) for a in args if "=" in a)
     for body in [a for a in args if "=" not in a] or ["hero", "watch", "lamp"]:
-        bake(body, preview)
+        bake(body, words.get("preview", ""), words.get("clips", ""), float(words.get("zoom", "1")))
