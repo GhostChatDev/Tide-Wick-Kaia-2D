@@ -16,9 +16,13 @@ func _initialize() -> void:
 	for key: String in ["clips", "palette", "image"]:
 		sheet.erase(key)
 	var frames := []
+	var takes := {}
 	for clip: String in moves.keys():
-		var move := DrwMove.make(moves[clip], poses, moves)
-		var take := DrwTake.of(body, move)
+		takes[clip] = DrwTake.of(body, DrwMove.make(moves[clip], poses, moves))
+	if o.body.get_file() == "hero_body.gd":
+		load("res://game/hair.gd").hang(body, takes)
+	for clip: String in moves.keys():
+		var take: DrwTake = takes[clip]
 		var spans := take.spans()
 		for phase: String in spans:
 			var from: int = spans[phase][0]

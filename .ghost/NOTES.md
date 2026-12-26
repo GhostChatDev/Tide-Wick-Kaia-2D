@@ -30,9 +30,14 @@ The mouth is small, calm and closed; the head size matches the target; the robe 
 - art/watch.png
 - design/MEDIA_PROMPTS.md
 - design/reference.jpg
+- game/hair.gd
+- game/hair.gd.uid
 - game/hero_body.gd
+- ghost-scratch/chains.py
 - ghost-scratch/make_hero_gif.py
 - ghost-scratch/side.py
 - tools/kaia3d.py
 - tools/kaia_head3d.py
+- tools/pose_export.gd
 - tools/render3d.py
+- tools/small_sheet.py
