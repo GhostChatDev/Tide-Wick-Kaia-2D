@@ -245,11 +245,11 @@ def arms(studio, p):
         # the elbow bends softly inside the wide cloth
         line = curve([shoulder, half, mix(mix(half, end, 0.4), turn_, 0.55), end], 5)
         steps = [i / (len(line) - 1) for i in range(len(line))]
-        studio.tube("sleeve" + side, [V(*q, depth) for q in line], [along([2.9, 3.4, 4.6, 6.0], t) for t in steps], "kaia_robe", group, far,
+        studio.tube("sleeve" + side, [V(*q, depth) for q in line], [along([2.6, 2.9, 3.8, 5.2] if far else [2.9, 3.4, 4.6, 6.0], t) for t in steps], "kaia_robe", group, far,
                     depth_radii=[along([2.6, 2.8, 3.2, 3.6], t) for t in steps])
-        studio.tube("sleeve_edge" + side, [V(*q, depth) for q in (mix(line[-2], end, 0.4), rim)], [6.05, 6.5], "kaia_trim", group + 1, far,
+        studio.tube("sleeve_edge" + side, [V(*q, depth) for q in (mix(line[-2], end, 0.4), rim)], [5.25, 5.6] if far else [6.05, 6.5], "kaia_trim", group + 1, far,
                     depth_radii=[3.7, 3.9], cap=False)
-        studio.tube("sleeve_in" + side, [V(*mix(end, rim, 0.2), depth), V(*mix(end, rim, 0.75), depth)], [5.4, 5.8], "kaia_in", group + 2, far,
+        studio.tube("sleeve_in" + side, [V(*mix(end, rim, 0.2), depth), V(*mix(end, rim, 0.75), depth)], [4.6, 4.9] if far else [5.4, 5.8], "kaia_in", group + 2, far,
                     depth_radii=[3.2, 3.4])
         limb(studio, "wrist" + side, mix(elbow, hand, 0.5), hand, [1.7, 1.5, 1.2], "skin", group + 3, depth, far)
         # the near fist closes round the grip, which lies in front of the wide cloth
