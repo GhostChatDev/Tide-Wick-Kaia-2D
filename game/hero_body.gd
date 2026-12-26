@@ -1,7 +1,7 @@
 extends RefCounted
-## KAIA HARROW, all of her look, drawn after the owner's reference sheet: anime pixel art, rose-pink hair in a high tail tied red, big teal eyes, a
-## cropped wine jacket with dark sleeves, fitted dark trousers with straps, tall boots; the katana "Low Tide", the revolver "Bellwether" (it shows
-## while she shoots) and Wick's brass cage on her belt. Our own character.
+## KAIA HARROW after the owner's target picture (docs/indigo/art/kaia_target.jpg): rose-pink hair in a waist-long high tail tied red, teal eyes, one long
+## indigo robe open at the front, wide sleeves with dark cuffs, dark leggings, brown shoes; the katana "Low Tide", the revolver "Bellwether" in a
+## holster with gold on her hip and Wick's brass cage on her belt. Our own character. The robe swings with the cloth "sash_near".
 ## HOW SHE IS PAINTED: not from the flat parts below. tools/render3d.py builds a 3D model in Blender on the joints of every picture and turns it
 ## into pixels. This file says how the body is made (bones, cloth) and how it moves (own_moves). After a change here or there:
 ##   python3 tools/render3d.py hero            a minute (needs Blender: in the studio node tools/setup.mjs blender)
@@ -14,11 +14,11 @@ const HAIR_AND_FACE: Dictionary = {"K": "#4a1238", "h": "#7e2458", "H": "#b4447c
 
 const BODY: Dictionary = {
 	"bones": {
-		"thigh": 19.5, "shin": 19.0,        # long legs
+		"thigh": 20.5, "shin": 20.5,        # long legs: she is about 6 heads high
 		"upper": 10.0, "lower": 10.0,
-		"neck": [0.6, -17.5],
-		"shoulder_n": [-3.6, -14.8], "shoulder_f": [2.6, -15.0],
-		"head": 9.0, "head_size": 1.0,
+		"neck": [0.6, -18.0],
+		"shoulder_n": [-2.8, -15.0], "shoulder_f": [2.2, -15.2],
+		"head": 8.4, "head_size": 1.0,
 		"reach": 46.0},                     # of the blade, from the fist
 	# Five colours each, dark to light: line, shadow, body, light, edge.
 	"ramps": {
@@ -35,8 +35,8 @@ const BODY: Dictionary = {
 	"order": ["tail", "bow", "sash_far", "upper_f", "lower_f", "hand_f", "gun_f", "thigh_f", "foot_f", "shin_f", "thigh_n", "foot_n", "shin_n",
 		"waist", "top", "belt", "sash_near", "head", "upper_n", "weapon", "lower_n", "hand_n"],
 	"cloth": {
-		"tail": {"on": "head", "at": [-8.0, -7.0], "long": 27.0, "pieces": 4, "weight": 1.2, "out": [-1.0, 0.35], "stiff": 0.20},
-		"bow": {"on": "head", "at": [-8.5, -7.0], "long": 10.0, "pieces": 2, "weight": 1.0, "out": [-1.0, 0.8], "stiff": 0.12},
+		"tail": {"on": "head", "at": [-5.0, -7.2], "long": 37.0, "pieces": 5, "weight": 1.2, "out": [-1.0, 0.05], "stiff": 0.42},
+		"bow": {"on": "head", "at": [-5.6, -7.4], "long": 10.0, "pieces": 2, "weight": 1.0, "out": [-1.0, 0.5], "stiff": 0.20},
 		"sash_far": {"on": "trunk", "at": [-1.6, -3.0], "long": 17.0, "pieces": 3, "weight": 1.1, "out": [-0.8, 1.0], "stiff": 0.12},
 		"sash_near": {"on": "trunk", "at": [-3.6, -3.6], "long": 21.0, "pieces": 3, "weight": 1.2, "out": [-0.7, 1.0], "stiff": 0.12}},
 	"groups": {

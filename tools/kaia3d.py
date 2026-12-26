@@ -1,0 +1,246 @@
+"""Kaia Harrow as a 3D model, after docs/indigo/art/kaia_target.jpg. tools/render3d.py builds and paints her; see there for the commands.
+
+She stands on the joints that the game poses (game/hero_body.gd), so moves, timing and hit places stay those of the game.
+Places: x forward, y down, in px of the body; depth: less is nearer to us. Colours: PAINT in render3d.py, the names with kaia_."""
+import math
+
+from render3d import V, add, turned, limb, joint, torso, blade_frame, local, FACE_TURN
+
+HEAD = 0.80                                   # her head: she is about 6 heads high
+ROBE = 33.0                                   # how long the skirt of the robe is, from the hip: to below the knee
+ROWS, COLUMNS = 22, 40                        # of the cloth of the skirt
+
+
+# ------------------------------------------------------------------------------------------------ small helpers
+
+def unit(x, y):
+    n = math.hypot(x, y)
+    return (x / n, y / n) if n > 1e-5 else (0.0, 1.0)
+
+
+def mix(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+
+def ease(t):
+    t = min(max(t, 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def along(row, t):
+    """A value of a row of numbers at 0..1."""
+    at = min(max(t, 0.0), 1.0) * (len(row) - 1)
+    i = min(int(at), len(row) - 2)
+    return row[i] + (row[i + 1] - row[i]) * (at - i)
+
+
+def curve(points, steps=4):
+    """A soft line through the points (Catmull-Rom)."""
+    out = []
+    for i in range(len(points) - 1):
+        a, b, c, d = points[max(i - 1, 0)], points[i], points[i + 1], points[min(i + 2, len(points) - 1)]
+        for k in range(steps):
+            t = k / steps
+            out.append(tuple(0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t
+                                    + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3) for j in (0, 1)))
+    out.append(tuple(points[-1]))
+    return out
+
+
+def lock(studio, key, line, widths, paint, group, depth, aside=0.0, flat=0.6, start=0.0, end=1.0):
+    """A strand of hair along a soft line; aside: px beside it (as a part of its width there)."""
+    n = len(line) - 1
+    picked = [i for i in range(n + 1) if start <= i / n <= end]
+    pts, radii = [], []
+    for i in picked:
+        a, b = line[max(i - 1, 0)], line[min(i + 1, n)]
+        ux, uy = unit(b[0] - a[0], b[1] - a[1])
+        t = (i - picked[0]) / max(len(picked) - 1, 1)
+        off = aside * math.sin(math.pi * min(0.15 + t * 0.85, 1.0))
+        pts.append(V(line[i][0] - uy * off, line[i][1] + ux * off, depth))
+        radii.append(along(widths, t))
+    studio.tube(key, pts, radii, paint, group, sides=16, depth_radii=[r * flat for r in radii])
+
+
+# ------------------------------------------------------------------------------------------------ the robe
+
+def skirt_guides(p):
+    """For t 0..1 down the skirt: its back and its front in the picture. The cloth lies round both legs; its back swings with the sash."""
+    legs = []
+    top = p.trunk(0.0, -6.0)
+    down = unit(p.pelvis[0] - top[0], p.pelvis[1] - top[1])
+    for side in ("_n", "_f"):
+        hip, knee = p.lines["thigh" + side]
+        ankle = p.lines["shin" + side][1]
+        thigh = unit(knee[0] - hip[0], knee[1] - hip[1])
+        shin = unit(ankle[0] - knee[0], ankle[1] - knee[1])
+        hang = unit(thigh[0] * 0.55 + shin[0] * 0.45, thigh[1] * 0.55 + shin[1] * 0.45 + 0.25)
+        legs.append((hip, knee, thigh, hang, math.hypot(knee[0] - hip[0], knee[1] - hip[1])))
+    d = unit(legs[0][2][0] + legs[1][2][0] + down[0] * 0.5, legs[0][2][1] + legs[1][2][1] + down[1] * 0.5)
+    ahead = (d[1], -d[0])                                    # forward, across the cloth
+    chain = p.cloth["sash_near"]
+    swing = unit(chain[-1][0] - chain[0][0], chain[-1][1] - chain[0][1])
+    if swing[0] * d[0] + swing[1] * d[1] < 0.35:             # it never flies up over her back
+        side = -1.0 if swing[0] * ahead[0] + swing[1] * ahead[1] < 0 else 0.0
+        swing = unit(d[0] * 0.42 + ahead[0] * side, d[1] * 0.42 + ahead[1] * side)
+
+    def forward(q):
+        return (q[0] - p.pelvis[0]) * ahead[0] + (q[1] - p.pelvis[1]) * ahead[1]
+
+    def at(t):
+        far = ROBE * t
+        spots = []
+        for hip, knee, thigh, hang, long in legs:
+            q = add(hip, (thigh[0] * far, thigh[1] * far)) if far <= long else add(knee, (hang[0] * (far - long), hang[1] * (far - long)))
+            spots.append(q)
+        room = 4.6 + 1.6 * t
+        backs = [add(q, (-ahead[0] * room, -ahead[1] * room)) for q in spots]
+        backs.append(add(p.trunk(-3.4, 0.0), (swing[0] * far, swing[1] * far)))
+        fronts = [add(q, (ahead[0] * room, ahead[1] * room)) for q in spots]
+
+        def blend(list_, way):                               # softly the outermost
+            weights = [math.exp(way * forward(q) * 0.55 - way * 0.55 * (max if way > 0 else min)(forward(r) for r in list_)) for q in list_]
+            total = sum(weights)
+            return (sum(q[0] * w for q, w in zip(list_, weights)) / total, sum(q[1] * w for q, w in zip(list_, weights)) / total)
+        back, front = blend(backs, -1), blend(fronts, 1)
+        k = ease(t / 0.22)
+        return mix(p.trunk(-3.9, -3.6), back, k), mix(p.trunk(3.9, -3.6), front, k)
+    return at
+
+
+def skirt(studio, p):
+    """One long robe, open in front: a near half and a far half that meet at the back. The leg steps out through the opening."""
+    at = skirt_guides(p)
+    sway = p.wind[0] * 0.06
+    for key, way, group in (("robe_near", -1.0, 30), ("robe_far", 1.0, 19)):
+        verts, faces, paints = [], [], []
+        for i in range(ROWS + 1):
+            t = i / ROWS
+            back, front = at(t)
+            wide = math.hypot(front[0] - back[0], front[1] - back[1])
+            deep = 4.6 + 5.0 * ease(t / 0.35)
+            # the near half steps back from the leg, the far one shows its edge ahead of it
+            opening = (0.03 + 0.40 * ease((t - 0.04) / 0.80)) if way < 0 else -0.02
+            for k in range(COLUMNS + 1):
+                s = k / COLUMNS
+                part = opening + (1.0 - opening) * math.sin(s * math.pi / 2) ** 0.9
+                q = mix(front, back, part)
+                folds = math.sin(part * 23.0 + 0.8 + sway * 4.0 + t * 1.4) * 0.75 + math.sin(part * 11.0 - 0.6 + t) * 0.45
+                size = min(wide / 26.0, 1.3) * 2.0 * ease((t - 0.08) / 0.9)
+                z = way * (deep * math.cos(math.pi / 2 * s ** 2.6) + folds * size * (1.0 - s ** 6))
+                hem = (math.sin(part * 9.0 + 0.5) * 0.8 + (0.5 - part) * 1.6) * ease((t - 0.7) / 0.3)
+                verts.append(V(q[0], q[1] + hem, z))
+        n = COLUMNS + 1
+        for i in range(ROWS):
+            for k in range(COLUMNS):
+                a = i * n + k
+                faces.append((a, a + 1, a + n + 1, a + n) if way < 0 else (a, a + n, a + n + 1, a + 1))
+                edge = i >= ROWS - 2 or k < 5
+                if way < 0:
+                    paints.append("kaia_trim" if edge else "kaia_skirt")
+                else:
+                    paints.append("kaia_trim" if edge else "kaia_skirt_back" if k < 13 else "kaia_in")
+        studio.mesh(key, verts, faces, "kaia_skirt", group, face_paint=paints)
+
+
+def legs(studio, p):
+    """Slim dark leggings and brown ankle boots."""
+    for side, depth, far, group in (("_f", 3.0, True, 20), ("_n", -3.0, False, 24)):
+        hip, knee = p.lines["thigh" + side]
+        ankle = p.lines["shin" + side][1]
+        limb(studio, "thigh" + side, hip, knee, [4.2, 4.1, 3.4, 2.8], "kaia_legs", group, depth, far, stops=[0, 0.3, 0.75, 1.0])
+        joint(studio, "knee" + side, knee, 2.8, "kaia_legs", group, depth, far)
+        limb(studio, "shin" + side, knee, ankle, [2.8, 3.1, 2.3, 1.9], "kaia_legs", group, depth, far, stops=[0, 0.28, 0.66, 1.0])
+        top = mix(knee, ankle, 0.60)
+        limb(studio, "boot" + side, top, ankle, [2.9, 2.6, 2.5], "kaia_leather", group + 2, depth, far)
+        limb(studio, "cuff" + side, mix(knee, ankle, 0.57), mix(knee, ankle, 0.67), [3.2, 3.1], "kaia_strap", group + 1, depth, far)
+        foot, deg = p.__dict__["foot" + side], p.__dict__["foot" + side + "_deg"]
+
+        def on(x, y):
+            return V(*add(foot, turned(x, y, deg)), depth)
+        studio.tube("foot" + side, [on(*q) for q in ((-2.4, -0.8), (0.8, -0.9), (3.6, 0.7), (6.6, 1.5))], [2.3, 2.5, 1.8, 1.1], "kaia_leather", group + 2, far)
+        studio.tube("sole" + side, [on(*q) for q in ((-3.6, 2.4), (1.0, 2.4), (7.0, 2.5))], [0.7, 0.6, 0.6], "kaia_strap", group + 2, far,
+                    depth_radii=[2.2, 2.2, 1.6])
+
+
+# ------------------------------------------------------------------------------------------------ what she wears
+
+def dress(studio, p):
+    """The top of the robe with its crossed collar, the dark sash, the brown belt with rounds in it."""
+    torso(studio, "robe_top", p, [(3.0, 3.7, 4.5, 0), (6.4, 3.0, 3.9, 0.1), (9.0, 3.3, 4.1, 0.3), (12.0, 4.4, 4.7, 0.8), (14.4, 4.0, 4.8, 0.4),
+                                  (16.6, 3.0, 4.4, -0.1), (18.0, 1.9, 2.8, 0)], "kaia_robe", 33, turn=0.42)
+    torso(studio, "sash", p, [(1.8, 4.3, 5.4, 0), (4.4, 3.8, 4.9, 0), (8.0, 3.4, 4.4, 0.15)], "kaia_sash", 34)
+    torso(studio, "belt", p, [(0.4, 4.9, 6.2, 0), (2.7, 4.6, 5.8, 0)], "kaia_leather", 35)
+    torso(studio, "collar", p, [(16.6, 2.6, 3.0, 0.0), (19.0, 1.9, 2.2, 0.0)], "kaia_trim", 36)
+    studio.tube("inner", [V(*p.trunk(x, y), z) for x, y, z in ((1.7, -17.6, -2.6), (3.4, -14.8, -3.5), (3.6, -12.4, -3.6))], [0.9, 1.2, 0.3], "kaia_cream", 37)
+    studio.tube("lapel", [V(*p.trunk(x, y), z) for x, y, z in ((-0.4, -18.4, -3.0), (2.0, -14.8, -4.9), (3.0, -11.0, -4.8), (2.0, -7.6, -4.6))],
+                [0.9, 1.15, 1.05, 0.8], "kaia_trim", 38)
+    for i in range(3):
+        x = 2.0 + i * 1.25
+        z = -6.5 + i * 0.9
+        studio.tube("round%d" % i, [V(*p.trunk(x, -3.1), z), V(*p.trunk(x, -0.6), z)], [0.45, 0.5], "gold", 39 + i % 2, sides=10)
+    studio.ball("buckle", V(*p.trunk(4.9, -1.6), -2.6), (0.9, 1.6, 1.4), "gold", 41)
+    chain_ends = curve(p.cloth["sash_far"], 3)
+    lock(studio, "sash_end", chain_ends, [1.3, 1.6, 1.7, 1.2], "kaia_sash", 18, 6.0, flat=0.3)
+
+
+def holster(studio, p):
+    """The brown leather holster on her near hip with Bellwether in it. It hangs from the belt and swings a little with the leg."""
+    hip, knee = p.lines["thigh_n"]
+    a, b = p.trunk(0.0, 0.0), p.trunk(0.0, -6.0)
+    down, leg = unit(a[0] - b[0], a[1] - b[1]), unit(knee[0] - hip[0], knee[1] - hip[1])
+    d = unit(down[0] * 0.65 + leg[0] * 0.35, down[1] * 0.65 + leg[1] * 0.35)
+    f = (d[1], -d[0])
+    root = p.trunk(-0.4, 0.6)
+
+    def on(x, y, z=0.0):
+        return V(root[0] + f[0] * x + d[0] * y, root[1] + f[1] * x + d[1] * y, -10.6 + z)
+    studio.tube("holster", [on(-0.9, 0.8), on(-0.5, 4.0), on(0.5, 8.6), on(1.4, 13.4)], [3.5, 3.4, 2.7, 1.9], "kaia_leather", 80,
+                depth_radii=[1.8, 1.7, 1.5, 1.2])
+    studio.tube("holster_lip", [on(-1.0, 0.4), on(-0.9, 1.9)], [3.8, 3.7], "kaia_strap", 81, depth_radii=[2.1, 2.1])
+    studio.tube("holster_strap", [on(-4.0, 5.2, -1.2), on(-0.3, 5.6, -2.1), on(3.2, 5.2, -1.2)], [0.65, 0.7, 0.65], "gold", 82, sides=10)
+    studio.tube("holster_tip", [on(1.3, 12.6), on(1.7, 14.8)], [2.15, 1.7], "gold", 82, depth_radii=[1.5, 1.2])
+    studio.ball("holster_stud", on(0.4, 9.0, -1.7), (0.95, 0.7, 0.95), "gold", 83)
+    studio.tube("hanger", [on(-1.4, -2.6, 2.4), on(-1.2, 1.0, 0.2)], [1.5, 1.6], "kaia_strap", 79, depth_radii=[0.7, 0.8])
+    if p.loose < 0.1:                                        # drawn, it is in her hand
+        studio.tube("holstered_frame", [on(0.6, 1.2), on(1.0, -1.8)], [1.7, 1.8], "gun", 84, depth_radii=[1.1, 1.1])
+        studio.ball("holstered_drum", on(1.1, -0.9, -0.8), (1.5, 0.9, 1.4), "gun", 85)
+        studio.tube("holstered_grip", [on(0.4, -2.0), on(-1.6, -3.8), on(-3.4, -4.4)], [1.25, 1.35, 1.6], "kaia_wood", 86, depth_radii=[0.9, 0.9, 1.0])
+        studio.ball("holstered_cap", on(-1.3, -3.7, -0.9), (0.55, 0.4, 0.55), "gold", 87)
+
+
+def sheath_and_wick(studio, p):
+    """The empty sheath of Low Tide behind her, and Wick in the brass cage at the back of the belt."""
+    line = [V(*p.trunk(x, y), 7.0) for x, y in ((2.0, -4.0), (-10.0, 0.4), (-21.0, 6.0), (-31.0, 13.0))]
+    studio.tube("sheath", line, [1.5, 1.5, 1.4, 1.1], "kaia_sash", 14, depth_radii=[1.0] * 4)
+    studio.tube("sheath_tip", [line[3], line[3] + (line[3] - line[2]) * 0.16], [1.35, 1.1], "gold", 15)
+    cage = p.trunk(-5.4, 2.4)
+    z = -9.4
+    studio.ball("wick", V(*cage, z), (1.1, 1.1, 1.5), "glow", 88)
+    for i, dx in enumerate((-1.7, 1.7)):
+        studio.tube("bar%d" % i, [V(cage[0] + dx, cage[1] - 2.0, z - 0.4), V(cage[0] + dx, cage[1] + 2.0, z - 0.4)], [0.45, 0.45], "brass", 89, sides=8)
+    for i, dy in enumerate((-2.2, 2.2)):
+        studio.tube("lid%d" % i, [V(cage[0] - 2.0, cage[1] + dy, z - 0.4), V(cage[0] + 2.0, cage[1] + dy, z - 0.4)], [0.6, 0.6], "brass", 89, sides=8)
+
+
+def arms(studio, p):
+    """Wide sleeves with dark edges that open at the wrist and hang a little; slim wrists, bare hands."""
+    for side, depth, far, group in (("_f", 5.4, True, 5), ("_n", -6.4, False, 50)):
+        shoulder, elbow = p.lines["upper" + side]
+        hand = p.lines["lower" + side][1]
+        joint(studio, "shoulder" + side, shoulder, 2.9, "kaia_robe", group, depth, far)
+        ux, uy = hand[0] - elbow[0], hand[1] - elbow[1]
+        w = unit(ux, uy)
+        sag = 2.6 * abs(w[0])                                # an arm held level: the cloth hangs under it
+        half = mix(shoulder, elbow, 0.55)
+        end = add(mix(elbow, hand, 0.62), (0.0, sag))
+        rim = add(mix(elbow, hand, 0.80), (0.0, sag * 1.15))
+        turn_ = add(elbow, (0.0, sag * 0.4))
+        studio.tube("sleeve" + side, [V(*q, depth) for q in (shoulder, half, turn_, end)], [2.8, 3.1, 3.9, 5.2], "kaia_robe", group, far,
+                    depth_radii=[2.6, 2.7, 3.0, 3.4])
+        studio.tube("sleeve_edge" + side, [V(*q, depth) for q in (mix(turn_, end, 0.86), rim)], [5.2, 5.7], "kaia_trim", group + 1, far,
+                    depth_radii=[3.5, 3.7], cap=False)
+        studio.tube("sleeve_in" + side, [V(*mix(end, rim, 0.2), depth), V(*mix(end, rim, 0.75), depth)], [4.6, 5.0], "kaia_in", group + 2, far,
+                    depth_radii=[3.0, 3.2])
+        limb(studio, "wrist" + side, mix(elbow, hand, 0.5), hand, [1.7, 1.5, 1.2], "skin", group + 3, depth, far)
+        studio.ball("hand" + side, V(*hand, depth - 0.2), (1.8, 1.6, 1.8), "skin", group + 4, far)
