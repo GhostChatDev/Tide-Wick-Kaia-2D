@@ -33,21 +33,25 @@ def head(studio, p, stamps):
         pts = [centre + near(*q) for q in ((5.0, side * 0.8, 6.0), (1.6, side * 1.1, 8.0), (-3.6, side * 0.7, 7.8), (-6.6, side * 0.2, 6.2))]
         studio.tube("comb%d" % i, pts, [0.2, 1.1, 1.1, 0.4], "kaia_hair_light", 73, sides=12)
     studio.tube("nose", [centre + near(*q) for q in ((6.3, 0.0, 0.2), (6.75, 0.0, -1.2), (7.0, 0.0, -2.2), (6.2, 0.0, -2.9))], [0.5, 0.7, 0.8, 0.6], "skin", 71, sides=14)
-    studio.tube("lips", [centre + near(*q) for q in ((5.6, -0.9, -4.5), (6.35, -0.3, -4.5))], [0.55, 0.75], "skin", 71, sides=12)
+    studio.tube("lips", [centre + near(*q) for q in ((5.3, -0.9, -4.6), (5.9, -0.3, -4.6))], [0.5, 0.6], "skin", 71, sides=12)
     # short strands on the forehead, longer ones beside the cheeks
     for i, (yaw, end, thick) in enumerate(((-66, 1.8, 1.4), (-44, 2.8, 1.5), (-22, 2.2, 1.4), (0, 1.8, 1.2))):
         a = math.radians(yaw)
         root = centre + near(math.cos(a) * 4.6, math.sin(a) * 4.6, 7.4)
-        mid = centre + near(math.cos(a + 0.12) * 7.5, math.sin(a + 0.12) * 7.0, 4.8)
-        tip = centre + near(math.cos(a + 0.30) * 7.9, math.sin(a + 0.30) * 7.2, end)
+        mid = centre + near(math.cos(a + 0.12) * 6.5, math.sin(a + 0.12) * 6.3, 5.2)
+        tip = centre + near(math.cos(a + 0.30) * 7.3, math.sin(a + 0.30) * 6.9, end)
         studio.tube("bang%d" % i, [root, mid, tip], [thick, thick * 0.9, 0.2], "kaia_hair_light" if i % 2 else "kaia_hair", 74 + i % 2, sides=14,
                     depth_radii=[thick * 0.6, thick * 0.5, 0.2])
-    for key, side, ahead, low in (("strand_n", -1, 0.4, -6.0), ("strand_f", 1, 1.0, -5.0)):
-        pts = [centre + near(*q) for q in ((ahead, side * 6.4, 4.4), (ahead + 0.7, side * 7.2, 0.6), (ahead + 1.0, side * 6.7, -3.0), (ahead + 0.3, side * 5.6, low))]
+    for key, side, ahead, low in (("strand_n", -1, 0.2, -3.6), ("strand_f", 1, 1.0, -4.0)):
+        pts = [centre + near(*q) for q in ((ahead, side * 6.4, 4.4), (ahead + 0.7, side * 7.2, 0.6), (ahead + 1.0, side * 6.9, -1.8), (ahead + 0.3, side * 5.6, low))]
         studio.tube(key, pts, [1.0, 0.85, 0.6, 0.15], "kaia_hair_light" if side < 0 else "kaia_hair", 77, sides=14)
+    # loose wisps in the neck and a short tuft over the ribbon
+    for i, pts in enumerate((((-5.0, -3.6, -3.4), (-6.6, -3.4, -5.6), (-8.4, -3.2, -6.4)), ((-3.6, -4.4, -4.6), (-4.6, -4.2, -7.2), (-6.0, -4.0, -8.6)),
+                             ((-4.6, -1.0, 6.6), (-5.2, -1.2, 9.6), (-4.4, -1.2, 12.0)), ((-3.2, -1.0, 7.0), (-2.6, -1.2, 9.0), (-1.2, -1.2, 10.6)))):
+        studio.tube("wisp%d" % i, [centre + near(*q) for q in pts], [1.3, 0.9, 0.15], "kaia_hair", 76, sides=12)
     studio.ball("ear", centre + near(-1.5, -6.9, -1.0), (1.05, 0.8, 1.6), "skin", 78, turn=turn, tilt=tilt)
     tail(studio, p)
-    for name, yaw, z in (("eye_n", -30, -0.7), ("mouth", -15, -4.7), ("cheek", -42, -3.3)):
+    for name, yaw, z in (("eye_n", -39, -0.6), ("mouth", -27, -4.8), ("cheek", -54, -3.3)):
         a = math.radians(yaw)
         flat = math.sqrt(max(1.0 - (z * HEAD / R[2]) ** 2, 0.1))
         k = max(-z * HEAD / R[2], 0.0)
