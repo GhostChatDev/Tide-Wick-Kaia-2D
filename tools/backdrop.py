@@ -52,6 +52,20 @@ class Layer:
         self.px[..., :3] = self.px[..., :3] * (1 - a) + colours * a
         self.px[..., 3:] = np.maximum(self.px[..., 3:], a * 255)
 
+    def wash(self, colour, amount):
+        """A painterly veil over the whole layer: a soft colour wash with no alpha."""
+        self.px[..., :3] += (np.array(colour, np.float32) - self.px[..., :3]) * np.asarray(amount, np.float32)[..., None]
+
+    def streaks(self, seed, count, colour, alpha, wide=1.4, slant=0.35):
+        """Diagonal rain streaks across the layer, like rain in the reference."""
+        rng = np.random.default_rng(seed)
+        for _ in range(count):
+            x0, y0 = rng.uniform(-20, self.wide + 20), rng.uniform(-20, self.high + 20)
+            length = rng.uniform(14, 30)
+            x1, y1 = x0 - slant * length, y0 + length
+            s = self.poly([(x0, y0), (x1, y1), (x1 + wide, y1), (x0 + wide, y0)])
+            self.put(s, np.array(colour, np.float32), alpha)
+
     def glow(self, cx, cy, r, colour, strength=0.6):
         """Light round a point."""
         far = np.hypot(self.x - cx, (self.y - cy) * 1.15) / r
@@ -73,9 +87,14 @@ class Layer:
     def haze(self, colour, amount):
         self.px[..., :3] += (np.array(colour, np.float32) - self.px[..., :3]) * np.asarray(amount, np.float32)[..., None]
 
-    def save(self, blur=0.0):
+    def save(self, blur=0.0, grain=0.0):
         os.makedirs(OUT, exist_ok=True)
         im = Image.fromarray(np.clip(self.px, 0, 255).astype(np.uint8), "RGBA")
+        if grain:
+            rng = np.random.default_rng(991)
+            noise = rng.normal(0, grain, (im.height, im.width, 1)).astype(np.float32)
+            arr = np.clip(np.array(im).astype(np.float32) + noise, 0, 255).astype(np.uint8)
+            im = Image.fromarray(arr, "RGBA")
         if blur:
             im = im.filter(ImageFilter.GaussianBlur(blur))
         im.save(os.path.join(OUT, self.name + ".png"))
@@ -122,7 +141,7 @@ GLASS = rgb("5a1c12", "983a16", "d8661e", "f8942a", "ffbc48", "ffdc80", "fff2bc"
 def sky():
     s = Layer("sky")
     everywhere = np.ones((s.h, s.w), bool)
-    ramp = rgb("0c0a22", "151038", "231852", "371f66", "562670", "843070", "b44466", "da6450", "f0903c", "fbb842", "ffd864", "ffec98")
+    ramp = rgb("5558a0", "6b6bb8", "7f83bd", "8a8bc8", "9a9ac9", "aab0cb", "c2b7c8", "d9b3ae", "ecb49a", "f8bd7e", "f8d78a", "ffeaa0")
     up = np.clip((s.y + 6) / 168, 0, 1)
     sun_x, sun_y = 250, 134
     glow = np.clip(1 - np.hypot((s.x - sun_x) / 1.7, s.y - sun_y) / 120, 0, 1)
@@ -136,14 +155,15 @@ def sky():
     dense = body * 0.85 + np.clip(1 - np.abs(s.y - 84) / 62, 0, 1) * 0.26
     cloud = dense > 0.68
     lit = np.clip((dense - moved(dense, 0, -6)) * 6 + 0.34, 0, 1) * 0.7 + glow * 0.55 + np.clip((s.y - 40) / 260, 0, 0.3)
-    cramp = rgb("191040", "2c1656", "501c60", "842a60", "b83c4c", "dc5c32", "f4862c", "ffb444", "ffdc7c")
+    cramp = rgb("6a6ca8", "7f83bd", "8a8bc8", "aab0cb", "c2b7c8", "d9b3ae", "ecb49a", "f8bd7e", "f8d78a")
     s.put(cloud, s.tones(lit, cramp))
     s.put(cloud & ~moved(cloud, 0, -2) & (glow > 0.1), s.tones(0.6 + glow * 0.6, cramp))
     disc = np.hypot(s.x - sun_x, s.y - sun_y) < 22
-    s.put(disc, s.tones(0.55 + (sun_y - s.y) / 50, rgb("ffa030", "ffc846", "ffe478", "fff6c4")))
-    s.glow(sun_x, sun_y, 90, (255, 204, 110), 0.6)
+    s.put(disc, s.tones(0.55 + (sun_y - s.y) / 50, rgb("ffd98a", "ffeaa0", "fff2c4", "fff8dc")))
+    s.glow(sun_x, sun_y, 90, (255, 228, 160), 0.5)
     s.paint(101, 10.0)
-    s.save(1.6)
+    s.wash((138, 139, 200), 0.10)
+    s.save(1.1, grain=3.0)
 
 
 # ------------------------------------------------------------------------------------------------ the city, the towers and the moon
@@ -199,17 +219,18 @@ def far():
         for side in (-1, 1):
             city |= s.poly([(tx + side * half - 2, top - 4), (tx + side * half, top - 18), (tx + side * half + 2, top - 4)])
         windows += [(tx - 4, top - 15), (tx + 2, top - 15), (tx - 1, top + half * 2 + 14)]
-    s.put(city, s.tones(np.clip((s.y - 40) / 170, 0, 1) * 0.8 + (fbm(s, 4, 4, 5, 2) - 0.5) * 0.22, rgb("241a50", "33205a", "4c2862", "342058", "1e1a46", "151640")))
+    s.put(city, s.tones(np.clip((s.y - 40) / 170, 0, 1) * 0.8 + (fbm(s, 4, 4, 5, 2) - 0.5) * 0.22, rgb("4c4a72", "5c5a82", "6a68a0", "7a78ac", "8a8abc", "9aa0c2")))
     near = np.clip(1 - np.abs(s.x - 250) / 280, 0, 1)
-    s.put(city & ~moved(city, 0, 1) & (s.y > 60), s.tones(near, rgb("4c2a6c", "a8446c", "f08c4c", "ffc86a")))
-    s.put(city & ~moved(city, 1, 0) & (s.y <= 60), rgb("6a62a0")[0], 0.8)
+    s.put(city & ~moved(city, 0, 1) & (s.y > 60), s.tones(near, rgb("7a78ac", "aab0cb", "c2b7c8", "e8c8a0")))
+    s.put(city & ~moved(city, 1, 0) & (s.y <= 60), rgb("9aa0c2")[0], 0.8)
     for wx, wy in windows:
-        s.put(s.poly([(wx, wy), (wx + 2, wy), (wx + 2, wy + 3), (wx, wy + 3)]), rgb("ffc24a")[0])
+        s.put(s.poly([(wx, wy), (wx + 2, wy), (wx + 2, wy + 3), (wx, wy + 3)]), rgb("ffe0a0")[0])
     clock_face(s, 130, 176 - 132 + 17, 11, 10, 8)
     clock_face(s, 540, 176 - 108 + 14, 8, 4, 40)
-    s.haze((250, 150, 120), np.clip((s.y - 60) / 180, 0, 0.34))          # the air over the water: far things are paler and warm
+    s.haze((200, 190, 220), np.clip((s.y - 60) / 180, 0, 0.32))          # pale rainy air over the water
     s.paint(102, 12.0)
-    s.save(1.1)
+    s.streaks(201, 110, (200, 216, 255), 0.35, wide=1.2)
+    s.save(1.1, grain=3.0)
 
 
 # ------------------------------------------------------------------------------------------------ the hall
