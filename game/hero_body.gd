@@ -132,8 +132,8 @@ const BODY: Dictionary = {
 		"dash": {"phases": {"active": 18}, "blown": [-12, -6], "keys": [
 			[-1, {"from": "ready", "hip": [0.02, -0.80], "lean": 30, "blade": 100, "hand_n": [0.0, 0.9]}],
 			[0.4, {"hip": [0.02, -0.75], "lean": 46, "curl": -6, "twist": -0.5, "stretch": 1.04, "neck": -26, "look": -10, "hand_n": [-0.45, 0.6], "hand_f": [0.5, 0.45], "bend_f": 1, "blade": 137, "foot_n": [-0.62, -0.1, 45], "foot_f": [0.45, -0.07, 2], "wind": [-9, -5]}, "linear"],
-			[1, {"hip": [0.02, -0.70], "lean": 62, "curl": -14, "twist": -0.8, "stretch": 1.12, "neck": -44, "look": -18, "hand_n": [-0.90, 0.24], "hand_f": [0.90, 0.20], "bend_f": 1, "blade": 174,
-				"foot_n": [-1.24, -0.26, 84], "foot_f": [0.60, -0.14, 4], "wind": [-18, -10], "air": 1}, {"ease": "out"}],
+			[1, {"hip": [0.02, -0.70], "lean": 38, "curl": -16, "twist": -0.8, "stretch": 1.12, "neck": -44, "look": -18, "hand_n": [-0.90, 0.24], "hand_f": [0.90, 0.20], "bend_f": 1, "blade": 174,
+				"foot_n": [-1.24, -0.30, 84], "foot_f": [0.60, -0.22, 4], "wind": [-18, -10], "air": 1}, {"ease": "out"}],
 			[4, {"hip": [0.02, -0.64], "lean": 60, "curl": -10, "twist": -0.8, "stretch": 1.04, "neck": -40, "look": -16, "hand_n": [-0.90, 0.20], "hand_f": [0.74, 0.44], "blade": 176,
 				"foot_n": [-1.20, -0.28, 88], "foot_f": [0.68, -0.08, -4], "wind": [-18, -10], "air": 1}, {"ease": "both", "hold": 10, "drift": 0.3}],
 			[17, {"hip": [0.04, -0.76], "lean": 44, "curl": 2, "neck": -24, "stretch": 1.0, "hand_n": [-0.86, 0.3], "hand_f": [0.6, 0.5], "blade": 174, "foot_n": [-0.94, -0.20, 74], "foot_f": [0.60, -0.06, -12], "wind": [-12, -5], "air": 1}, "both"]]},

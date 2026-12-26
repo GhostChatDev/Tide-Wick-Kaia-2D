@@ -545,7 +545,7 @@ def head_and_hair(studio, p, stamps):
     studio.ball("back", centre + near(-3.0, 0.0, -0.2, turn, tilt), (7.2 * HEAD, 7.55 * HEAD, 7.75 * HEAD), "hair", 72, turn=turn, tilt=tilt,
                 keep=lambda u: u.x < 0.30)
     # A fuller, tapered tail with a separate fine strand and a small rose bow.
-    tail = p.cloth["tail"]
+    tail = [[x + 2.5, y + 1.5] for x, y in p.cloth["tail"]]
     chain_tube(studio, "tail", tail, [3.2, 5.6, 5.2, 3.6, 0.22], "hair", 77, 0.9, 0.68)
     strand = [[x + 0.8 * min(i, 2), y + 1.9 * min(i, 2)] for i, (x, y) in enumerate(tail)]
     chain_tube(studio, "strand", strand[:-1], [1.2, 1.8, 1.25, 0.16], "hair", 78, -1.6, 0.52)
