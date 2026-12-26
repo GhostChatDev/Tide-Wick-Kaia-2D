@@ -8,7 +8,8 @@ TURN = math.radians(20)                       # nearly from the side, as in the 
 
 
 def head(studio, p, stamps):
-    centre = V(p.head[0] + 0.2, p.head[1] + 0.5, -1.0)
+    up = local(0.0, 0.0, 0.6, 0.0, p.head_deg)              # the chin stays clear of the collar
+    centre = V(p.head[0] + 0.2, p.head[1] + 0.5, -1.0) + up
     tilt, turn = p.head_deg, -TURN
     R = (7.3 * HEAD, 6.7 * HEAD, 8.3 * HEAD)
 
@@ -33,7 +34,7 @@ def head(studio, p, stamps):
         pts = [centre + near(*q) for q in ((5.0, side * 0.8, 6.0), (1.6, side * 1.1, 8.0), (-3.6, side * 0.7, 7.8), (-6.6, side * 0.2, 6.2))]
         studio.tube("comb%d" % i, pts, [0.2, 1.1, 1.1, 0.4], "kaia_hair_light", 73, sides=12)
     studio.tube("nose", [centre + near(*q) for q in ((6.3, 0.0, 0.2), (6.75, 0.0, -1.2), (7.0, 0.0, -2.2), (6.2, 0.0, -2.9))], [0.5, 0.7, 0.8, 0.6], "skin", 71, sides=14)
-    studio.tube("lips", [centre + near(*q) for q in ((5.3, -0.9, -4.6), (5.9, -0.3, -4.6))], [0.5, 0.6], "skin", 71, sides=12)
+    studio.tube("lips", [centre + near(*q) for q in ((5.2, -0.8, -4.7), (5.6, -0.2, -4.7))], [0.42, 0.5], "skin", 71, sides=12)
     # short strands on the forehead, longer ones beside the cheeks
     for i, (yaw, end, thick) in enumerate(((-66, 1.8, 1.4), (-44, 2.8, 1.5), (-22, 2.2, 1.4), (0, 1.8, 1.2))):
         a = math.radians(yaw)

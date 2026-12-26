@@ -57,11 +57,13 @@ PAINT = {
     # The target picture (docs/indigo/art/kaia_target.jpg): rose hair, indigo robe with darker edges, dark leggings, brown leather, gold.
     "kaia_hair": ("7c2352", "aa3568", "dc5c8c", "ffa3bc", "ffc0a8"),
     "kaia_hair_light": ("aa3568", "dc5c8c", "f888aa", "ffc4d2", "ffd0b8"),
-    "kaia_robe": ("28446c", "3f6484", "5a8299", "8bb0c0", "ffd0a0"),
-    "kaia_skirt": ("213860", "31507c", "426790", "6c93b2", "9aa4b4"),
-    "kaia_skirt_back": ("1a2a4e", "263e68", "34507c", "50719a", "ffc890"),
-    "kaia_trim": ("142649", "1d3763", "2a4a7a", "4670a0", "e0b090"),
-    "kaia_in": ("101a34", "162444", "1d2f55", "2a4270", "2a4270"),
+    # The indigo is measured in the target picture: dark and gray, the skirt darker than the top. No bright rim on the skirt: it drew a pale line.
+    "kaia_robe": ("22304e", "354d68", "4c6c83", "7f9cab", "b8a59c"),
+    "kaia_skirt": ("1b2543", "28395a", "354d6d", "56718a", "566e86"),
+    "kaia_skirt_back": ("161e38", "1f2c4a", "2a3b5b", "3f5674", "3f5674"),
+    "kaia_trim": ("131b36", "1b2746", "253759", "3f5676", "566e86"),
+    "kaia_in": ("0d1429", "121b35", "192542", "24345a", "24345a"),
+    "kaia_skin_low": ("8f4a4a", "b8685e", "d0806c", "e89c80", "e89c80"),
     "kaia_sash": ("171a30", "232844", "353c5e", "565e84", "ffc890"),
     "kaia_legs": ("1a1826", "2b2938", "413f50", "656278", "e0a080"),
     "kaia_cream": ("8c758e", "c1afc8", "e6d7eb", "fff5fa", "ffe0bd"),
@@ -814,7 +816,9 @@ def paint_face(img, group, stamps, left, top_, size, name):
             oval(0, 0, 1.15, 1.0, glow)
             oval(0.2, 0, 0.45, 0.45, (255, 255, 255, 255))
         elif part == "mouth":
-            stroke([(-0.95, -0.10), (-0.35, 0.35), (0.35, 0.36), (0.95, -0.14)], 0.34, (150, 40, 66, 255))
+            # small, calm and closed: one short quiet line and a soft shade under the lower lip
+            stroke([(-0.40, 0.72), (0.35, 0.72)], 0.24, (206, 122, 106, 150))
+            stroke([(-0.62, 0.02), (0.0, 0.08), (0.62, 0.0)], 0.27, (146, 58, 66, 255))
         elif part == "cheek":
             for k, a in ((1.0, 55), (0.66, 75)):
                 oval(0, 0, 1.9 * k, 1.1 * k, (255, 96, 118, a))

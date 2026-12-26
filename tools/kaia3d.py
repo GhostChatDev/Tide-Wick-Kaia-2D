@@ -6,7 +6,7 @@ import math
 
 from render3d import V, add, turned, limb, joint, torso, blade_frame, local, FACE_TURN
 
-HEAD = 0.80                                   # her head: she is about 6 heads high
+HEAD = 0.89                                   # her head beside her body as in the target picture
 ROBE = 33.0                                   # how long the skirt of the robe is, from the hip: to below the knee
 ROWS, COLUMNS = 22, 40                        # of the cloth of the skirt
 SWORD = -11.0                                 # how near to us Low Tide lies: before the sleeves
@@ -222,8 +222,8 @@ def sheath_and_wick(studio, p):
     line = [V(*p.trunk(x, y), 7.0) for x, y in ((2.0, -4.0), (-10.0, 0.4), (-21.0, 6.0), (-31.0, 13.0))]
     studio.tube("sheath", line, [1.5, 1.5, 1.4, 1.1], "kaia_sash", 14, depth_radii=[1.0] * 4)
     studio.tube("sheath_tip", [line[3], line[3] + (line[3] - line[2]) * 0.16], [1.35, 1.1], "gold", 15)
-    cage = p.trunk(-5.4, 2.4)
-    z = -9.4
+    cage = p.trunk(5.6, 2.6)                                 # at the front of the belt: behind her it hid the free hand
+    z = -8.2
     studio.ball("wick", V(*cage, z), (1.1, 1.1, 1.5), "glow", 88)
     for i, dx in enumerate((-1.7, 1.7)):
         studio.tube("bar%d" % i, [V(cage[0] + dx, cage[1] - 2.0, z - 0.4), V(cage[0] + dx, cage[1] + 2.0, z - 0.4)], [0.45, 0.45], "brass", 89, sides=8)
@@ -241,8 +241,8 @@ def arms(studio, p):
         w = unit(ux, uy)
         sag = 2.6 * abs(w[0])                                # an arm held level: the cloth hangs under it
         half = mix(shoulder, elbow, 0.55)
-        end = add(mix(elbow, hand, 0.48), (0.0, sag))
-        rim = add(mix(elbow, hand, 0.66), (0.0, sag * 1.15))
+        end = add(mix(elbow, hand, 0.56 if far else 0.48), (0.0, sag))
+        rim = add(mix(elbow, hand, 0.74 if far else 0.66), (0.0, sag * 1.15))
         turn_ = add(elbow, (0.0, sag * 0.4))
         # the elbow bends softly inside the wide cloth
         line = curve([shoulder, half, mix(mix(half, end, 0.4), turn_, 0.55), end], 5)
@@ -254,17 +254,50 @@ def arms(studio, p):
         studio.tube("sleeve_in" + side, [V(*mix(end, rim, 0.2), depth), V(*mix(end, rim, 0.75), depth)], [3.9, 4.2] if far else [5.4, 5.8], "kaia_in", group + 2, far,
                     depth_radii=[3.2, 3.4])
         limb(studio, "wrist" + side, mix(elbow, hand, 0.5), hand, [1.7, 1.5, 1.2], "skin", group + 3, depth, far)
-        # the near fist closes round the grip, which lies in front of the wide cloth
-        front = depth - 0.2 if far else SWORD - 1.6
-        layer = group + 4 if far else 64
-        across = (-w[1], w[0])
+        if far:
+            loose_hand(studio, p, hand, w, depth, group + 4)
+        else:
+            sword_hand(studio, p, elbow, hand)
 
-        def palm(x, y, z=0.0):                               # x along the arm, y across it
-            return V(hand[0] + w[0] * x + across[0] * y, hand[1] + w[1] * x + across[1] * y, front + z)
-        studio.tube("hand" + side, [palm(-1.7, 0.0), palm(0.2, 0.0), palm(1.3, 0.1)], [1.35, 1.8, 1.5], "skin", layer, far, depth_radii=[1.1, 1.4, 1.2])
-        for i in range(3):                                   # the fingers closed over the palm
-            y = -1.15 + i * 1.1
-            studio.tube("finger%d%s" % (i, side), [palm(1.6, y, 0.2), palm(1.5, y, -1.2), palm(0.1, y, -1.5)], [0.6, 0.68, 0.5], "skin", layer + i % 2, far, sides=10)
+
+def loose_hand(studio, p, hand, w, depth, group):
+    """The free hand: a soft fist with four curled fingers and the thumb laid over them. Holding Bellwether it lies along the gun."""
+    if p.loose >= 0.1:
+        w = turned(1.0, 0.0, p.hand_f_deg)
+    across = (-w[1], w[0])
+    if across[0] < 0.0:                                      # the thumb is always on the side she looks to
+        across = (-across[0], -across[1])
+
+    def at(x, y, z=0.0):                                     # x along the arm, y toward her front, z less: nearer to us
+        return V(hand[0] + w[0] * x + across[0] * y, hand[1] + w[1] * x + across[1] * y, depth - 0.4 + z)
+    studio.tube("palm_f", [at(-1.9, 0.0), at(-0.4, 0.0), at(1.0, 0.0), at(2.0, 0.0)], [1.35, 1.95, 2.05, 1.5], "kaia_skin_low", group, depth_radii=[1.1, 1.4, 1.4, 1.0])
+    studio.tube("back_f", [at(-2.0, -0.2, -0.5), at(-0.4, -0.2, -0.8), at(0.7, -0.1, -0.8)], [1.3, 1.75, 1.7], "skin", group, depth_radii=[1.0, 1.2, 1.1])
+    for i in range(4):
+        y = -1.55 + i * 1.02
+        low = 2.5 - 0.22 * abs(i - 1.3)
+        studio.tube("finger%d_f" % i, [at(0.7, y, -1.6), at(low - 0.5, y * 1.03, -2.0), at(low, y, -1.2), at(low - 0.5, y * 0.95, -0.2)], [0.5, 0.56, 0.52, 0.4], "skin", group, sides=12)
+    studio.tube("thumb_f", [at(-0.9, 1.5, -1.5), at(0.4, 1.95, -2.5), at(1.4, 1.0, -3.0)], [0.62, 0.68, 0.5], "skin", group, sides=12)
+
+
+def sword_hand(studio, p, elbow, hand):
+    """The near hand closed round the grip of Low Tide: the back of the hand toward the arm, four fingers over the grip, the thumb at the guard."""
+    grip = blade_frame(p)
+    root, top = grip(0.0, 0.0), grip(-4.0, 0.0)
+    g = unit(root[0] - top[0], root[1] - top[1])             # along the grip, to the guard
+    side = (-g[1], g[0])
+    arm = (elbow[0] - hand[0], elbow[1] - hand[1])
+    if side[0] * arm[0] + side[1] * arm[1] < 0.0:            # the palm comes from the side of the arm
+        side = (-side[0], -side[1])
+
+    def at(x, y, z=0.0):                                     # x along the grip, y toward the arm
+        return V(hand[0] + g[0] * x + side[0] * y, hand[1] + g[1] * x + side[1] * y, SWORD + z)
+    studio.tube("palm_n", [at(-2.6, 0.5, -0.6), at(-0.8, 0.6, -0.8), at(1.0, 0.5, -0.6)], [1.5, 1.85, 1.5], "kaia_skin_low", 64, depth_radii=[1.0, 1.1, 1.0])
+    studio.tube("back_n", [at(-1.9, 1.3, -1.0), at(-0.7, 1.4, -1.2), at(0.6, 1.2, -1.0)], [1.0, 1.25, 1.0], "skin", 64, depth_radii=[0.9, 1.0, 0.9])
+    for i in range(4):
+        x = -2.75 + i * 1.06
+        long = 1.55 - 0.18 * abs(i - 1.7)
+        studio.tube("finger%d_n" % i, [at(x, 1.1, -1.5), at(x + 0.05, 0.1, -2.2), at(x + 0.05, -long + 0.3, -1.9), at(x, -long, -0.9)], [0.52, 0.57, 0.53, 0.42], "skin", 64, sides=12)
+    studio.tube("thumb_n", [at(-0.1, 1.5, -2.0), at(1.0, 0.7, -2.7), at(1.35, -0.7, -2.4)], [0.62, 0.62, 0.46], "skin", 64, sides=12)
 
 
 def weapons(studio, p):

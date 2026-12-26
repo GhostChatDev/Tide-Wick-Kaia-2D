@@ -3,18 +3,17 @@
 Written by Ghost Code from the task's records after each save.
 
 ## Goal
-Hair, robe, face, body and holster each score 9 or more against the target, or 6 rounds are used and the gaps are named; the hero sheet is within 4096 x 4096; the full check says CHECK: PASS with no red text; stand, run, jump, land, one cut and shooting were looked at with nothing cut off, flickerin
+The mouth is small, calm and closed; the head size matches the target; the robe is a darker, grayer indigo; both hands read clearly; the hero sheet is within 4096 x 4096 and saved on the branch with its matching position list; the full check says CHECK: PASS with no red text; stand, run, jump, land,
 
 ## Done
 - (nothing was ticked off yet when this was saved)
 
 ## Left
-- Set up Blender and Godot, study the target picture, save a 'before' preview and the check result (in progress: its work so far is in this save, not checked yet)
-- tools/render3d.py and game/hero_body.gd: slim body, long pink ponytail with red ribbon, smaller grown-up face
-- tools/render3d.py: one long open robe, wide sleeves, sash, belt, leggings, shoes, holster with gold
-- Preview next to the target, score 5 parts, fix the weakest, repeat (at most 6 rounds)
-- Paint hero, watch and lamp, import, run the full check, film and look at the 6 moves
-- Save scores in QUALITY.md, make the side by side picture, open the pull request without merging
+- Fix mouth, head size, robe colour and hands; preview next to the target (in progress: its work so far is in this save, not checked yet)
+- Find a way to save the big sheet without losing quality
+- Paint hero, watch and lamp, import, run the full check
+- Film and look at the six moves, compare timing and hit boxes with the old version
+- Save scores, side by side picture, commit to the pull request
 
 ## Decisions
 - If the long hair makes the sheet too big, I pack it tighter first and only then lower Kaia's picture sharpness a little
