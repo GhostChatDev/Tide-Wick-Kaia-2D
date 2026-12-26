@@ -31,6 +31,7 @@ var home: String = ProjectSettings.globalize_path((get_script() as Script).resou
 var logs: DirAccess = _temp()                            # what the programs say that it runs. Gone when the command ends
 var red: int = 0
 var blind: int = 0                                       # tests that could not check all they want, for want of a screen for example: no fault, but it is told
+var judged: int = 0                                      # tests that ran to their end, green or red
 
 
 func _initialize() -> void:
@@ -209,7 +210,10 @@ func _check(words: Array) -> int:
 		_say(false, "no test matches %s" % " ".join(words))
 	elif tests.size() > 20:
 		print("      %d tests now, %s" % [tests.size(), LONG])
+	var had := judged
 	_run(tests)
+	if judged - had < tests.size() and red == 0:             # never a PASS for tests that did not run
+		_say(false, "only %d of %d tests ran" % [judged - had, tests.size()])
 	print("CHECK: %s (%d tests, %s%.0f s)" % ["PASS" if red == 0 else "FAIL, %d red" % red, tests.size(), "%d of them could not check all, " % blind if blind > 0 else "", (Time.get_ticks_msec() - began) / 1000.0])
 	return mini(red, 1)
 
@@ -294,9 +298,15 @@ func _run(jobs: Array[Dictionary]) -> void:
 	var next := 0
 	while next < jobs.size() or not busy.is_empty():
 		while next < jobs.size() and busy.size() < clampi(OS.get_processor_count(), 1, 8):
-			jobs[next].merge(OS.execute_with_pipe(OS.get_executable_path(), jobs[next].args, false).merged({"from": Time.get_ticks_msec()}))
-			busy.append(jobs[next])
+			var started := OS.execute_with_pipe(OS.get_executable_path(), jobs[next].args, false)
+			if started.is_empty() and not busy.is_empty():
+				break                                    # no room for one more just now: when another has ended
 			next += 1
+			if started.is_empty():
+				_say(false, "%s could not be started" % jobs[next - 1].name)
+				continue
+			jobs[next - 1].merge(started.merged({"from": Time.get_ticks_msec()}))
+			busy.append(jobs[next - 1])
 		for job in busy.duplicate():
 			for pipe: FileAccess in [job.stdio, job.stderr]:
 				pipe.get_buffer(65536)               # its words are in the log; a full pipe would stop it
@@ -306,7 +316,11 @@ func _run(jobs: Array[Dictionary]) -> void:
 				OS.kill(job.pid)
 				job["late"] = true
 			busy.erase(job)
+			for pipe: String in ["stdio", "stderr"]:         # closed, or a Mac has no room for more after 80 tests (256 open files for each program)
+				(job[pipe] as FileAccess).close()
+				job.erase(pipe)
 			_judge(job)
+			judged += 1
 		OS.delay_msec(20)
 
 
@@ -314,6 +328,8 @@ func _run(jobs: Array[Dictionary]) -> void:
 func _judge(job: Dictionary) -> void:
 	var log := FileAccess.get_file_as_string(job.log)
 	var bad := RegEx.create_from_string(RED).search_all(log).map(func(m: RegExMatch) -> String: return "       " + m.get_string().strip_edges())
+	if OS.get_environment("GHOST_BOX") == "1":          # Ghost Code's locked box on a Mac: Godot can not ask macOS for its certificates there, and no game of ours needs them for a check
+		bad = bad.filter(func(l: String) -> bool: return not "get_system_ca_certificates" in l)
 	if job.name == "import":                             # the editor also complains about panels of its own: a fault of the game names a file of the game
 		for line: String in bad.filter(func(l: String) -> bool: return not ("res://" in l or "SCRIPT ERROR" in l or "Parse Error" in l)):
 			bad.erase(line)
