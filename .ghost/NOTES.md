@@ -23,4 +23,5 @@ Backdrop, rain, HUD and character painting use the painterly rainy palette; prev
 - game/hud.gd
 - game/rain.gd
 - game/room.gd
+- game/water.gdshader
 - tools/backdrop.py

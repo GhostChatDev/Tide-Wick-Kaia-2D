@@ -17,11 +17,11 @@ void fragment() {
 	vec2 from = vec2(SCREEN_UV.x + wave * hd * SCREEN_PIXEL_SIZE.x, (floor_line - 1.0 - below * 1.7) * hd * SCREEN_PIXEL_SIZE.y);
 	vec3 c = texture(screen, clamp(from, vec2(0.0), vec2(1.0))).rgb;
 	float deep = clamp(0.28 + below / 64.0, 0.0, 0.86);
-	c = mix(c * vec3(0.86, 0.84, 1.0), vec3(0.05, 0.05, 0.14), deep);
+	c = mix(c * vec3(0.86, 0.84, 1.0), vec3(0.28, 0.30, 0.48), deep);
 	// thin lines of light that drift on it
 	float row = 1.0 - smoothstep(0.0, 1.0, abs(mod(below, 7.0) - 3.5));
 	float glint = sin(x * 0.11 + below * 1.9 + clock * 0.05) + sin(x * 0.037 - clock * 0.031 + below);
-	c += vec3(0.30, 0.22, 0.14) * (1.0 - deep) * row * smoothstep(1.2, 1.8, glint);
-	c = mix(c, vec3(0.98, 0.72, 0.48), 1.0 - smoothstep(0.3, 1.2, below));
+	c += vec3(0.30, 0.35, 0.45) * (1.0 - deep) * row * smoothstep(1.2, 1.8, glint);
+	c = mix(c, vec3(0.78, 0.82, 1.0), 1.0 - smoothstep(0.3, 1.2, below));
 	COLOR = vec4(c, 1.0);
 }

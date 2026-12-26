@@ -119,7 +119,7 @@ func _rank(col: Dictionary, picture: Vector2) -> void:
 		return
 	var rank := style.rank()
 	var colour: Color = col.gold if rank in ["A", "S"] else col.ink
-	draw_rect(Rect2(picture.x - 48, 32, 48, 52), Color(col.line, 0.72))        # the sunset behind is bright
+	_panel(Vector2(picture.x - 48, 32), Vector2(48, 52), Color(0.10, 0.11, 0.22, 0.72), col.gold)
 	_big(Vector2(picture.x - 24, 36), rank, 4.0 if rank == "S" else 3.0, colour)
 	draw_rect(Rect2(picture.x - 44, 64, 40, 3), col.line)
 	draw_rect(Rect2(picture.x - 44, 64, 40.0 * clampf(style.points / float(GameData.STYLE.most), 0.0, 1.0), 2), colour)

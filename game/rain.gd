@@ -35,5 +35,5 @@ func _draw() -> void:
 		var fall := fposmod(drop[0] * cycle + float(_clock) * drop[1] * SPEED, cycle)
 		var x := corner.x + fposmod(drop[0] * view.x - fall * SLANT, view.x + 80.0) - 40.0
 		var y := corner.y - 24.0 + fall
-		var length := drop[2]
+		var length: float = drop[2]
 		draw_line(Vector2(x, y), Vector2(x - SLANT * length, y + length), Color(0.78, 0.85, 1.0, drop[4]), float(drop[3]))
