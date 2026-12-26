@@ -929,7 +929,11 @@ def bake(name, preview=""):
     meta["hd"] = data["hd"]
     meta["palette"] = []
     meta["painter"] = painter_mark()
-    Image.fromarray(sheet, "RGBA").save(os.path.join(ROOT, "art", name + ".png"))
+    picture = Image.fromarray(sheet, "RGBA")
+    # Indexed colour keeps the sheets small enough for GitHub and phone GPUs; alpha is retained.
+    colours = 96 if name == "hero" else 256
+    picture.quantize(colors=colours, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(
+        os.path.join(ROOT, "art", name + ".png"), optimize=True)
     with open(os.path.join(ROOT, "art", name + ".json"), "w") as f:
         json.dump(meta, f, separators=(",", ":"), sort_keys=True)
     print("art/%s.png %dx%d, %d pictures (%d different)" % (name, sheet.shape[1], sheet.shape[0], len(order), len(images)))

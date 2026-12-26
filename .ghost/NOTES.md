@@ -9,9 +9,10 @@ The unfinished hero work is identified; a reference image guides the redesign; P
 - Find the unfinished hero work and current render state
 - Create and apply the hero reference image
 - Finish and render the hero sprite kit
+- Run Godot import and relevant project checks
 
 ## Left
-- Run Godot import and relevant project checks (in progress: its work so far is in this save, not checked yet)
+- Create and review an animation GIF (in progress: its work so far is in this save, not checked yet)
 - Review the result and commit the completed work
 
 ## Decisions
@@ -25,4 +26,5 @@ The unfinished hero work is identified; a reference image guides the redesign; P
 - art/watch.json
 - design/MEDIA_PROMPTS.md
 - design/reference.jpg
+- ghost-scratch/make_hero_gif.py
 - tools/render3d.py
