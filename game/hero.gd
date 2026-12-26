@@ -18,7 +18,7 @@ func _init() -> void:
 	super()
 	set_feel(GameData.feel())
 	buf[ActInput.AIM] = 0
-	GameData.wear(self, SprSheet.open("res://art/hero"))
+	GameData.wear(self, SprSheet.open("res://art/hero"), GameData.HERO_HD)
 	FxFeel.wear(self, FxStyle.from(GameData.FEEL))         # light of the blade, sparks, dust, after-images, squash, camera
 	SndLayers.listen(self)                                 # steps, jumps, blows, landings
 	SndBand.listen(self)                                   # the music rises with the fight

@@ -15,3 +15,17 @@ A fast 2D hack-and-slash about Kaia Harrow, who comes home to a city that sinks 
 | Last Light (when a foe's bar is full) | LIGHT or CUT | G or X | RB or X |
 
 White sign over a foe: parry it. Red sign: dodge it.
+
+## Character renderer dependencies
+
+The Blender-to-Godot renderer needs Godot, Blender's Python (with `bpy` and
+`numpy`), and Pillow. Baking sprite sheets also needs `rectpack` 0.2.2. Install
+both Python packages into the project's local, ignored `build/python` folder
+using the **same Python interpreter that runs the renderer**, for example:
+
+```sh
+/path/to/blender-python -m pip install --target build/python 'Pillow>=11,<13' 'rectpack==0.2.2'
+```
+
+Run this from the project folder. A frame preview does not require `rectpack`.
+After baking, import the assets with `godot --headless --import`.

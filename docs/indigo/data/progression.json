@@ -1,0 +1,67 @@
+{
+  "note": "Weapons change the moveset. Frame numbers in moves.json are for the Brush-Blade; each other weapon states its change against it.",
+  "weapons": [
+    {"name": "Brush-Blade", "unlock": "Start", "speed": "1.0x", "damage": "1.0x", "reach": "2 tiles", "idea": "The all-rounder. Every third hit leaves a paint trail that hits again for 4 damage."},
+    {"name": "Twin Quills", "unlock": "Area 1 boss", "speed": "1.3x (startup -1 frame)", "damage": "0.6x", "reach": "1.25 tiles", "idea": "5-hit light string, not 3. Air string has no end: each air hit holds the hero up 10 frames. Builds meter 1.5x."},
+    {"name": "Reed Flute Staff", "unlock": "Area 2 secret", "speed": "0.9x", "damage": "0.9x", "reach": "3 tiles", "idea": "Long pokes. Heavy is a spin that hits both sides. Hold X to play a note: a 4-tile shock wave that staggers."},
+    {"name": "Kiln Maul", "unlock": "Area 3 boss", "speed": "0.6x (startup +6 frames)", "damage": "2.0x", "reach": "2 tiles", "idea": "Every hit is a heavy. Armour on all startup frames. Cannot air combo: air attack is one slam with a 3-tile shock wave."},
+    {"name": "Kite String", "unlock": "Area 4 mid-boss", "speed": "1.0x", "damage": "0.8x", "reach": "6 tiles", "idea": "A whip. Heavy pulls a small enemy to the hero, or the hero to a big one. Opens grapple points in every area."},
+    {"name": "Mirror Fan", "unlock": "Area 5 boss", "speed": "1.1x", "damage": "0.7x", "reach": "1.5 tiles", "idea": "Parry window 14 frames, not 8. A parry fires the blocked damage back as a blade of light."},
+    {"name": "Seal Gauntlets", "unlock": "Area 6 mid-boss", "speed": "1.2x", "damage": "1.1x", "reach": "1 tile", "idea": "Each hit stamps a seal on the enemy (5 at most). Heavy bursts all seals: 12 damage each, to every sealed enemy on screen."},
+    {"name": "The First Brush", "unlock": "True ending", "speed": "1.0x", "damage": "1.2x", "reach": "2.5 tiles", "idea": "Light attacks paint platforms that last 3 s. For players who have finished the game: opens new routes."}
+  ],
+  "currencies": [
+    {"name": "Pigment", "from": "Every enemy (2 to 12 each)", "spent_on": "Shop items and upgrades inside the run", "kept": "No. Lost on death."},
+    {"name": "Ink Stones", "from": "Mid-bosses (1), bosses (3), secrets (1)", "spent_on": "The skill tree at the Studio hub", "kept": "Yes. Banked at each area's exit door."},
+    {"name": "Pigment Seeds", "from": "1 per area secret, 7 in total", "spent_on": "Each one restores a mural in the hub: +10 max HP, for ever", "kept": "Yes."}
+  ],
+  "upgrades_in_run": [
+    {"name": "Sharp Bristle", "cost": 60, "effect": "+15% light damage. Stacks 3 times."},
+    {"name": "Heavy Hand", "cost": 60, "effect": "+15% heavy damage. Stacks 3 times."},
+    {"name": "Thick Paint", "cost": 80, "effect": "+20 max HP for this run. Stacks 3 times."},
+    {"name": "Quick Dry", "cost": 90, "effect": "Dash cooldown 0.6 s to 0.4 s."},
+    {"name": "Wet Edge", "cost": 100, "effect": "Kills leave a paint pool: enemies in it take 5 damage a second for 4 s."},
+    {"name": "Second Coat", "cost": 120, "effect": "The last hit of each string hits twice at 50% damage."},
+    {"name": "Bold Line", "cost": 120, "effect": "+50% special meter gain."},
+    {"name": "Steady Wrist", "cost": 150, "effect": "Parry window 8 frames to 10 frames."}
+  ],
+  "skill_tree": [
+    {"branch": "Blade", "tier": 1, "name": "Fourth Stroke", "cost": 2, "effect": "Adds a 4th light hit: 22 damage, wide arc."},
+    {"branch": "Blade", "tier": 2, "name": "Rising Wheel", "cost": 4, "effect": "Launcher can be used in the air and gives the double jump back."},
+    {"branch": "Blade", "tier": 3, "name": "Masterstroke", "cost": 8, "effect": "A charged heavy on a staggered enemy does 2x damage."},
+    {"branch": "Flow", "tier": 1, "name": "Air Dash", "cost": 2, "effect": "Gives a second air dash: two per air time."},
+    {"branch": "Flow", "tier": 2, "name": "Perfect Roll", "cost": 4, "effect": "A roll in the last 6 frames of a tell slows time to 50% for 30 frames."},
+    {"branch": "Flow", "tier": 3, "name": "Unbroken Line", "cost": 8, "effect": "Dash, roll and jump no longer end the combo counter."},
+    {"branch": "Colour", "tier": 1, "name": "Deep Well", "cost": 2, "effect": "Start each run with 50 special meter."},
+    {"branch": "Colour", "tier": 2, "name": "Colour Fast", "cost": 4, "effect": "Getting hit no longer removes meter."},
+    {"branch": "Colour", "tier": 3, "name": "Second Wind", "cost": 8, "effect": "Once per run, at 0 HP: come back with 30% HP."},
+    {"branch": "Craft", "tier": 1, "name": "Extra Flask", "cost": 2, "effect": "Water Flask holds 3 charges, not 2."},
+    {"branch": "Craft", "tier": 2, "name": "Two Hands", "cost": 4, "effect": "Carry 2 weapons; swap with D-pad left."},
+    {"branch": "Craft", "tier": 3, "name": "Keen Eye", "cost": 8, "effect": "Secret doors glow faintly from 6 tiles away."}
+  ],
+  "items": [
+    {"name": "Water Flask", "kind": "Heal", "effect": "Heals 40 HP over 60 frames. 2 charges, refilled at each area start."},
+    {"name": "Smoke Pot", "kind": "Active, 20 s cooldown", "effect": "Enemies in 5 tiles lose track of the hero for 3 s."},
+    {"name": "Paper Charm", "kind": "Active, 30 s cooldown", "effect": "Blocks the next hit in the next 5 s."},
+    {"name": "Kiln Charm", "kind": "Passive", "effect": "+10% heavy damage."},
+    {"name": "Mirror Shard", "kind": "Passive", "effect": "A second parry window each 20 s: a missed parry can be tried again at once."},
+    {"name": "Firefly Lantern", "kind": "Passive", "effect": "Shows enemy poise bars."},
+    {"name": "Ox Bell", "kind": "Active, 25 s cooldown", "effect": "Staggers every small enemy on screen for 45 frames."},
+    {"name": "Unfinished Portrait", "kind": "Story", "effect": "No combat use. Fills in a little more after each boss. Full in the true ending."}
+  ],
+  "carries_over": [
+    ["Ink Stones and the skills bought with them", "Yes"],
+    ["Pigment Seeds and their +10 max HP each", "Yes"],
+    ["Unlocked weapons (they join the start-of-run choice)", "Yes"],
+    ["Opened shortcuts between areas", "Yes"],
+    ["Bestiary pages and story murals", "Yes"],
+    ["Pigment, in-run upgrades, items and HP", "No"]
+  ],
+  "difficulty": [
+    {"level": 0, "name": "First Coat", "change": "Base numbers. 2 flask charges."},
+    {"level": 1, "name": "Second Coat", "change": "Enemy HP +25%. One extra enemy per fight room."},
+    {"level": 2, "name": "Dry Brush", "change": "Enemy damage +25%. Elite enemies with one extra attack appear."},
+    {"level": 3, "name": "Thin Wash", "change": "Flask heals 25 HP, not 40. Tells stay the same length."},
+    {"level": 4, "name": "Bare Paper", "change": "Bosses gain one new attack each. Shop prices +50%."}
+  ]
+}

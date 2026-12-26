@@ -1,0 +1,12 @@
+{
+  "note": "Combo routes. Damage is NOT typed here: it is the sum of the hits in moves.json. After a parry the enemy is staggered, so every hit after it does stagger_multiplier x damage.",
+  "stagger_multiplier": 1.5,
+  "routes": [
+    {"name": "Three Strokes", "inputs": "X, X, X", "frames": 40, "when": "The safe basic. Ends with a dash cancel."},
+    {"name": "Lift and Wheel", "inputs": "X, X, Up+Y, A, X, X, X (air), Y (air)", "when": "One enemy, room to fly. The slam bounces it into others."},
+    {"name": "Dash In", "inputs": "RB, X, X, Y", "when": "Closing on an archer. Heavy sends it 3 tiles away."},
+    {"name": "Blot and Soak", "inputs": "LB (parry), hold Y, RT", "when": "Parry gives 60 frames of stagger: time for a charged heavy, then Indigo Stroke."},
+    {"name": "Sky Loop (needs Rising Wheel)", "inputs": "air X, X, X, Up+Y, A, X, X, X", "when": "Stay off a deadly floor. The air launcher gives the double jump back."},
+    {"name": "Clear the Room", "inputs": "Y, RB, RT", "each": true, "when": "Heavy knocks one enemy into the group; Indigo Stroke hits the whole line."}
+  ]
+}

@@ -2,10 +2,10 @@
 References for feel only, never copied: Sekiro's parry, Devil May Cry's sword and gun style, Dust: An Elysian Tail's smooth animation, Dead Cells' speed.
 
 ## Look
-Painted 3D cartoon (the owner's latest reference; it replaces pixel art): soft cel shading with painterly edges, a thin dark line, big painted eyes and rosy cheeks, a little larger heads. Characters are 3D models made in Blender and rendered to sprites. Game rules count in a 480 x 270 picture; it is drawn twice as fine. Kaia is about 94 px tall in it. Ponytail and jacket ribbons move like cloth. Painted parallax layers: a flooded clock hall, tall arched windows on a sunset, a great amber clock, brass, moon (the owner's reference for the theme). Red only for danger. Kaia is clearly brighter than the walls.
+Pixel art (the owner's latest choice). Kaia is made from our own hero painting (docs/indigo/art/hero.jpg) by tools/kaia_art.py. Foes, and the sprite sheets now in the game, are still 3D models made in Blender and rendered to sprites. Game rules count in a 480 x 270 picture; it is drawn twice as fine. Kaia is about 94 px tall in it. Ponytail and jacket ribbons move like cloth. Painted parallax layers: a flooded clock hall, tall arched windows on a sunset, a great amber clock, brass, moon (the owner's reference for the theme). Red only for danger. Kaia is clearly brighter than the walls.
 
 ## Moves (start from ActFeel.preset("pixel480"); every number lives in data with a name)
-- Run 5.75 px a step, jump 138 px, dash 10 px a step for 18 steps with safe steps.
+- Run and jump follow docs/indigo/data/feel.json, with a double jump (run 5.4 px a step, jump 126 px, then 90 px, before SIZE), dash 10 px a step for 18 steps with safe steps.
 - Katana: three cuts that climb in weight, launcher (up + attack), three air cuts, drop cut (down + attack), finisher. Cuts slice bullets.
 - Revolver: 6 rounds, 8 directions, shots between cuts, shots in the air keep her up, hold for a charged shot that cracks guards; press reload on the glint.
 - Parry: 9-step window; a good one freezes 8 steps, rings, sends bullets back and fills the foe's posture bar.

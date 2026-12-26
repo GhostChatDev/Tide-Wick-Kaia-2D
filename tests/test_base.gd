@@ -45,6 +45,9 @@ func _drawn() -> void:
 		check(painted.get("painter") == FileAccess.get_file_as_string("res://tools/render3d.py").replace("\r\n", "\n").md5_text().left(12),
 			"art/%s is painted by tools/render3d.py as it is now, not by hand or the old flat painter (python3 tools/render3d.py %s)" % [who, who])
 		near(painted.get("size", 0.0), GameData.SIZE, 0.001, "art/%s is painted at the size of GameData.SIZE" % who)
+		var density: float = GameData.HERO_HD if who == "hero" else GameData.HD
+		near(painted.get("hd", 0.0), density, 0.001, "art/%s is painted at its display density" % who)
+		check(art.texture.get_width() <= 4096 and art.texture.get_height() <= 4096, "art/%s fits within the phone texture limit" % who)
 		check(art.missing.is_empty(), "%s: a picture for everything so far %s" % [who, art.missing])
 		var high: int = hero.size.y if who == "hero" else int(GameData.foe(who).size.y)
 		check(absf(art.height_px - high) < high * 0.35, "%s: drawn about as tall (%d px) as its size in data.gd (%d)" % [who, art.height_px, high])
@@ -201,6 +204,16 @@ func _pause() -> void:
 	file.load(GameMain.settings_file)
 	var kept: Dictionary = file.get_value("game", "settings", {})
 	check(kept.get("LESS MOTION") == 1 and kept.get("SOUND") == 7, "both are kept for the next time")
+	await frames(2)
+	await tap("act_down")
+	await frames(2)
+	await tap("act_right")
+	check(game.view.small.size == GameData.PICTURE, "low graphics renders at the game resolution")
+	file.load(GameMain.settings_file)
+	check(file.get_value("game", "settings", {}).get("LOW GRAPHICS") == 1, "low graphics is saved")
+	await frames(2)
+	await tap("act_right")
+	check(game.view.small.size == GameData.PICTURE * GameData.HD, "normal graphics restores the fine resolution")
 	ActJuice.calm = false
 	await tap("game_pause")
 	await frames(5)

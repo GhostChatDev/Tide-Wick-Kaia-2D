@@ -23,7 +23,7 @@ func _physics_process(_delta: float) -> void:
 	_clock += int(ActStep.running())
 	var m := material as ShaderMaterial
 	m.set_shader_parameter("floor_line", _floor - _camera.corner.y)
-	m.set_shader_parameter("hd", float(GameData.HD))
+	m.set_shader_parameter("hd", float(get_viewport().size.x) / float(GameData.PICTURE.x))
 	m.set_shader_parameter("camera_x", float(_camera.corner.x))
 	m.set_shader_parameter("clock", 0.0 if ActJuice.calm else float(_clock))
 	queue_redraw()

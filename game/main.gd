@@ -13,9 +13,9 @@ var view := ActPixelView.new(GameData.PICTURE)
 var hud := GameHud.new()
 var room: GameRoom
 var clock: int = 0                   # steps of this run
-var menu: Array[String] = ["GO ON", "START AGAIN", "SOUND", "MUSIC", "LESS MOTION"]
+var menu: Array[String] = ["GO ON", "START AGAIN", "SOUND", "MUSIC", "LESS MOTION", "LOW GRAPHICS"]
 var menu_at: int = 0
-var settings: Dictionary = {"SOUND": 8, "MUSIC": 6, "LESS MOTION": 0}      # volumes 0..10
+var settings: Dictionary = {"SOUND": 8, "MUSIC": 6, "LESS MOTION": 0, "LOW GRAPHICS": 0}      # volumes 0..10
 var _rested: int = 0                  # steps since the last change of mode
 var _full: bool = false               # the thumbs have the LIGHT button
 
@@ -58,7 +58,7 @@ func _ready() -> void:
 ## The picture is drawn GameData.HD times as fine: everything still stands on the px of the game, but the painted fighters and the hall
 ## have HD px of their own for each, and nothing is blown up in blocks.
 func _finer() -> void:
-	view.small.size = GameData.PICTURE * GameData.HD
+	view.small.size = GameData.PICTURE if settings["LOW GRAPHICS"] == 1 else GameData.PICTURE * GameData.HD
 	view.small.size_2d_override = GameData.PICTURE
 	view.small.size_2d_override_stretch = true
 	view.small.snap_2d_transforms_to_pixel = false
@@ -200,7 +200,7 @@ func _menu(chosen: bool) -> void:
 	match menu[menu_at]:
 		"GO ON" when chosen: _go_on()
 		"START AGAIN" when chosen: start()
-		"LESS MOTION", "FULL SCREEN" when chosen or side != 0: settings[menu[menu_at]] = 1 - int(settings[menu[menu_at]])
+		"LESS MOTION", "LOW GRAPHICS", "FULL SCREEN" when chosen or side != 0: settings[menu[menu_at]] = 1 - int(settings[menu[menu_at]])
 		"QUIT" when chosen: get_tree().quit()
 		"SOUND", "MUSIC": settings[menu[menu_at]] = clampi(settings[menu[menu_at]] + side, 0, 10)
 	_apply()
@@ -213,6 +213,7 @@ func _apply() -> void:
 	SndBox.set_volume("Sfx", settings.SOUND / 10.0)
 	SndBox.set_volume("Music", settings.MUSIC / 10.0)
 	ActJuice.calm = settings["LESS MOTION"] == 1
+	_finer()
 	if "FULL SCREEN" in menu and (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN) != (settings["FULL SCREEN"] == 1):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if settings["FULL SCREEN"] == 1 else DisplayServer.WINDOW_MODE_WINDOWED)
 
@@ -220,7 +221,7 @@ func _apply() -> void:
 func menu_word(i: int) -> String:
 	match menu[i]:
 		"SOUND", "MUSIC": return "%s %d" % [menu[i], settings[menu[i]]]
-		"LESS MOTION", "FULL SCREEN": return "%s: %s" % [menu[i], ["OFF", "ON"][int(settings[menu[i]])]]
+		"LESS MOTION", "LOW GRAPHICS", "FULL SCREEN": return "%s: %s" % [menu[i], ["OFF", "ON"][int(settings[menu[i]])]]
 	return menu[i]
 
 
