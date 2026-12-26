@@ -6,11 +6,10 @@ Written by Ghost Code from the task's records after each save.
 Kaia uses a flat pixel-art design matching the reference palette and diagonal leap; her face is larger and more detailed than the current sprite; Python/Blender/Godot checks pass; the result is committed and remaining limits are stated
 
 ## Done
-- (nothing was ticked off yet when this was saved)
+- Study the uploaded reference and current Kaia files
 
 ## Left
-- Study the uploaded reference and current Kaia files (in progress: its work so far is in this save, not checked yet)
-- Redraw Kaia in the flat pixel-art style with a better face
+- Redraw Kaia in the flat pixel-art style with a better face (in progress: its work so far is in this save, not checked yet)
 - Build and review a leap animation preview
 - Run Godot import and relevant checks
 - Commit the finished work and state its limits
@@ -29,5 +28,6 @@ Kaia uses a flat pixel-art design matching the reference palette and diagonal le
 - art/watch.png
 - design/MEDIA_PROMPTS.md
 - design/reference.jpg
+- game/hero_body.gd
 - ghost-scratch/make_hero_gif.py
 - tools/render3d.py
