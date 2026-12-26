@@ -130,8 +130,8 @@ def moved(mask, dx, dy):
     return out
 
 
-STONE = rgb("0b0c1a", "121829", "1a263a", "243a4c", "31525e", "477072", "6c9488", "a8bc9c", "dcd8b0")
-WARM = rgb("5a2234", "943c34", "d06a30", "f8a040", "ffd474", "fff0b8")
+STONE = rgb("3a3a5a", "4a4a6a", "5a5a7c", "6a6a8c", "7a7a9c", "8a8abc", "9aa0c2", "c2c4d0", "d8d4cc")
+WARM = rgb("7a6a88", "9a8aa4", "c2a8a8", "e8c8a0", "f8dca0", "fff0c8")
 BRASS = rgb("26140c", "4a2a10", "7c4e1a", "b07c26", "e0ac3c", "ffd870", "fff0b8")
 GLASS = rgb("5a1c12", "983a16", "d8661e", "f8942a", "ffbc48", "ffdc80", "fff2bc")
 
@@ -378,11 +378,12 @@ def mid():
         weight = s.poly([(x - 5, 14 + long), (x + 5, 14 + long), (x + 4, 30 + long), (x - 4, 30 + long)])
         s.put(weight, s.tones(0.45 + (x - s.x) / 16, BRASS))
     s.paint(103, 17.0)
-    s.haze((14, 18, 44), np.clip((s.y - 188) / 70, 0, 0.45))           # darker to the floor, so that whoever fights there stands out
-    for cx in bays:                                                     # the evening comes in at every window
+    s.haze((70, 72, 110), np.clip((s.y - 188) / 70, 0, 0.42))           # rainy haze to the floor, so fighters still stand out
+    for cx in bays:                                                     # pale light comes in at every window
         if cx != CLOCK_X:
-            s.glow(cx, 120, 84, (255, 170, 110), 0.20)
-    s.save(0.5)
+            s.glow(cx, 120, 84, (255, 220, 170), 0.18)
+    s.streaks(301, 80, (200, 216, 255), 0.32, wide=1.1)
+    s.save(0.9, grain=3.0)
 
 
 if __name__ == "__main__":
