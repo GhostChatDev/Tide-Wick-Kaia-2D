@@ -495,14 +495,14 @@ def hero(studio, pose, stamps):
     head_and_hair(studio, p, stamps)
 
 
-HEAD = 1.16                                   # her head, against one of life: a little more, as in the cartoon the owner showed
+HEAD = 1.24                                   # a large, clear face for the flat pixel look
 
 
 def head_and_hair(studio, p, stamps):
     centre = V(p.head[0], p.head[1] - 1.8, -1.0)
     tilt = p.head_deg
     turn = -FACE_TURN
-    R = (7.3 * HEAD, 7.0 * HEAD, 8.0 * HEAD)
+    R = (7.4 * HEAD, 7.1 * HEAD, 8.1 * HEAD)
 
     def face_shape(u):
         q = u.copy()
@@ -521,32 +521,32 @@ def head_and_hair(studio, p, stamps):
     neck = p.trunk(0.2, -17.2)
     studio.tube("neck", [V(*neck, -0.4), V(p.head[0] - 0.6, p.head[1] + 4.0, -0.8)], [2.0, 1.9], "skin", 70)
     studio.ball("face", centre, R, "skin", 71, turn=turn, tilt=tilt, shape=face_shape, sides=36, rings=26)
-    big = (7.85 * HEAD, 7.75 * HEAD, 8.35 * HEAD)
+    big = (8.2 * HEAD, 8.1 * HEAD, 8.65 * HEAD)
     # A close hair cap with an open, curved hairline; separate locks keep it from reading as a helmet.
     studio.ball("cap", centre + near(-0.5, 0.0, 0.8, turn, tilt), big, "hair", 72, turn=turn, tilt=tilt, sides=40, rings=30,
                 keep=lambda u: not (u.x > 0.12 + 0.20 * max(u.z, 0.0) and u.z < 0.72) and not (u.x > -0.15 and u.z < -0.50))
     # Swept, separated bangs: short in the middle and longer at the temples.
-    for i, (yaw, long, thick) in enumerate(((-68, 9.8, 1.55), (-42, 6.8, 1.65), (-17, 4.9, 1.45), (8, 4.2, 1.35), (34, 5.2, 1.45), (61, 7.4, 1.35), (86, 10.2, 1.4))):
+    for i, (yaw, long, thick) in enumerate(((-68, 9.4, 1.55), (-42, 6.4, 1.65), (-17, 4.5, 1.45), (8, 3.8, 1.35), (34, 4.8, 1.45), (61, 6.9, 1.35), (86, 9.6, 1.4))):
         a = math.radians(yaw)
         root = centre + near(math.cos(a) * 4.9 - 0.5, math.sin(a) * 4.9, 6.7, turn, tilt)
         mid = centre + near(math.cos(a + 0.12) * 7.2 - 0.3, math.sin(a + 0.12) * 7.2, 3.9, turn, tilt)
         tip = centre + near(math.cos(a + 0.23) * 7.6, math.sin(a + 0.23) * 7.5, 6.6 - long, turn, tilt)
         studio.tube("bang%d" % i, [root, mid, tip], [thick, thick * 0.82, 0.16], "hair", 73, sides=14,
                     depth_radii=[thick * 0.48, thick * 0.38, 0.12])
-    # Fine face-framing locks, tucked behind the cheek instead of covering it.
+    # Long face-framing locks that fall past the shoulders.
     for side, name in ((-1, "lock_n"), (1, "lock_f")):
         ahead = 0.8 if side < 0 else -1.8
         root = centre + near(ahead, side * 6.7, 3.8, turn, tilt)
         low = centre + near(ahead + 0.8, side * 7.0, -2.4, turn, tilt)
-        end = centre + near(ahead - 0.4, side * 6.0, -9.8, turn, tilt)
+        end = centre + near(ahead - 0.4, side * 6.0, -14.0, turn, tilt)
         studio.tube(name, [root, low, end], [1.35, 1.2, 0.16], "hair", 73, side > 0, sides=14,
                     depth_radii=[0.85, 0.7, 0.12])
     # The back mass sits behind the neck, leaving the jaw and cheek silhouette visible.
-    studio.ball("back", centre + near(-3.0, 0.0, -0.2, turn, tilt), (7.0 * HEAD, 7.35 * HEAD, 7.55 * HEAD), "hair", 72, turn=turn, tilt=tilt,
+    studio.ball("back", centre + near(-3.0, 0.0, -0.2, turn, tilt), (7.2 * HEAD, 7.55 * HEAD, 7.75 * HEAD), "hair", 72, turn=turn, tilt=tilt,
                 keep=lambda u: u.x < 0.30)
-    # A fuller, tapered tail with a separate fine strand and a small red bow.
+    # A fuller, tapered tail with a separate fine strand and a small rose bow.
     tail = p.cloth["tail"]
-    chain_tube(studio, "tail", tail, [3.0, 5.4, 5.0, 3.4, 0.22], "hair", 77, 0.9, 0.68)
+    chain_tube(studio, "tail", tail, [3.2, 5.6, 5.2, 3.6, 0.22], "hair", 77, 0.9, 0.68)
     strand = [[x + 0.8 * min(i, 2), y + 1.9 * min(i, 2)] for i, (x, y) in enumerate(tail)]
     chain_tube(studio, "strand", strand[:-1], [1.2, 1.8, 1.25, 0.16], "hair", 78, -1.6, 0.52)
     root = tail[0]
@@ -758,29 +758,33 @@ def paint_face(img, group, stamps, left, top_, size, name):
             d.line([(m + x * u * wide, m + y * u) for x, y in points], fill=fill, width=max(int(width * u), 1), joint="curve")
 
         if part.startswith("eye") and name == "hero":
-            # Almond eyes: a dark upper lash, teal iris, two small catchlights, and a quiet lower lid.
-            rx, ry = 1.55, 1.72
-            oval(0, 0.12, rx, ry, (255, 250, 246, 255))
-            oval(0.24, 0.30, rx * 0.76, ry * 0.88, (14, 90, 120, 255))
-            oval(0.24, 0.78, rx * 0.62, ry * 0.57, (78, 212, 220, 255))
-            oval(0.24, 1.18, rx * 0.40, ry * 0.25, (170, 250, 236, 255))
-            oval(0.30, 0.30, rx * 0.30, ry * 0.50, (10, 30, 48, 255))
-            oval(-0.12, -0.42, 0.40, 0.43, (255, 255, 255, 255))
-            oval(0.68, 0.95, 0.19, 0.20, (255, 255, 255, 255))
-            stroke([(-1.85, -0.35), (-1.25, -1.38), (-0.1, -1.78), (1.0, -1.52), (1.72, -0.85)], 0.48, (46, 10, 40, 255))
-            stroke([(-1.85, -0.35), (-2.18, -0.12)], 0.32, (46, 10, 40, 255))
-            stroke([(-1.15, 1.72), (0.25, 1.88), (1.25, 1.40)], 0.16, (150, 74, 84, 220))
-            stroke([(-1.45, -2.85), (-0.15, -3.18), (1.25, -2.88)], 0.22, (126, 36, 88, 190))
+            # Large, clear eyes: thick lashes, a teal iris, a dark pupil, two catchlights, and a quiet lower lid.
+            rx, ry = 1.62, 1.88
+            oval(0, 0.14, rx, ry, (255, 250, 246, 255))
+            oval(0.22, 0.32, rx * 0.78, ry * 0.90, (11, 82, 112, 255))
+            oval(0.22, 0.82, rx * 0.64, ry * 0.60, (72, 205, 216, 255))
+            oval(0.22, 1.22, rx * 0.42, ry * 0.27, (168, 250, 236, 255))
+            oval(0.28, 0.32, rx * 0.30, ry * 0.52, (9, 27, 45, 255))
+            oval(-0.14, -0.45, 0.42, 0.45, (255, 255, 255, 255))
+            oval(0.68, 1.00, 0.20, 0.21, (255, 255, 255, 255))
+            stroke([(-1.92, -0.35), (-1.32, -1.48), (-0.1, -1.92), (1.05, -1.66), (1.78, -0.90)], 0.56, (25, 11, 34, 255))
+            stroke([(-1.92, -0.35), (-2.28, -0.14)], 0.38, (25, 11, 34, 255))
+            stroke([(-1.20, 1.82), (0.25, 1.98), (1.30, 1.50)], 0.17, (150, 74, 84, 220))
+            stroke([(-1.50, -2.98), (-0.15, -3.32), (1.30, -3.00)], 0.24, (170, 60, 105, 210))
+            stroke([(-1.75, 1.80), (-1.92, 2.35)], 0.16, (25, 11, 34, 200))
         elif part.startswith("eye"):
             glow = (205, 255, 242, 255) if name == "watch" else (255, 222, 110, 255)
             oval(0, 0, 1.9, 1.9, glow[:3] + (80,))
             oval(0, 0, 1.15, 1.0, glow)
             oval(0.2, 0, 0.45, 0.45, (255, 255, 255, 255))
         elif part == "mouth":
-            stroke([(-0.95, -0.10), (-0.35, 0.35), (0.35, 0.36), (0.95, -0.14)], 0.34, (150, 40, 66, 255))
+            # A small smile, a tiny nose mark above it, and a small tongue.
+            stroke([(-0.55, -0.75), (-0.18, -0.42), (0.20, -0.45)], 0.16, (190, 90, 96, 220))
+            stroke([(-1.05, -0.15), (-0.42, 0.42), (0.42, 0.42), (1.05, -0.18)], 0.34, (150, 40, 66, 255))
+            oval(0, 0.38, 0.45, 0.26, (235, 105, 125, 255))
         elif part.startswith("cheek"):
-            for k, a in ((1.0, 55), (0.66, 75)):
-                oval(0, 0, 1.9 * k, 1.1 * k, (255, 96, 118, a))
+            for k, a in ((1.0, 58), (0.66, 78)):
+                oval(0, 0, 1.9 * k, 1.1 * k, (255, 126, 145, a))
         small = np.asarray(layer.resize((box // 4, box // 4), Image.LANCZOS)).astype(np.float32)
         x0, y0 = int(round(cx - box / 8.0)), int(round(cy - box / 8.0))
         for yy in range(max(y0, 0), min(y0 + box // 4, img.shape[0])):
@@ -861,8 +865,8 @@ def bake(name, preview=""):
     frames = data["frames"]
     size = float(data["size"]) * float(data["hd"])              # sheet px for one unit of the body
     if preview:
-        wanted = [("idle", 0), ("idle", 4), ("run", 2), ("run", 9), ("sword_1", 3), ("sword_2", 3), ("sword_up", 4), ("shoot", 1),
-                  ("hook", 6), ("slam", 8), ("projectile", 6), ("sword_3", 4)]
+        wanted = [("idle", 0), ("idle", 4), ("run", 2), ("run", 9), ("dash", 2), ("dash", 5), ("sword_1", 3), ("sword_2", 3),
+                  ("sword_up", 4), ("shoot", 1), ("hook", 6), ("slam", 8), ("projectile", 6), ("sword_3", 4)]
         picked = []
         for clip, n in wanted:
             of = [f for f in frames if f["clip"] == clip]
