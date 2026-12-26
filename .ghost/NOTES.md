@@ -33,6 +33,7 @@ Hair, robe, face, body and holster each score 9 or more against the target, or 6
 - design/reference.jpg
 - game/hero_body.gd
 - ghost-scratch/make_hero_gif.py
+- ghost-scratch/side.py
 - tools/kaia3d.py
 - tools/kaia_head3d.py
 - tools/render3d.py

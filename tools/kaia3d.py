@@ -9,6 +9,7 @@ from render3d import V, add, turned, limb, joint, torso, blade_frame, local, FAC
 HEAD = 0.80                                   # her head: she is about 6 heads high
 ROBE = 33.0                                   # how long the skirt of the robe is, from the hip: to below the knee
 ROWS, COLUMNS = 22, 40                        # of the cloth of the skirt
+SWORD = -11.0                                 # how near to us Low Tide lies: before the sleeves
 
 
 # ------------------------------------------------------------------------------------------------ small helpers
@@ -120,7 +121,7 @@ def skirt(studio, p):
             wide = math.hypot(front[0] - back[0], front[1] - back[1])
             deep = 4.6 + 5.0 * ease(t / 0.35)
             # the near half steps back from the leg, the far one shows its edge ahead of it
-            opening = (0.03 + 0.27 * ease((t - 0.10) / 0.85)) if way < 0 else -0.02
+            opening = (0.05 + 0.20 * ease((t - 0.15) / 0.85)) if way < 0 else -0.02
             for k in range(COLUMNS + 1):
                 s = k / COLUMNS
                 part = opening + (1.0 - opening) * math.sin(s * math.pi / 2) ** 0.9
@@ -159,7 +160,7 @@ def legs(studio, p):
         def on(x, y):
             return V(*add(foot, turned(x, y, deg)), depth)
         studio.tube("foot" + side, [on(*q) for q in ((-2.4, -0.8), (0.8, -0.9), (3.6, 0.7), (6.6, 1.5))], [2.3, 2.5, 1.8, 1.1], "kaia_leather", group + 2, far)
-        studio.tube("sole" + side, [on(*q) for q in ((-3.6, 2.4), (1.0, 2.4), (7.0, 2.5))], [0.7, 0.6, 0.6], "kaia_strap", group + 2, far,
+        studio.tube("sole" + side, [on(*q) for q in ((-3.4, 1.9), (1.0, 1.9), (7.0, 2.1))], [1.1, 1.1, 0.9], "kaia_strap", group + 2, far,
                     depth_radii=[2.2, 2.2, 1.6])
 
 
@@ -198,9 +199,13 @@ def holster(studio, p):
     studio.tube("holster", [on(-0.9, 0.8), on(-0.5, 4.0), on(0.5, 8.6), on(1.4, 13.4)], [3.5, 3.4, 2.7, 1.9], "kaia_leather", 80,
                 depth_radii=[1.8, 1.7, 1.5, 1.2])
     studio.tube("holster_lip", [on(-1.0, 0.4), on(-0.9, 1.9)], [3.8, 3.7], "kaia_strap", 81, depth_radii=[2.1, 2.1])
-    studio.tube("holster_strap", [on(-4.0, 5.2, -1.2), on(-0.3, 5.6, -2.1), on(3.2, 5.2, -1.2)], [0.65, 0.7, 0.65], "gold", 82, sides=10)
+    studio.tube("holster_strap", [on(-4.0, 5.2, -1.2), on(-0.3, 5.6, -2.1), on(3.2, 5.2, -1.2)], [1.0, 1.05, 1.0], "kaia_strap", 82, sides=12)
+    studio.tube("holster_strap_low", [on(-2.4, 9.8, -1.0), on(0.6, 10.1, -1.8), on(3.2, 9.8, -1.0)], [0.75, 0.8, 0.75], "kaia_strap", 82, sides=12)
+    ring = [on(x, y, -2.9) for x, y in ((-1.2, 4.1), (1.6, 4.1), (1.6, 7.1), (-1.2, 7.1), (-1.2, 4.1))]
+    for i in range(4):
+        studio.tube("holster_ring%d" % i, [ring[i], ring[i + 1]], [0.5, 0.5], "gold", 84, sides=10)
     studio.tube("holster_tip", [on(1.3, 12.6), on(1.7, 14.8)], [2.15, 1.7], "gold", 82, depth_radii=[1.5, 1.2])
-    studio.ball("holster_stud", on(0.4, 9.0, -1.7), (0.95, 0.7, 0.95), "gold", 83)
+    studio.ball("holster_stud", on(-0.8, 1.6, -2.2), (0.8, 0.6, 0.8), "gold", 83)
     studio.tube("hanger", [on(-1.4, -2.6, 2.4), on(-1.2, 1.0, 0.2)], [1.5, 1.6], "kaia_strap", 79, depth_radii=[0.7, 0.8])
     if p.loose < 0.1:                                        # drawn, it is in her hand
         studio.tube("holstered_frame", [on(0.0, 1.2, -0.6), on(0.6, -2.2, -0.6)], [2.5, 2.3], "gun", 84, depth_radii=[1.2, 1.2])
@@ -234,8 +239,8 @@ def arms(studio, p):
         w = unit(ux, uy)
         sag = 2.6 * abs(w[0])                                # an arm held level: the cloth hangs under it
         half = mix(shoulder, elbow, 0.55)
-        end = add(mix(elbow, hand, 0.62), (0.0, sag))
-        rim = add(mix(elbow, hand, 0.80), (0.0, sag * 1.15))
+        end = add(mix(elbow, hand, 0.48), (0.0, sag))
+        rim = add(mix(elbow, hand, 0.66), (0.0, sag * 1.15))
         turn_ = add(elbow, (0.0, sag * 0.4))
         # the elbow bends softly inside the wide cloth
         line = curve([shoulder, half, mix(mix(half, end, 0.4), turn_, 0.55), end], 5)
@@ -247,7 +252,9 @@ def arms(studio, p):
         studio.tube("sleeve_in" + side, [V(*mix(end, rim, 0.2), depth), V(*mix(end, rim, 0.75), depth)], [5.4, 5.8], "kaia_in", group + 2, far,
                     depth_radii=[3.2, 3.4])
         limb(studio, "wrist" + side, mix(elbow, hand, 0.5), hand, [1.7, 1.5, 1.2], "skin", group + 3, depth, far)
-        studio.ball("hand" + side, V(*hand, depth - 0.2), (1.8, 1.6, 1.8), "skin", group + 4, far)
+        # the near fist closes round the grip, which lies in front of the wide cloth
+        front = depth - 0.2 if far else SWORD - 1.6
+        studio.ball("hand" + side, V(*hand, front), (2.0, 1.6, 2.1), "skin", group + 4 if far else 64, far)
 
 
 def weapons(studio, p):
@@ -259,14 +266,14 @@ def weapons(studio, p):
         studio.slab("handle", [g(*q) for q in ((1.6, 0.4), (0.6, 4.8), (-1.9, 4.6), (-1.2, 0.0))], -7.4, 1.6, "kaia_wood", 47)
         studio.ball("drum", V(*g(3.6, -1.9), -7.8), (2.1, 1.7, 2.1), "gold", 48)
     at = blade_frame(p)
-    studio.tube("grip", [V(*at(-8.0, 0), -8.0), V(*at(2.0, 0), -8.0)], [1.25, 1.35], "grip", 60)
-    studio.ball("pommel", V(*at(-8.6, 0), -8.0), (1.7, 1.7, 1.7), "gold", 61)
-    studio.slab("guard", [at(*q) for q in ((1.4, -3.3), (3.4, -3.3), (3.4, 3.3), (1.4, 3.3))], -8.4, 2.6, "gold", 61)
+    studio.tube("grip", [V(*at(-6.4, 0), SWORD), V(*at(2.0, 0), SWORD)], [1.15, 1.3], "grip", 60)
+    studio.ball("pommel", V(*at(-6.8, 0), SWORD), (1.4, 1.4, 1.4), "gold", 61)
+    studio.slab("guard", [at(*q) for q in ((1.8, -2.9), (3.3, -2.9), (3.3, 2.9), (1.8, 2.9))], SWORD - 0.4, 2.6, "gold", 61)
     back = [(3, -1.5), (14, -1.9), (26, -2.9), (36, -4.5), (46, -7.0)]
     edge = [(43, -3.0), (34, -0.4), (22, 1.0), (12, 1.5), (3, 1.5)]
     middle = [(45.0, -5.4), (35, -2.4), (24, -0.6), (13, 0.1), (3, 0.2)]
-    studio.slab("blade", [at(*q) for q in back + middle], -8.2, 1.0, "blade", 62)
-    studio.slab("edge", [at(*q) for q in [(46, -7.0)] + edge + middle[::-1]], -8.4, 1.0, "edge", 62)
+    studio.slab("blade", [at(*q) for q in back + middle], SWORD - 0.2, 1.0, "blade", 62)
+    studio.slab("edge", [at(*q) for q in [(46, -7.0)] + edge + middle[::-1]], SWORD - 0.4, 1.0, "edge", 62)
 
 
 def hero(studio, p, stamps):
