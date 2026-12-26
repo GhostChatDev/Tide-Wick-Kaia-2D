@@ -7,11 +7,11 @@ Kaia uses a flat pixel-art design matching the reference palette and diagonal le
 
 ## Done
 - Study the uploaded reference and current Kaia files
+- Redraw Kaia in the flat pixel-art style with a better face
+- Build and review a leap animation preview
 
 ## Left
-- Redraw Kaia in the flat pixel-art style with a better face (in progress: its work so far is in this save, not checked yet)
-- Build and review a leap animation preview
-- Run Godot import and relevant checks
+- Run Godot import and relevant checks (in progress: its work so far is in this save, not checked yet)
 - Commit the finished work and state its limits
 
 ## Decisions
