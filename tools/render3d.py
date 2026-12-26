@@ -508,14 +508,17 @@ def head_and_hair(studio, p, stamps):
     centre = V(p.head[0], p.head[1] - 1.8, -1.0)
     tilt = p.head_deg
     turn = -FACE_TURN
-    R = (7.6 * HEAD, 7.3 * HEAD, 7.9 * HEAD)
+    R = (7.3 * HEAD, 7.0 * HEAD, 8.0 * HEAD)
 
     def face_shape(u):
         q = u.copy()
-        if q.z < 0:                                      # the jaw narrows to a small chin that lies forward
+        if q.z < 0:                                      # soft cheeks taper to a small, rounded chin
             k = -q.z
-            q.y *= 1.0 - 0.42 * k * k
-            q.x = q.x * (1.0 - 0.34 * k * k) + 0.20 * k * k
+            q.y *= 1.0 - 0.36 * k * k
+            q.x = q.x * (1.0 - 0.43 * k ** 1.6) + 0.28 * k * k
+            q.z *= 1.0 - 0.08 * k
+        if 0.05 < q.z < 0.65:
+            q.x *= 1.0 - 0.05 * math.sin((q.z - 0.05) / 0.60 * math.pi)
         return q
 
     def near(x, y, z, turn, tilt):
@@ -524,38 +527,40 @@ def head_and_hair(studio, p, stamps):
     neck = p.trunk(0.2, -17.2)
     studio.tube("neck", [V(*neck, -0.4), V(p.head[0] - 0.6, p.head[1] + 4.0, -0.8)], [2.0, 1.9], "skin", 70)
     studio.ball("face", centre, R, "skin", 71, turn=turn, tilt=tilt, shape=face_shape, sides=36, rings=26)
-    big = (8.35 * HEAD, 8.2 * HEAD, 8.6 * HEAD)
-    # the cap of hair: all but the face, which is framed by the bangs
-    studio.ball("cap", centre + near(0.0, 0.0, 0.5, turn, tilt), big, "hair", 72, turn=turn, tilt=tilt, sides=40, rings=30,
-                keep=lambda u: not (u.x > 0.30 and u.z < 0.40) and not (u.x > -0.15 and u.z < -0.50))
-    # bangs: pointed locks over the forehead
-    for i, (yaw, long, thick) in enumerate(((-64, 9.4, 2.0), (-34, 4.8, 2.3), (-6, 5.4, 2.2), (20, 4.2, 2.1), (48, 4.8, 1.9), (80, 10.0, 1.7))):
+    big = (7.85 * HEAD, 7.75 * HEAD, 8.35 * HEAD)
+    # A close hair cap with an open, curved hairline; separate locks keep it from reading as a helmet.
+    studio.ball("cap", centre + near(-0.5, 0.0, 0.8, turn, tilt), big, "hair", 72, turn=turn, tilt=tilt, sides=40, rings=30,
+                keep=lambda u: not (u.x > 0.12 + 0.20 * max(u.z, 0.0) and u.z < 0.72) and not (u.x > -0.15 and u.z < -0.50))
+    # Swept, separated bangs: short in the middle and longer at the temples.
+    for i, (yaw, long, thick) in enumerate(((-68, 9.8, 1.55), (-42, 6.8, 1.65), (-17, 4.9, 1.45), (8, 4.2, 1.35), (34, 5.2, 1.45), (61, 7.4, 1.35), (86, 10.2, 1.4))):
         a = math.radians(yaw)
-        root = centre + near(math.cos(a) * 5.4, math.sin(a) * 5.4, 6.0, turn, tilt)
-        mid = centre + near(math.cos(a + 0.10) * 8.0, math.sin(a + 0.10) * 7.9, 3.6, turn, tilt)
-        tip = centre + near(math.cos(a + 0.17) * 8.3, math.sin(a + 0.17) * 8.1, 6.0 - long, turn, tilt)
-        studio.tube("bang%d" % i, [root, mid, tip], [thick, thick * 0.9, 0.25], "hair", 73 + i % 2, sides=14, depth_radii=[thick * 0.6, thick * 0.5, 0.2])
-    # side locks that hang to the chest
+        root = centre + near(math.cos(a) * 4.9 - 0.5, math.sin(a) * 4.9, 6.7, turn, tilt)
+        mid = centre + near(math.cos(a + 0.12) * 7.2 - 0.3, math.sin(a + 0.12) * 7.2, 3.9, turn, tilt)
+        tip = centre + near(math.cos(a + 0.23) * 7.6, math.sin(a + 0.23) * 7.5, 6.6 - long, turn, tilt)
+        studio.tube("bang%d" % i, [root, mid, tip], [thick, thick * 0.82, 0.16], "hair", 73 + i % 2, sides=14,
+                    depth_radii=[thick * 0.48, thick * 0.38, 0.12])
+    # Fine face-framing locks, tucked behind the cheek instead of covering it.
     for side, name in ((-1, "lock_n"), (1, "lock_f")):
-        ahead = 2.2 if side < 0 else -0.8
-        root = centre + near(ahead, side * 7.0, 3.0, turn, tilt)
-        low = centre + near(ahead + 1.4, side * 7.6, -3.0, turn, tilt)
-        end = centre + near(ahead + 0.2, side * 6.4, -10.8, turn, tilt)
-        studio.tube(name, [root, low, end], [1.9, 1.7, 0.25], "hair", 75 if side < 0 else 76, side > 0, sides=14)
-    # the volume at the back of the head
-    studio.ball("back", centre + near(-2.6, 0.0, -0.6, turn, tilt), (7.6 * HEAD, 7.9 * HEAD, 8.0 * HEAD), "hair", 72, turn=turn, tilt=tilt,
-                keep=lambda u: u.x < 0.45)
-    # the long tail, two strands, and the red ribbon that holds it
+        ahead = 0.8 if side < 0 else -1.8
+        root = centre + near(ahead, side * 6.7, 3.8, turn, tilt)
+        low = centre + near(ahead + 0.8, side * 7.0, -2.4, turn, tilt)
+        end = centre + near(ahead - 0.4, side * 6.0, -9.8, turn, tilt)
+        studio.tube(name, [root, low, end], [1.35, 1.2, 0.16], "hair", 75 if side < 0 else 76, side > 0, sides=14,
+                    depth_radii=[0.85, 0.7, 0.12])
+    # The back mass sits behind the neck, leaving the jaw and cheek silhouette visible.
+    studio.ball("back", centre + near(-3.0, 0.0, -0.2, turn, tilt), (7.0 * HEAD, 7.35 * HEAD, 7.55 * HEAD), "hair", 72, turn=turn, tilt=tilt,
+                keep=lambda u: u.x < 0.30)
+    # A fuller, tapered tail with a separate fine strand and a small red bow.
     tail = p.cloth["tail"]
-    chain_tube(studio, "tail", tail, [4.2, 5.8, 4.9, 3.0, 0.3], "hair", 77, 0.6, 0.75)
+    chain_tube(studio, "tail", tail, [3.0, 5.4, 5.0, 3.4, 0.22], "hair", 77, 0.9, 0.68)
     strand = [[x + 0.8 * min(i, 2), y + 1.9 * min(i, 2)] for i, (x, y) in enumerate(tail)]
-    chain_tube(studio, "strand", strand[:-1], [2.0, 2.2, 1.4, 0.2], "hair", 78, -1.6, 0.6)
+    chain_tube(studio, "strand", strand[:-1], [1.2, 1.8, 1.25, 0.16], "hair", 78, -1.6, 0.52)
     root = tail[0]
     studio.ball("tie", V(root[0] - 0.6, root[1] + 0.2, -1.0), (2.2, 6.0, 2.8), "ribbon", 79, tilt=30)
     bow = p.cloth["bow"]
     chain_tube(studio, "bow", bow, [1.6, 1.9, 0.6], "ribbon", 80, -6.0, 0.35)
     # where the eyes, the mouth and the cheek go, for the hand-set face
-    for name, yaw, z in (("eye_n", -28, -1.2), ("eye_f", 14, -1.2), ("mouth", -6, -5.3), ("cheek", -46, -3.9)):
+    for name, yaw, z in (("eye_n", -31, -0.9), ("eye_f", 9, -0.9), ("mouth", -10, -5.0), ("cheek_n", -52, -3.4), ("cheek_f", 27, -3.4)):
         a = math.radians(yaw)
         flat = math.sqrt(max(1.0 - (z / R[2]) ** 2, 0.1))
         spot = centre + local(math.cos(a) * R[0] * flat, math.sin(a) * R[1] * flat, z * HEAD, turn, tilt)
@@ -759,18 +764,19 @@ def paint_face(img, group, stamps, left, top_, size, name):
             d.line([(m + x * u * wide, m + y * u) for x, y in points], fill=fill, width=max(int(width * u), 1), joint="curve")
 
         if part.startswith("eye") and name == "hero":
-            rx, ry = 1.75, 2.15
-            oval(0, 0.05, rx, ry, (255, 250, 246, 255))
-            oval(0.30, 0.30, rx * 0.80, ry * 0.86, (18, 74, 104, 255))
-            oval(0.30, 0.75, rx * 0.68, ry * 0.60, (34, 150, 168, 255))
-            oval(0.30, 1.25, rx * 0.46, ry * 0.30, (132, 240, 226, 255))
-            oval(0.36, 0.35, rx * 0.34, ry * 0.46, (10, 30, 48, 255))
-            oval(-0.20, -0.55, 0.52, 0.56, (255, 255, 255, 255))
-            oval(0.85, 1.05, 0.25, 0.26, (255, 255, 255, 255))
-            stroke([(-2.25, -0.55), (-1.6, -1.75), (-0.2, -2.30), (1.2, -2.05), (2.05, -1.2)], 0.62, (46, 10, 40, 255))
-            stroke([(-2.25, -0.55), (-2.65, -0.20)], 0.42, (46, 10, 40, 255))
-            stroke([(-1.3, 2.15), (0.3, 2.35)], 0.22, (150, 74, 84, 255))
-            stroke([(-1.8, -3.50), (-0.2, -3.95), (1.5, -3.55)], 0.30, (126, 36, 88, 230))
+            # Almond eyes: a dark upper lash, teal iris, two small catchlights, and a quiet lower lid.
+            rx, ry = 1.55, 1.72
+            oval(0, 0.12, rx, ry, (255, 250, 246, 255))
+            oval(0.24, 0.30, rx * 0.76, ry * 0.88, (14, 90, 120, 255))
+            oval(0.24, 0.78, rx * 0.62, ry * 0.57, (78, 212, 220, 255))
+            oval(0.24, 1.18, rx * 0.40, ry * 0.25, (170, 250, 236, 255))
+            oval(0.30, 0.30, rx * 0.30, ry * 0.50, (10, 30, 48, 255))
+            oval(-0.12, -0.42, 0.40, 0.43, (255, 255, 255, 255))
+            oval(0.68, 0.95, 0.19, 0.20, (255, 255, 255, 255))
+            stroke([(-1.85, -0.35), (-1.25, -1.38), (-0.1, -1.78), (1.0, -1.52), (1.72, -0.85)], 0.48, (46, 10, 40, 255))
+            stroke([(-1.85, -0.35), (-2.18, -0.12)], 0.32, (46, 10, 40, 255))
+            stroke([(-1.15, 1.72), (0.25, 1.88), (1.25, 1.40)], 0.16, (150, 74, 84, 220))
+            stroke([(-1.45, -2.85), (-0.15, -3.18), (1.25, -2.88)], 0.22, (126, 36, 88, 190))
         elif part.startswith("eye"):
             glow = (205, 255, 242, 255) if name == "watch" else (255, 222, 110, 255)
             oval(0, 0, 1.9, 1.9, glow[:3] + (80,))
