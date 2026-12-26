@@ -128,6 +128,11 @@ const BODY: Dictionary = {
 		"aim_air": {"from": "floating", "lean": -4, "twist": -0.9, "hand_n": [-0.82, 0.30], "hand_f": [0.98, 0.0], "bend_f": 1, "blade": 160, "wind": [-3, -8], "loose": 0.12},
 	},
 	"own_moves": {
+	# The jump and its top as in the library, with a picture for every step, so that she never hops from pose to pose.
+		"jump": {"phases": {"active": 21}, "pictures": 21, "whole": true, "blown": [-3, 0], "keys": [[-1, "ready"], [0, "push_off"], [2, {"from": "push_off", "stretch": 1.12}],
+			[9, "rising", "both"], [20, "floating", "both"]]},
+		"apex": {"phases": {"active": 10}, "pictures": 10, "whole": true, "blown": [-4, 3], "keys": [[-1, {"from": "floating", "hand_n": [-0.84, 0.22], "blade": 158, "look": -2}],
+			[4, "floating", "both"], [9, "fall@0", "both"]]},
 	# The dodge as in the library, with one picture more on the way down.
 		"dash": {"phases": {"active": 18}, "blown": [-12, -6], "keys": [
 			[-1, {"from": "ready", "hip": [0.02, -0.80], "lean": 30, "blade": 100, "hand_n": [0.0, 0.9]}],
@@ -138,7 +143,7 @@ const BODY: Dictionary = {
 				"foot_n": [-1.20, -0.28, 88], "foot_f": [0.68, -0.08, -4], "wind": [-18, -10], "air": 1}, {"ease": "both", "hold": 10, "drift": 0.3}],
 			[17, {"hip": [0.04, -0.76], "lean": 44, "curl": 2, "neck": -24, "stretch": 1.0, "hand_n": [-0.86, 0.3], "hand_f": [0.6, 0.5], "blade": 174, "foot_n": [-0.94, -0.20, 74], "foot_f": [0.60, -0.06, -12], "wind": [-12, -5], "air": 1}, "both"]]},
 	# The finisher as in the library, with one picture more before the blade lands.
-		"sword_final": {"phases": {"startup": 12, "active": 6, "recovery": 28}, "pictures": {"startup": [0, 2, 4, 6, 7, 8, 9, 10, 11], "active": [0, 1, 5], "recovery": [0, 2, 4, 8, 12, 17, 22, 27]}, "keys": [
+		"sword_final": {"phases": {"startup": 12, "active": 6, "recovery": 28}, "pictures": {"startup": [0, 1, 2, 4, 6, 7, 8, 9, 10, 11], "active": [0, 1, 2, 3, 5], "recovery": [0, 1, 2, 4, 6, 8, 10, 12, 14, 17, 19, 22, 24, 27]}, "keys": [
 			[-1, "ready"], [3.6, {"hip": [-0.16, -0.60], "lean": 34, "curl": 18, "twist": -1, "stretch": 0.95, "neck": -14, "look": -16, "hand_n": [-0.80, 0.36], "hand_f": [-0.4, 0.5], "bend_f": 1, "grip": 1, "blade": -186, "foot_n": [-0.56, 0, 6], "foot_f": [0.34, 0, 0], "wind": [-1, 0]}, {"ease": "out", "hold": 2.6, "drift": 0.10}],
 			[9.6, {"hip": [-0.14, -1.06], "lean": -10, "curl": -26, "twist": -0.8, "stretch": 1.10, "neck": 20, "look": 6, "hand_n": [-0.42, -0.86], "hand_f": [-0.3, -0.8], "bend_f": -1, "grip": 1, "blade": -156, "foot_n": [-0.66, -0.16, 60], "foot_f": [0.36, -0.48, 10], "wind": [-2, 14], "air": 1}, "both"],
 			[11.3, {"hip": [-0.02, -1.14], "lean": 14, "curl": -10, "twist": 0.2, "stretch": 1.08, "neck": 6, "look": 4, "hand_n": [0.5, -0.66], "hand_f": [0.4, -0.6], "bend_f": -1, "grip": 1, "blade": -66, "foot_n": [-0.9, -0.46, 66], "foot_f": [0.28, -0.6, 28], "wind": [-9, 0], "air": 1}, "linear"],
@@ -146,7 +151,7 @@ const BODY: Dictionary = {
 			[20, {"hip": [0.20, -0.80], "lean": 48, "curl": 14, "twist": 0.6, "neck": -14, "hand_n": [0.44, 0.88], "grip": 0.4, "blade": 96, "foot_n": [-0.74, -0.10, 50], "foot_f": [0.70, 0, 0], "wind": [2, -14]}, "in"],
 			[22.4, {"hip": [0.22, -0.62], "lean": 46, "curl": 12, "twist": -0.8, "stretch": 1.0, "neck": -22, "look": -10, "hand_n": [-0.70, 0.62], "hand_f": [0.66, 0.70], "grip": 0, "blade": 178, "foot_n": [-0.66, 0, 40], "foot_f": [0.70, 0, 0], "wind": [4, -10]}, {"ease": "out", "hold": 10, "drift": 0.10}],
 			[39, {"from": "crouched", "hip": [0.06, -0.82], "lean": 20, "hand_n": [0.10, 0.92], "hand_f": [-0.1, 0.76], "blade": 86, "foot_n": [-0.40, 0, 14], "foot_f": [0.50, 0, 0]}, "both"], [45, "ready", "out"]]},
-		"idle": {"phases": {"loop": 96}, "pictures": 12, "keys": [[0.0, "ready"]], "tracks": {
+		"idle": {"phases": {"loop": 96}, "pictures": 16, "keys": [[0.0, "ready"]], "tracks": {
 			"hip": [[0.0, [-0.06, -0.94]], [0.30, [-0.05, -0.965]], [0.55, [0.0, -0.955]], [0.80, [-0.03, -0.93]]],
 			"lean": [[0.0, 3.0], [0.32, 1.0], [0.75, 4.0]],
 			"stretch": [[0.0, 0.99], [0.32, 1.03], [0.78, 0.99]],
