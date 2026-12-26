@@ -6,13 +6,12 @@ Written by Ghost Code from the task's records after each save.
 The unfinished hero work is identified; a reference image guides the redesign; Python and Blender render the hero sprite kit; Godot imports and runs the relevant checks; the result is committed and remaining limits are stated
 
 ## Done
-- (nothing was ticked off yet when this was saved)
-
-## Left
-- Find the unfinished hero work and current render state (in progress: its work so far is in this save, not checked yet)
+- Find the unfinished hero work and current render state
 - Create and apply the hero reference image
 - Finish and render the hero sprite kit
-- Run Godot import and relevant project checks
+
+## Left
+- Run Godot import and relevant project checks (in progress: its work so far is in this save, not checked yet)
 - Review the result and commit the completed work
 
 ## Decisions
@@ -21,5 +20,9 @@ The unfinished hero work is identified; a reference image guides the redesign; P
 - Use the existing render pipeline rather than replacing it.
 
 ## Files touched
+- art/hero.json
+- art/lamp.json
+- art/watch.json
 - design/MEDIA_PROMPTS.md
 - design/reference.jpg
+- tools/render3d.py

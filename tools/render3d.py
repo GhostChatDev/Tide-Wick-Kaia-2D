@@ -537,7 +537,7 @@ def head_and_hair(studio, p, stamps):
         root = centre + near(math.cos(a) * 4.9 - 0.5, math.sin(a) * 4.9, 6.7, turn, tilt)
         mid = centre + near(math.cos(a + 0.12) * 7.2 - 0.3, math.sin(a + 0.12) * 7.2, 3.9, turn, tilt)
         tip = centre + near(math.cos(a + 0.23) * 7.6, math.sin(a + 0.23) * 7.5, 6.6 - long, turn, tilt)
-        studio.tube("bang%d" % i, [root, mid, tip], [thick, thick * 0.82, 0.16], "hair", 73 + i % 2, sides=14,
+        studio.tube("bang%d" % i, [root, mid, tip], [thick, thick * 0.82, 0.16], "hair", 73, sides=14,
                     depth_radii=[thick * 0.48, thick * 0.38, 0.12])
     # Fine face-framing locks, tucked behind the cheek instead of covering it.
     for side, name in ((-1, "lock_n"), (1, "lock_f")):
@@ -545,7 +545,7 @@ def head_and_hair(studio, p, stamps):
         root = centre + near(ahead, side * 6.7, 3.8, turn, tilt)
         low = centre + near(ahead + 0.8, side * 7.0, -2.4, turn, tilt)
         end = centre + near(ahead - 0.4, side * 6.0, -9.8, turn, tilt)
-        studio.tube(name, [root, low, end], [1.35, 1.2, 0.16], "hair", 75 if side < 0 else 76, side > 0, sides=14,
+        studio.tube(name, [root, low, end], [1.35, 1.2, 0.16], "hair", 73, side > 0, sides=14,
                     depth_radii=[0.85, 0.7, 0.12])
     # The back mass sits behind the neck, leaving the jaw and cheek silhouette visible.
     studio.ball("back", centre + near(-3.0, 0.0, -0.2, turn, tilt), (7.0 * HEAD, 7.35 * HEAD, 7.55 * HEAD), "hair", 72, turn=turn, tilt=tilt,
@@ -784,7 +784,7 @@ def paint_face(img, group, stamps, left, top_, size, name):
             oval(0.2, 0, 0.45, 0.45, (255, 255, 255, 255))
         elif part == "mouth":
             stroke([(-0.95, -0.10), (-0.35, 0.35), (0.35, 0.36), (0.95, -0.14)], 0.34, (150, 40, 66, 255))
-        elif part == "cheek":
+        elif part.startswith("cheek"):
             for k, a in ((1.0, 55), (0.66, 75)):
                 oval(0, 0, 1.9 * k, 1.1 * k, (255, 96, 118, a))
         small = np.asarray(layer.resize((box // 4, box // 4), Image.LANCZOS)).astype(np.float32)
