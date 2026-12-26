@@ -48,17 +48,18 @@ def rgba(hex_):
 
 # shadow, body, light, shine, rim
 PAINT = {
-    "skin": ("b8685e", "e89c80", "ffcfae", "ffe6d2", "ffd0a0"),
-    "hair": ("7a2258", "b8457c", "e56f9e", "ffa8c6", "ffc890"),
-    "top": ("641646", "9c266a", "d8468a", "ff86ae", "ffb478"),
-    "dark": ("1c1930", "2e2b48", "454164", "6a6590", "e07a5a"),
-    "legs": ("1a1b30", "2a2c48", "41446a", "646a98", "e07a5a"),
-    "boot": ("140f1e", "241d32", "3a3150", "6a5c86", "d8704e"),
-    "ribbon": ("8f1230", "c81e3a", "f23c4e", "ff8a86", "ffb478"),
+    "skin": ("e6b99a", "f7cfb4", "fbe6d6", "fff2e6", "ffe0c0"),
+    "hair": ("e8aab2", "f0bfc6", "f3c2c6", "fbe3e3", "ffd9de"),
+    "top": ("8f74b5", "9d83c2", "a68bc4", "c3aedf", "e6d8f5"),
+    "shorts": ("8ec4e2", "9fd0ed", "a9d6ee", "cbe9f8", "f4fbff"),
+    "dark": ("242a33", "2e3640", "3d454d", "4d5864", "68738a"),
+    "legs": ("171c22", "1e252d", "21272e", "2e3740", "68738a"),
+    "boot": ("11151b", "1b2129", "21272e", "2b333d", "68738a"),
+    "ribbon": ("c94d6d", "d95f7f", "e86a8a", "f08ca8", "ffd0dc"),
     "gold": ("7c5018", "b8862c", "eebc50", "fff0b0", "ffe9a0"),
-    "steel": ("3660a8", "6aa6e0", "b8e6ff", "ffffff", "ffffff"),
-    "grip": ("14101e", "262036", "3a3352", "5c5478", "d8704e"),
-    "gun": ("2b2e44", "4f566e", "8c95ab", "e4ebf5", "ffc890"),
+    "steel": ("9bb8c8", "c3dbe6", "e8f6fb", "ffffff", "ffffff"),
+    "grip": ("14101e", "1e1a2c", "262036", "3a3352", "68738a"),
+    "gun": ("242a33", "39434e", "4f566e", "8c95ab", "e4ebf5"),
     "glow": ("2a90c0", "3cb4e0", "58d8f0", "d8fbff", "d8fbff"),
     "blade": ("3660a8", "4c82cc", "6aa6e0", "b8e6ff", "b8e6ff"),
     "edge": ("b8e6ff", "d8f2ff", "f0fbff", "ffffff", "ffffff"),
@@ -73,7 +74,7 @@ PAINT = {
     "lamp": ("ffb02c", "ffd04c", "ffee9c", "fffbe0", "fffbe0"),
     "eyeglow": ("40d8c8", "80f0e0", "c8fff4", "ffffff", "ffffff"),
 }
-FLAT = {"glow", "lamp", "eyeglow", "blade", "edge"}            # these shine by themselves
+FLAT = {"glow", "lamp", "eyeglow", "blade", "edge", "skin", "hair", "top", "shorts", "dark", "legs", "boot", "ribbon", "gun", "grip"}
 
 
 def make_material(name, far):
@@ -426,31 +427,27 @@ def blade_frame(pose):
 
 def hero(studio, pose, stamps):
     p = pose
-    # legs: slim, a calf, tall boots with a wine cuff and a heel, a strap round each thigh
+    # Flat pixel look: dark leggings with short light-blue shorts and pointed boots.
     for side, depth, far, group in (("_f", 3.4, True, 20), ("_n", -3.4, False, 24)):
         hip, knee = p.lines["thigh" + side]
         ankle = p.lines["shin" + side][1]
         limb(studio, "thigh" + side, hip, knee, [4.7, 4.4, 3.4, 2.8], "legs", group, depth, far, stops=[0, 0.3, 0.75, 1.0])
-        sx, sy = hip[0] + (knee[0] - hip[0]) * 0.40, hip[1] + (knee[1] - hip[1]) * 0.40
-        tx, ty = hip[0] + (knee[0] - hip[0]) * 0.52, hip[1] + (knee[1] - hip[1]) * 0.52
-        studio.tube("strap" + side, [V(sx, sy, depth), V(tx, ty, depth)], [4.4, 4.1], "top", group + 1, far, cap=False)
+        sx, sy = hip[0] + (knee[0] - hip[0]) * 0.10, hip[1] + (knee[1] - hip[1]) * 0.10
+        tx, ty = hip[0] + (knee[0] - hip[0]) * 0.46, hip[1] + (knee[1] - hip[1]) * 0.46
+        studio.tube("short" + side, [V(sx, sy, depth), V(tx, ty, depth)], [4.7, 4.2], "shorts", group + 1, far, cap=False)
         joint(studio, "knee" + side, knee, 2.5, "legs", group, depth, far)
         limb(studio, "shin" + side, knee, ankle, [2.8, 3.1, 2.5, 2.2], "legs", group, depth, far, stops=[0, 0.25, 0.6, 1.0])
-        bx, by = knee[0] + (ankle[0] - knee[0]) * 0.30, knee[1] + (ankle[1] - knee[1]) * 0.30
-        limb(studio, "boot" + side, (bx, by), ankle, [3.6, 3.45, 2.75, 2.6], "boot", group + 2, depth, far, stops=[0, 0.3, 0.8, 1.0])
-        cx, cy = knee[0] + (ankle[0] - knee[0]) * 0.40, knee[1] + (ankle[1] - knee[1]) * 0.40
-        studio.tube("cuff" + side, [V(bx, by, depth), V(cx, cy, depth)], [3.95, 3.8], "top", group + 1, far, cap=False)
+        bx, by = knee[0] + (ankle[0] - knee[0]) * 0.45, knee[1] + (ankle[1] - knee[1]) * 0.45
+        limb(studio, "boot" + side, (bx, by), ankle, [3.4, 3.3, 2.5, 2.4], "boot", group + 2, depth, far, stops=[0, 0.3, 0.8, 1.0])
         foot = p.__dict__["foot" + side]
         deg = p.__dict__["foot" + side + "_deg"]
-        sole = [(-2.6, -1.0), (1.0, -1.4), (3.4, 0.6), (6.4, 1.8)]
-        studio.tube("foot" + side, [V(*add(foot, turned(x, y, deg)), depth) for x, y in sole], [2.4, 2.6, 2.0, 1.2], "boot", group + 2, far)
-        heel = [add(foot, turned(x, y, deg)) for x, y in ((-2.4, 0.4), (-2.6, 3.0))]
-        studio.tube("heel" + side, [V(*heel[0], depth), V(*heel[1], depth)], [1.3, 0.9], "boot", group + 2, far)
-    # hips and trousers, bare waist, the cropped jacket with a dark high collar
-    torso(studio, "hips", p, [(-2.6, 2.6, 3.2, 0), (-0.5, 4.4, 4.9, -0.2), (2.2, 4.3, 5.0, -0.2), (4.6, 3.4, 4.0, 0)], "legs", 30)
+        sole = [(-2.8, -1.0), (1.0, -1.4), (4.2, 0.5), (8.4, 1.2), (9.4, 2.0)]
+        studio.tube("foot" + side, [V(*add(foot, turned(x, y, deg)), depth) for x, y in sole], [2.4, 2.6, 2.0, 1.3, 0.7], "boot", group + 2, far)
+    # Purple cloak, light-blue shorts, and a bare midriff.
+    torso(studio, "shorts", p, [(-2.2, 4.0, 4.8, 0), (0.8, 4.7, 5.1, -0.1), (3.8, 3.8, 4.2, 0)], "shorts", 30)
     torso(studio, "waist", p, [(4.3, 3.2, 3.8, 0), (6.6, 2.55, 3.1, 0.1), (9.0, 2.8, 3.4, 0.2), (11.2, 3.4, 3.9, 0.2)], "skin", 31)
     torso(studio, "belt", p, [(3.6, 3.75, 4.35, 0), (5.1, 3.5, 4.05, 0)], "dark", 32)
-    torso(studio, "jacket", p, [(10.4, 3.9, 4.4, 0.2), (12.4, 4.6, 4.9, 0.5), (14.6, 4.0, 4.8, 0.2), (16.6, 2.9, 4.6, -0.2), (17.8, 2.0, 3.2, 0)], "top", 33)
+    torso(studio, "cloak", p, [(8.8, 4.3, 4.9, 0.0), (12.0, 5.3, 5.6, 0.4), (14.2, 4.7, 5.3, 0.2), (16.8, 3.5, 4.8, -0.2), (18.6, 2.3, 3.4, 0.0)], "top", 33)
     torso(studio, "collar", p, [(16.4, 2.5, 2.8, 0.1), (19.4, 2.0, 2.2, 0.2)], "dark", 34)
     buckle = p.trunk(3.4, -4.4)
     studio.ball("buckle", V(*buckle, -3.6), (1.1, 0.8, 1.1), "gold", 35)
@@ -466,7 +463,7 @@ def hero(studio, pose, stamps):
     # two ribbons of the jacket behind
     chain_tube(studio, "sash_far", p.cloth["sash_far"], [1.9, 2.4, 2.2, 0.3], "top", 38, 2.4, 0.3, True)
     chain_tube(studio, "sash_near", p.cloth["sash_near"], [2.1, 2.8, 2.6, 0.3], "top", 39, -1.2, 0.3)
-    # arms: a short wine sleeve, a dark tight one, a wine cuff, bare hands
+    # Arms: short purple sleeves and dark tight forearms, bare hands.
     for side, depth, far, group in (("_f", 5.2, True, 40), ("_n", -6.2, False, 50)):
         shoulder, elbow = p.lines["upper" + side]
         hand = p.lines["lower" + side][1]
@@ -476,9 +473,6 @@ def hero(studio, pose, stamps):
         limb(studio, "upper" + side, (mx, my), elbow, [1.85, 1.7], "dark", group, depth, far)
         joint(studio, "elbow" + side, elbow, 1.7, "dark", group, depth, far)
         limb(studio, "lower" + side, elbow, hand, [1.75, 1.9, 1.35], "dark", group + 2, depth, far)
-        cx, cy = elbow[0] + (hand[0] - elbow[0]) * 0.52, elbow[1] + (hand[1] - elbow[1]) * 0.52
-        ex, ey = elbow[0] + (hand[0] - elbow[0]) * 0.88, elbow[1] + (hand[1] - elbow[1]) * 0.88
-        studio.tube("wrist" + side, [V(cx, cy, depth), V(ex, ey, depth)], [2.25, 2.05], "top", group + 3, far, cap=False)
         studio.ball("hand" + side, V(*hand, depth - 0.2), (1.9, 1.7, 1.9), "skin", group + 4, far)
     # the revolver: only while she shoots
     if p.loose >= 0.1:
