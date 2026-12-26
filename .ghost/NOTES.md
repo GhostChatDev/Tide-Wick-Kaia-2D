@@ -20,6 +20,11 @@ Backdrop, rain, HUD and character painting use the painterly rainy palette; prev
 - Use the existing render pipeline rather than replacing it.
 
 ## Files touched
+- art/back/far.png
+- art/back/sky.png
+- art/hero.png
+- art/lamp.png
+- art/watch.png
 - game/rain.gd
 - game/room.gd
 - tools/backdrop.py
