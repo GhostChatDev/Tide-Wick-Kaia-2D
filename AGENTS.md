@@ -62,3 +62,11 @@ Read `PRODUCT.md`, `DESIGN.md`, `ROADMAP.md` and `TIDEWICK.md`. Work on the curr
 - Own names, art, music and moves. Never copy another game. No paid assets or services without asking the owner.
 - Stories 3 to 8 are written in `TIDEWICK.md` and show as locked "Coming soon".
 - After milestone 1, stop until the owner has played it.
+
+## Finish rules (after every job)
+1. Run the game and LOOK: film each move you touched (`node tools/godot/cli.mjs look move <name>`), read `facts.json` faults, play one tide.
+2. Score each out of 10: works, feel of moves, animation and motion, art and readability, sound, phone play. Score honestly: a 10 needs a picture or a number that shows it.
+3. Fix what is broken or clearly wrong right away, also if the job did not ask. First what any player notices (stiff or floating motion, sliding feet, wrong timing, overlaps, text hard to read), then what they cannot spot (frame timing, hitboxes, errors in the log).
+4. Film again and rescore. Go on until every score is 10, the budget runs out, or two rounds add nothing. Say what is still weak.
+5. Keep `QUALITY.md`: scores, what you fixed, what is still weak. Read it at the start of each job.
+6. Bigger ideas (new moves, a new art style, changed play, later milestones): list up to 3 and ask first.
