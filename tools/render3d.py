@@ -74,7 +74,7 @@ PAINT = {
     "lamp": ("ffb02c", "ffd04c", "ffee9c", "fffbe0", "fffbe0"),
     "eyeglow": ("40d8c8", "80f0e0", "c8fff4", "ffffff", "ffffff"),
 }
-FLAT = {"glow", "lamp", "eyeglow", "blade", "edge", "skin", "hair", "top", "shorts", "dark", "legs", "boot", "ribbon", "gun", "grip"}
+FLAT = {"glow", "lamp", "eyeglow", "blade", "edge", "skin", "hair", "top", "shorts", "dark", "legs", "boot", "ribbon", "gun", "grip", "gold", "brass"}
 
 
 def make_material(name, far):
