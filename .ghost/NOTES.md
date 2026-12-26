@@ -3,14 +3,16 @@
 Written by Ghost Code from the task's records after each save.
 
 ## Goal
-A new design image of Kaia in the rainy painterly style is generated and saved, and its path is given to the user.
+Backdrop, rain, HUD and character painting use the painterly rainy palette; previews render; Godot import and relevant checks pass; work is committed and limits are stated
 
 ## Done
-- (nothing was ticked off yet when this was saved)
+- Inspect backdrop, HUD, character and rain code
 
 ## Left
-- Generate Kaia rainy painterly design reference (in progress: its work so far is in this save, not checked yet)
-- Save and send the design image
+- Redesign the backdrop and rain scene in painterly style (in progress: its work so far is in this save, not checked yet)
+- Redesign HUD and character painting to match
+- Build previews and run Godot checks
+- Commit the finished redesign and state limits
 
 ## Decisions
 - Keep the existing painted-cartoon direction and current milestone scope.
@@ -23,8 +25,6 @@ A new design image of Kaia in the rainy painterly style is generated and saved, 
 - art/hero.png
 - art/lamp.png
 - art/watch.png
-- design/MEDIA_PROMPTS.md
-- design/kaia-rain-design.png
 - game/rain.gd
 - game/room.gd
 - tools/backdrop.py
