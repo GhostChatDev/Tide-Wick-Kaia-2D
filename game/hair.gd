@@ -16,6 +16,7 @@ const ROOT: float = 0.50           # how firmly the first piece leaves the head 
 const BEND: float = 0.10           # how much each piece wants to go on in the way of the one before
 const MOST_BEND: float = 30.0      # degrees between two pieces: a soft S, no hook
 const MOST_UP: float = 32.0        # degrees a piece may rise over straight back
+const TIP_UP: float = -26.0        # the same for the tip: it always hangs lower than the root, so the tail bows and never makes a straight cone
 const FACE: float = -4.2           # px on the head: no hair lies further forward than this
 const ROUNDS: int = 8              # of a loop before it is written down
 const JOIN: float = 0.55           # the last part of a move, in which the hair goes to where the next one begins
@@ -99,8 +100,9 @@ static func _hold(body: DrwBody, c: Dictionary, s: Dictionary, at: PackedVector2
 		var most := deg_to_rad(MOST_BEND * (1.4 if i == 1 else 1.0))
 		want = way.rotated(clampf(way.angle_to(want), -most, most))
 		var up := wrapf(want.angle() - PI, -PI, PI)    # over straight back, in the picture: it never stands up like a flame
-		if up > deg_to_rad(MOST_UP):
-			want = Vector2.from_angle(PI + deg_to_rad(MOST_UP))
+		var high := deg_to_rad(lerpf(MOST_UP, TIP_UP, float(i - 1) / maxi(at.size() - 2, 1)))
+		if up > high:
+			want = Vector2.from_angle(PI + high)
 		var spot := at[i - 1] + want * piece
 		var over := ahead.dot(spot) - line
 		if over > 0.0:                                 # beside the face: it slides back along the head

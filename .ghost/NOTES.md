@@ -9,11 +9,10 @@ The mouth is small, calm and closed; the head size matches the target; the robe 
 - (nothing was ticked off yet when this was saved)
 
 ## Left
-- Fix mouth, head size, robe colour and hands; preview next to the target (in progress: its work so far is in this save, not checked yet)
-- Find a way to save the big sheet without losing quality
-- Paint hero, watch and lamp, import, run the full check
-- Film and look at the six moves, compare timing and hit boxes with the old version
-- Save scores, side by side picture, commit to the pull request
+- Fix mouth, head size, robe colour, hands, stiff hair, and smoother motion (in progress: its work so far is in this save, not checked yet)
+- Paint hero, watch, lamp; make the sheets small enough; import; full check
+- Film and look at the moves; compare timing and hit boxes with the old version
+- Commit the .png and .json files together; GIF, side by side, scores
 
 ## Decisions
 - If the long hair makes the sheet too big, I pack it tighter first and only then lower Kaia's picture sharpness a little
