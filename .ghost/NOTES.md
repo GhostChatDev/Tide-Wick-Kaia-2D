@@ -22,8 +22,11 @@ The unfinished hero work is identified; a reference image guides the redesign; P
 
 ## Files touched
 - art/hero.json
+- art/hero.png
 - art/lamp.json
+- art/lamp.png
 - art/watch.json
+- art/watch.png
 - design/MEDIA_PROMPTS.md
 - design/reference.jpg
 - ghost-scratch/make_hero_gif.py
