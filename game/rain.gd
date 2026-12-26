@@ -1,6 +1,7 @@
 class_name GameRain
 extends Node2D
 ## Heavy diagonal rain over the whole view, like the painterly reference. Only picture; no rule. Calm mode keeps it still.
+## Each drop cycles from just above the view to just below it; the leftward drift matches the diagonal line, so drops slide rather than jump.
 
 const COUNT: int = 90
 const SPEED: float = 7.5       # px a step, falling and slanting left
@@ -30,9 +31,9 @@ func _draw() -> void:
 	var view := Vector2(_camera.size)
 	var corner := Vector2(_camera.corner)
 	for drop in _drops:
-		var span := 1.0 + drop[2] * 0.06
-		var t := fposmod(drop[0] + float(_clock) * drop[1] * SPEED / 480.0 / span, 1.0)
-		var x := corner.x + fposmod(drop[0] * view.x * 1.4 - t * 90.0, view.x + 80.0) - 40.0
-		var y := corner.y - 24.0 + t * (view.y + 48.0)
+		var cycle := view.y + 48.0
+		var fall := fposmod(drop[0] * cycle + float(_clock) * drop[1] * SPEED, cycle)
+		var x := corner.x + fposmod(drop[0] * view.x - fall * SLANT, view.x + 80.0) - 40.0
+		var y := corner.y - 24.0 + fall
 		var length := drop[2]
 		draw_line(Vector2(x, y), Vector2(x - SLANT * length, y + length), Color(0.78, 0.85, 1.0, drop[4]), float(drop[3]))
