@@ -1,0 +1,96 @@
+{
+ "cell": [
+  176,
+  128
+ ],
+ "feet": [
+  84,
+  112
+ ],
+ "moves": {
+  "idle": {
+   "row": 0,
+   "pictures": 12,
+   "fps": 10,
+   "loop": true
+  },
+  "walk": {
+   "row": 1,
+   "pictures": 10,
+   "fps": 12,
+   "loop": true
+  },
+  "run": {
+   "row": 2,
+   "pictures": 10,
+   "fps": 15,
+   "loop": true
+  },
+  "jump": {
+   "row": 3,
+   "pictures": 6,
+   "fps": 14,
+   "loop": false
+  },
+  "fall": {
+   "row": 4,
+   "pictures": 6,
+   "fps": 12,
+   "loop": true
+  },
+  "land": {
+   "row": 5,
+   "pictures": 6,
+   "fps": 14,
+   "loop": false
+  },
+  "slash_1": {
+   "row": 6,
+   "pictures": 8,
+   "fps": 16,
+   "loop": false
+  },
+  "slash_2": {
+   "row": 7,
+   "pictures": 8,
+   "fps": 16,
+   "loop": false
+  },
+  "slash_3": {
+   "row": 8,
+   "pictures": 11,
+   "fps": 16,
+   "loop": false
+  },
+  "dash": {
+   "row": 9,
+   "pictures": 7,
+   "fps": 16,
+   "loop": false
+  },
+  "parry": {
+   "row": 10,
+   "pictures": 6,
+   "fps": 14,
+   "loop": false
+  },
+  "shoot": {
+   "row": 11,
+   "pictures": 7,
+   "fps": 14,
+   "loop": false
+  },
+  "hurt": {
+   "row": 12,
+   "pictures": 5,
+   "fps": 12,
+   "loop": false
+  },
+  "defeat": {
+   "row": 13,
+   "pictures": 9,
+   "fps": 10,
+   "loop": false
+  }
+ }
+}
