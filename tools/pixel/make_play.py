@@ -3,25 +3,26 @@
 
     python3 tools/pixel/make_play.py        then: godot --headless --import
 
-Poses: moves.py and play_moves.py (there: which pictures each clip of the game shows). One pixel of the art is BIG px of the game."""
+Poses: moves.py and play_moves.py (there: which pictures each clip of the game shows). One px of a pose is BIG px of the game and FINE px of the sheet."""
 import hashlib
 import json
 import math
 import os
 import sys
+from multiprocessing import Pool
 
 import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from body import CX, GROUND, joints                       # noqa: E402
+from body import CX, FINE, GROUND, joints                 # noqa: E402
 from make_kit import OUT, ROOT, faults, paint             # noqa: E402
 from moves import MOVES, pose                             # noqa: E402
-from play_moves import EXTRA, LINKS                       # noqa: E402
+from play_moves import CALM, EXTRA, LINKS                 # noqa: E402
 
-BIG = 1.5                    # she is 58 px tall, 87 in the game: GameData.PIXEL_HD is 1 / BIG
-WIDE = 1024
+BIG = 1.5                    # she is 58 px tall, 87 in the game: GameData.PIXEL_HD is FINE / BIG
+WIDE = 4096
 GAP = 1
 STRIDE = 2 * 17 / 0.38       # the run: a foot goes back 34 px in 0.38 of a round (gait in moves.py)
 PARTS = ["body.py", "figure.py", "moves.py", "play_moves.py", "make_play.py"]
@@ -53,7 +54,7 @@ def pack(pics):
         w, h = x1 - x0, y1 - y0
         if x + w + GAP > WIDE:
             x, y, row = GAP, y + row + GAP, 0
-        at[k] = [x, y, w, h, CX - x0, GROUND - y0]
+        at[k] = [x, y, w, h, CX * FINE - x0, GROUND * FINE - y0]
         x, row = x + w + GAP, max(row, h)
     sheet = Image.new("RGBA", (WIDE, y + row + GAP))
     for k, n in at.items():
@@ -61,16 +62,23 @@ def pack(pics):
     return sheet, at
 
 
+def row(move):
+    MOVES.update(EXTRA)
+    return paint(move, shadow=False, sub=1 if move in CALM else 2)
+
+
 def main():
     MOVES.update(EXTRA)
     used = sorted({key for phases in LINKS.values() for keys in phases.values() for key in keys})
-    rows = {move: paint(move, shadow=False) for move in sorted({k[0] for k in used})}
-    sheet, at = pack({k: rows[k[0]][k[1]] for k in used})
+    with Pool() as pool:
+        names = sorted({k[0] for k in used})
+        rows = dict(zip(names, pool.map(row, names)))
+    sheet, at = pack({k: rows[k[0]][round(k[1] * (1 if k[0] in CALM else 2))] for k in used})
     with open(os.path.join(ROOT, "art", "hero.json"), encoding="utf-8") as f:
         old = json.load(f)
     lacks = [(c, p) for c in old["clips"] for p in old["clips"][c] if p not in LINKS.get(c, {})]
     data = {"clips": {}, "points": {}, "ways": {}, "steps": {c: old["steps"][c] for c in LINKS if c in old.get("steps", {})},
-            "strides": {"run": round(STRIDE * BIG, 2)}, "height_px": 87, "hd": round(1 / BIG, 4), "painter": mark()}
+            "strides": {"run": round(STRIDE * BIG, 2)}, "height_px": 87, "hd": round(FINE / BIG, 4), "painter": mark()}
     for clip, phases in LINKS.items():
         data["clips"][clip] = {p: [at[k] for k in keys] for p, keys in phases.items()}
         data["points"][clip] = {p: [places(pose(*k)) for k in keys] for p, keys in phases.items()}

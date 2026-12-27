@@ -332,19 +332,13 @@ def smoke(c, hand, deg, age):
         c.shape([at + r * np.array([math.cos(i * math.pi / 4), math.sin(i * math.pi / 4)]) for i in range(8)], "smoke")
 
 
-def tidy(px):
-    """Takes away single stray pixels that float in the air."""
-    on = px[..., 3] > 0
-    near = sum(np.roll(np.roll(on, y, 0), x, 1).astype(int) for x in (-1, 0, 1) for y in (-1, 0, 1)) - on
-    px[on & (near < 2)] = 0
-    return px
-
-
 def ground_shadow(px, j, air):
     """Flat steps of shadow on the floor, as wide as her stance."""
     x0, x1 = min(j["foot_n"][0], j["foot_f"][0]) - 14 + air * 0.2, max(j["foot_n"][0], j["foot_f"][0]) + 11 - air * 0.2
-    for y, inset in ((GROUND - 1, 8), (GROUND, 0), (GROUND + 1, 14)):
-        a, b = int(round(x0 + inset)), int(round(x1 - inset))
+    for y in range((GROUND - 2) * FINE, (GROUND + 2) * FINE):
+        part = 1 - ((y + 0.5) / FINE - GROUND) ** 2 / 4                  # an ellipse, 4 high
+        half = (x1 - x0) / 2 * math.sqrt(max(part, 0))
+        a, b = int(round(((x0 + x1) / 2 - half) * FINE)), int(round(((x0 + x1) / 2 + half) * FINE))
         if b > a:
             row = px[y, max(a, 0):b]
             row[row[:, 3] == 0] = C["shadow"] + (255,)
