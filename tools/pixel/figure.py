@@ -34,7 +34,7 @@ class Cloth:
                         d[0] = min(d[0], -0.55 if k == "hair" else -0.35)
                         d /= np.hypot(*d)
                     p[i] = p[i - 1] + d * seg
-                p[:, 1] = np.minimum(p[:, 1], GROUND - 2)
+                p[:, 1] = np.minimum(p[:, 1], GROUND - (7.5 if k == "cloak" else 2))      # the cloak is wide: its hem must not reach the floor
                 if k in ("cloak", "hair"):
                     p[1:, 0] = np.minimum(p[1:, 0], p[0][0] - 1.6 * np.arange(1, n))
         want = j["hip"][0] + wind[0] * 0.55 + math.sin(beat * 2 * math.pi) * 0.7
