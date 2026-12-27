@@ -19,7 +19,7 @@ C = {k: rgb(v) for k, v in {
     "trim": "d99a4a", "wrap": "8a1a30", "wrap2": "b52b40",
     "hair0": "8a2f5c", "hair1": "cf5a86", "hair2": "f08cac", "hair3": "ffbfca",
     "skin0": "b8705c", "skin1": "eeb48e", "skin2": "fbd3b0",
-    "leg0": "0c0c16", "leg1": "1c1c2c", "shoe0": "4a2818", "shoe1": "85502c",
+    "leg0": "0c0c16", "leg1": "1c1c2c", "rim0": "2c4a7c", "rim1": "4a74b4", "smoke": "a8acb4", "shoe0": "4a2818", "shoe1": "85502c",
     "steel0": "6f8a94", "steel1": "b8d0cc", "steel2": "f0f8e8", "gold": "e08c2c", "gold2": "ffc860",
     "hide0": "4a2818", "hide1": "8a5430", "red": "d02c40", "red0": "8c1830", "gun0": "3c4454", "gun1": "8a98a4",
     "teal": "22b4b4", "white": "fffaf0", "ink": "2a1026", "shadow": "0a0a12", "fire": "ff9a30", "spark": "fff0a0"}.items()}
@@ -27,21 +27,23 @@ C = {k: rgb(v) for k, v in {
 HEAD = """
 ....hhpppp.....
 ..hhppqqqpph...
-.hhppqqqppppp..
+.hhppqqqqpppp..
+khhppppppppppp.
 khhpppppppppph.
-khhpppppppphpp.
-khhpphpppphfpp.
-khhphhppphffhp.
-kkhphshphfffhp.
-.khhssfdddffdd.
-.kkhssffweffwe.
-..khhsffeeffee.
-..khhsffffffff.
-..khhhsfffffff.
-...hh.ssffmmf..
-...hh..sffff...
+khhpppppphpphp.
+khhppphpphfphp.
+kkhpphhphfffhf.
+.khpphsphffddd.
+.khphssshffweef
+.kkhphsfhffweef
+..khphsfffffffff
+..khhhssffffff.
+...khh.sffffmm.
+...kh...sffff..
 ....h...ss.....
-""".strip("\n").split("\n")
+""".strip("\n").split("\n")                    # seen from the side: she looks where she goes and strikes
+EYE = [(11, 9), (12, 9), (13, 9), (11, 10), (12, 10), (13, 10)]
+MOUTH = (11, 13)
 KEY = {"k": "hair0", "h": "hair1", "p": "hair2", "q": "hair3", "s": "skin0", "f": "skin2", "d": "ink", "w": "white", "e": "teal", "m": "skin0"}
 
 
@@ -150,6 +152,24 @@ def joints(p):
         j["knee_" + s], j["foot_" + s] = bend(hip + np.array([-1.5 if s == "n" else 1.5, 1]), foot, 14.5, 14.5, -1)
         j["knee_" + s][1] = min(j["knee_" + s][1], GROUND - 3.5)
     return j
+
+
+def fist(c, at, axis, near):
+    """A closed hand round something that lies along axis: fingers side by side with a dark line between them, the thumb across the front end."""
+    light, dark = ("skin2", "skin0") if near else ("skin1", "skin0")
+    x0, y0 = int(round(at[0])) - 3, int(round(at[1])) - 3
+    ax, ay = abs(axis[0]), abs(axis[1])
+    way = "across" if ax > 2.2 * ay else "down" if ay > 2.2 * ax else "slant"
+    w, h = {"across": (6, 5), "down": (5, 6), "slant": (6, 6)}[way]
+    slope = 1 if axis[0] * axis[1] < 0 else -1
+    for y in range(h):
+        for x in range(w):
+            if (x in (0, w - 1)) and (y in (0, h - 1)):
+                continue
+            line = {"across": x % 2 == 1 and y > 0, "down": y % 2 == 1 and x > 0, "slant": (x - slope * y) % 3 == 0 and 0 < x + slope * y * 0 < w - 1}[way]
+            c.dot(x0 + x, y0 + y, dark if line else light)
+    tip = np.array([x0 + (w - 1) / 2, y0 + (h - 1) / 2]) + np.array(axis) * 1.8
+    c.dot(tip[0], tip[1], light, 2, 2)
 
 
 def sword(c, hand, deg):

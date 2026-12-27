@@ -77,9 +77,14 @@ MOVES = {
         (0, P(hip=(-2, 23), lean=-4, hand_n=(8, 3), hand_f=(9, 4), sword=-60)), (1, P(hip=(-3, 22), lean=-7, hand_n=(12, -1), hand_f=(10, 2), sword=-82, foot_n=(-17, 0, 0))),
         (3, P(hip=(-5, 21), lean=-10, hand_n=(10, -2), hand_f=(8, 2), sword=-88, foot_n=(-18, 0, 0))), (5, P())],
         "fx": {1: ("spark", (3, -15), 9), 2: ("spark", (3, -15), 14), 3: ("spark", (4, -16), 7)}},
-    "shoot": {"fps": 14, "loop": False, "wind": (-13, -5), "n": 7, "keys": [
-        (0, P(AIM, gun=40, hand_f=(11, 11))), (1, AIM), (2, P(AIM, gun=-16, hand_f=(17, -4), lean=-10, hip=(-3, 24), face="shut")), (3, P(AIM, gun=-26, hand_f=(16, -7), lean=-10, hip=(-3, 24))),
-        (5, AIM), (6, P(AIM, gun=30, hand_f=(13, 9)))], "fx": {2: ("flash", 1.0), 3: ("flash", 0.5)}},
+    # hand to the holster, draw, aim (the sign before the shot), fire, the kick throws arm and body back, settle, holster
+    "shoot": {"fps": 16, "loop": False, "wind": (-13, -5), "n": 12, "keys": [
+        (0, P(gun="reach", hand_f=(4, 13), lean=5, hip=(0, 27))), (1, P(gun="reach", hand_f=(-4, 14), lean=8, hip=(0, 25.5))), (2, P(AIM, gun=78, hand_f=(3, 10), lean=5, hip=(0, 25.5))),
+        (3, P(AIM, gun=24, hand_f=(15, 6), lean=0)), (4, AIM), (5, P(AIM, gun=-3, hand_f=(18, 0), lean=-5)),
+        (6, P(AIM, gun=-34, hand_f=(12, -8), lean=-14, head=(-1, 0), hip=(-4, 24), face="shut")), (7, P(AIM, gun=-42, hand_f=(11, -9), lean=-15, head=(-1, 0), hip=(-5, 23.5))),
+        (8, P(AIM, gun=-16, hand_f=(16, -3), lean=-8, hip=(-3, 26))), (9, P(AIM, gun=4, hand_f=(18, 2), lean=-2)), (10, P(AIM, gun=70, hand_f=(4, 10), lean=5, hip=(0, 26.5))),
+        (11, P(gun="reach", hand_f=(-4, 14), lean=5, hip=(0, 27.5)))],
+        "fx": {5: ("flash", 1.25), 6: ("smoke", 0.0), 7: ("smoke", 0.35), 8: ("smoke", 0.8)}},
     "hurt": {"fps": 12, "loop": False, "wind": (-6, -8), "n": 5, "keys": [
         (0, P(hip=(-5, 23), lean=-22, head=(-2, 1), hand_n=(9, 9), hand_f=(14, -6), sword=60, foot_f=(12, 3, -20), face="shut")),
         (1, P(hip=(-7, 21), lean=-26, head=(-2, 2), hand_n=(8, 10), hand_f=(15, -8), sword=66, foot_f=(12, 4, -22), foot_n=(-16, 0, 0), face="shut")), (4, P())]},

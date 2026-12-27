@@ -3,12 +3,12 @@ import math
 
 import numpy as np
 
-from body import C, CX, GROUND, HEAD, KEY, SS, Canvas, bend, joints, pistol, sword
+from body import C, EYE, GROUND, HEAD, KEY, MOUTH, Canvas, fist, joints, pistol, sword
 
 
 class Cloth:
     """Lines of points that hang from her and follow late. wind: px a frame, [x, y]."""
-    LINES = {"cloak": ("back", 7, 7.2, 0.86, 1.0), "hair": ("tail", 7, 5.2, 0.34, 0.8), "bow": ("tail", 4, 3.2, 0.3, 1.3), "sash": ("waist", 4, 4.4, 0.4, 1.0)}
+    LINES = {"cloak": ("back", 9, 6.4, 1.75, 0.9), "hair": ("tail", 7, 5.2, 0.34, 0.8), "bow": ("tail", 4, 3.2, 0.3, 1.3), "sash": ("waist", 4, 4.4, 0.4, 1.0)}
 
     def __init__(self, j):
         self.at = {k: np.array([j[v[0]] + np.array([-i * v[2], i * 1.0]) for i in range(v[1])]) for k, v in self.LINES.items()}
@@ -19,7 +19,7 @@ class Cloth:
     def step(self, j, wind, beat):
         for k, (anchor, n, seg, heavy, catch) in self.LINES.items():
             p, old = self.at[k], self.old[k]
-            v = (p - old) * 0.80
+            v = (p - old) * (0.88 if k == "cloak" else 0.80)     # heavy cloth keeps its swing longer: it comes after her
             self.old[k] = p.copy()
             for i in range(1, n):
                 wave = math.sin(beat * 2 * math.pi - i * 1.05 + (1.4 if k == "hair" else 0))
@@ -31,7 +31,7 @@ class Cloth:
                     d = p[i] - p[i - 1]
                     d = d / (np.hypot(*d) + 1e-6)
                     if i == 1 and k in ("cloak", "hair"):          # leaves her backwards, never through her
-                        d[0] = min(d[0], -0.55)
+                        d[0] = min(d[0], -0.55 if k == "hair" else -0.35)
                         d /= np.hypot(*d)
                     p[i] = p[i - 1] + d * seg
                 p[:, 1] = np.minimum(p[:, 1], GROUND - 2)
@@ -46,9 +46,10 @@ class Cloth:
 def leg(c, j, s):
     hip = j["hip"] + np.array([-1.5 if s == "n" else 1.5, 1])
     tone = "leg1" if s == "n" else "leg0"
-    c.strip([hip, j["knee_" + s], j["foot_" + s]], [4.4, 3.4, 2.0], tone)
+    m = c.strip([hip, j["knee_" + s], j["foot_" + s]], [4.4, 3.4, 2.0], tone)
     if s == "n":
-        c.strip([hip, j["knee_" + s], j["foot_" + s]], [4.4, 3.4, 2.0], "leg0", shift=-0.75, scale=0.45)
+        c.strip([hip, j["knee_" + s], j["foot_" + s]], [4.4, 3.4, 2.0], "leg0", clip=m, shift=0.75, scale=0.45)
+    c.put(m & ~(np.roll(m, -1, 1) & np.roll(m, 1, 0)), "rim1" if s == "n" else "rim0")      # an edge of light in front and on top: both legs can be told apart
 
 
 def foot(c, p, j, s):
@@ -61,12 +62,12 @@ def foot(c, p, j, s):
     c.shape([at(-4, 1.8), at(9, 1.8), at(9, 5), at(-4, 5)], "shoe0", clip=m)
 
 
-def arm(c, j, s, near):
+def arm(c, j, s, near, holds=None):
+    """holds: the angle of the thing in her hand; without it the fist is closed at the end of the arm."""
     sh, el, ha = j["sh_" + s], j["elb_" + s], j["hand_" + s]
     base, dark, light = ("robe2", "robe1", "robe3") if near else ("robe1", "robe0", "robe1")
     d = (ha - el) / (np.hypot(*(ha - el)) + 1e-6)
     c.strip([el, ha + d * 1.5], [1.5, 1.5], "skin2" if near else "skin1")
-    c.shape([ha + np.array(q) for q in ((-2, -2), (2, -2), (2, 2), (-2, 2))], "skin2" if near else "skin1")
     end = el + d * 7.2
     n = np.array([-d[1], d[0]])
     lo = 1 if n[1] > 0 else -1
@@ -77,15 +78,26 @@ def arm(c, j, s, near):
     if near:
         c.strip([sh, el, end], [4.2, 4.2, 4.6], light, clip=body, shift=-0.75 * lo, scale=0.22)
     c.strip([end - d * 1.4 - n * 9, end - d * 1.4 + n * 9], [1.3, 1.3], "robe0" if near else "far0", clip=body)
+    if holds is None:
+        fist(c, ha + d * 1.2, (-d[1], d[0]), near)
+    else:
+        a = math.radians(holds)
+        grip = np.array([math.cos(a), math.sin(a)])
+        fist(c, ha - grip * 1.4, grip, near)                    # behind the guard, the grip goes in and comes out again
 
 
 def cloak(c, j, line):
-    w = [4.5, 8.5, 11.0, 11.5, 10.5, 7.5, 2.0]
+    """A long flat cloth, widest at its hem, with folds that run down its whole length."""
+    w = [4.0, 5.8, 6.8, 7.4, 7.8, 8.2, 8.6, 8.8, 8.4]
     m = c.strip(line, w, "robe1")
-    c.strip(line, w, "robe0", clip=m, shift=-0.80, scale=0.42)          # its underside
-    c.strip(line[1:6], [2, 7, 9, 8, 2], "robe2", clip=m, shift=0.36, scale=0.50)
-    c.strip(line[1:5], [1, 5, 6, 1], "robe3", clip=m, shift=0.95, scale=0.22)
-    c.strip(line[2:], [1, 2, 2, 2, 1], "robe0", clip=m, shift=-0.6, scale=0.45)
+    c.strip(line, w, "robe0", clip=m, shift=-0.80, scale=0.30)          # its underside
+    c.strip(line, w, "robe2", clip=m, shift=0.55, scale=0.26)
+    c.strip(line[1:7], [0.5, 5, 6, 6, 5, 0.5], "robe3", clip=m, shift=1.1, scale=0.16)
+    c.strip(line[2:], [0.4, 1.0, 1.2, 1.4, 1.6, 1.6, 1.8], "robe0", clip=m, shift=0.4, scale=0.5)
+    end = line[-1] - line[-2]
+    end = end / (np.hypot(*end) + 1e-6)
+    side = np.array([-end[1], end[0]])
+    c.strip([line[-1] - side * 11 - end, line[-1] + side * 11 - end], [1.3, 1.3], "robe0", clip=m)      # the heavy hem
 
 
 def hair(c, line):
@@ -134,11 +146,11 @@ def head(c, j, p):
             if ch != ".":
                 c.dot(ox + x, oy + y, KEY[ch])
     if p["face"] == "shut":
-        for x, y, k in ((8, 9, "skin2"), (9, 9, "skin2"), (12, 9, "skin2"), (13, 9, "skin2"), (7, 9, "skin2"), (8, 10, "ink"), (9, 10, "ink"), (12, 10, "ink"), (13, 10, "ink"),
-                        (7, 8, "skin2"), (8, 8, "skin2"), (9, 8, "skin2"), (12, 8, "skin2"), (13, 8, "skin2")):
-            c.dot(ox + x, oy + y, k)
+        for x, y in EYE:
+            c.dot(ox + x, oy + y - 1, "skin2")
+            c.dot(ox + x, oy + y, "ink" if y == EYE[-1][1] else "skin2")
     if p["face"] == "shout":
-        c.dot(ox + 10, oy + 12, "red0", 3, 2)
+        c.dot(ox + MOUTH[0], oy + MOUTH[1] - 1, "red0", 3, 2)
 
 
 def draw(p, cloth, fx=None):
@@ -174,7 +186,7 @@ def draw(p, cloth, fx=None):
     c.shape([h + (-2.6, -1), h + (3, -1), h + (2.6, 8) + lag, h + (-0.6, 9) + lag], "hide1")
     c.shape([h + (-2.6, -1), h + (-0.6, -1), h + (0.8, 9) + lag, h + (-0.8, 9) + lag], "hide0")
     c.dot(*(h + (-1, 7) + lag), "gold", 3, 2)
-    if p["gun"] in (None, "holster"):
+    if p["gun"] in (None, "holster", "reach"):
         c.shape([h + (-1, -1), h + (2.4, -1), h + (3.6, -5), h + (0.8, -5.4)], "gun1")
     c.strip([j["back"] + up * 1.5, neck + side * 3 + up * 0.6], [2.0, 1.4], "robe3")      # the cloak's collar, under her chin
     head(c, j, p)
@@ -182,13 +194,19 @@ def draw(p, cloth, fx=None):
     c.dot(*(j["tail"] + (-0.5, 2)), "red0", 3, 1)
     c.dot(*(neck + side * 2.6 + up * 1), "gold2", 2, 2)
     if p["gun"] not in (None, "holster"):
-        arm(c, j, "f", False)
-        pistol(c, j["hand_f"], p["gun"])
-        if fx and fx[0] == "flash":
-            flash(c, j["hand_f"], p["gun"], fx[1])
+        if p["gun"] == "reach":                                  # her hand is on the grip, the gun still in its holster
+            arm(c, j, "f", False)
+        else:
+            pistol(c, j["hand_f"], p["gun"])
+            arm(c, j, "f", False, p["gun"] + 100)
+            finger(c, j["hand_f"], p["gun"])
+            if fx and fx[0] == "flash":
+                flash(c, j["hand_f"], p["gun"], fx[1])
+            if fx and fx[0] == "smoke":
+                smoke(c, j["hand_f"], p["gun"], fx[1])
     if p["sword"] is not None:
         sword(c, j["hand_n"], p["sword"])
-    arm(c, j, "n", True)
+    arm(c, j, "n", True, p["sword"])
     if fx and fx[0] == "spark":
         at = j["hand_n"] + np.array(fx[1])
         for i in range(8):
@@ -222,6 +240,23 @@ def flash(c, hand, deg, big):
     o = hand + f * 13 - n * 2.8
     c.shape([o, o + f * 5 * big - n * 5 * big, o + f * 7 * big - n * 1.5, o + f * 15 * big, o + f * 7 * big + n * 1.5, o + f * 5 * big + n * 5 * big], "fire")
     c.shape([o, o + f * 5 * big - n * 1.8, o + f * 10 * big, o + f * 5 * big + n * 1.8], "spark")
+
+
+def finger(c, hand, deg):
+    """The pointing finger along the trigger."""
+    a = math.radians(deg)
+    f, n = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+    c.shape([hand + f * 1 - n * 1.8, hand + f * 5 - n * 1.8, hand + f * 5 + n * 0.2, hand + f * 1 + n * 0.2], "skin1", need=0.4)
+
+
+def smoke(c, hand, deg, age):
+    """What the shot leaves at the muzzle: two puffs that rise, part and get smaller. age: 0 to 1."""
+    a = math.radians(deg)
+    o = hand + np.array([math.cos(a), math.sin(a)]) * 17 + np.array([math.sin(a), -math.cos(a)]) * 4
+    for x, y, r in ((0, -2, 3.4), (4, -6, 2.6)):
+        r *= 1 - 0.6 * age
+        at = o + np.array([x + 2 * age, y - 7 * age])
+        c.shape([at + r * np.array([math.cos(i * math.pi / 4), math.sin(i * math.pi / 4)]) for i in range(8)], "smoke")
 
 
 def tidy(px):
