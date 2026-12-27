@@ -22,6 +22,8 @@ const SIZE: float = 1.3
 const HD: int = 2
 ## Kaia has more animation frames; this keeps her entire sheet within a phone's 4096 px texture limit.
 const HERO_HD: float = 1.8
+## Kaia as the player sees her is pixel art (tools/pixel/make_play.py): one pixel of the art is 1.5 px of the game.
+const PIXEL_HD: float = 1.0 / 1.5
 
 ## The hero: all numbers of this preset (kit/action/act_feel.gd shows them), and here those that you want different. Every name of ActFeel may stand here.
 ## chain: X, X, X. air_chain: the same in the air. specials: "up" (up + X), "crouch" (down + X), "dash" (X in a dodge), "air_up", "air_down".

@@ -19,7 +19,7 @@ C = {k: rgb(v) for k, v in {
     "trim": "d99a4a", "wrap": "8a1a30", "wrap2": "b52b40",
     "hair0": "8a2f5c", "hair1": "cf5a86", "hair2": "f08cac", "hair3": "ffbfca",
     "skin0": "b8705c", "skin1": "eeb48e", "skin2": "fbd3b0",
-    "leg0": "0c0c16", "leg1": "1c1c2c", "rim0": "2c4a7c", "rim1": "4a74b4", "smoke": "a8acb4", "shoe0": "4a2818", "shoe1": "85502c",
+    "leg0": "0c0c16", "leg1": "1c1c2c", "rim0": "3a62a0", "rim1": "4a74b4", "smoke": "a8acb4", "shoe0": "4a2818", "shoe1": "85502c",
     "steel0": "6f8a94", "steel1": "b8d0cc", "steel2": "f0f8e8", "gold": "e08c2c", "gold2": "ffc860",
     "hide0": "4a2818", "hide1": "8a5430", "red": "d02c40", "red0": "8c1830", "gun0": "3c4454", "gun1": "8a98a4",
     "teal": "22b4b4", "white": "fffaf0", "ink": "2a1026", "shadow": "0a0a12", "fire": "ff9a30", "spark": "fff0a0"}.items()}

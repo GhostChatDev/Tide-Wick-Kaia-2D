@@ -1,6 +1,6 @@
 class_name GameHero
 extends ActHero
-## Kaia. Moves and fights by GameData (rules of the legs and the blade: kit/action), looks like hero_body.gd baked into art/hero.
+## Kaia. Moves and fights by GameData (rules of the legs and the blade: kit/action), looks like the pixel art of art/pixel/kaia_play (tools/pixel/make_play.py).
 ## Her own rules are here: the revolver (gun.gd), the parry, the perfect dodge and Last Light. Everything one sees and hears of her is one line each:
 ## skin, feel, sound, music. They listen to what she tells (signal moved) and never change a rule.
 
@@ -18,7 +18,7 @@ func _init() -> void:
 	super()
 	set_feel(GameData.feel())
 	buf[ActInput.AIM] = 0
-	GameData.wear(self, SprSheet.open("res://art/hero"), GameData.HERO_HD)
+	GameData.wear(self, SprSheet.open("res://art/pixel/kaia_play"), GameData.PIXEL_HD)
 	FxFeel.wear(self, FxStyle.from(GameData.FEEL))         # light of the blade, sparks, dust, after-images, squash, camera
 	SndLayers.listen(self)                                 # steps, jumps, blows, landings
 	SndBand.listen(self)                                   # the music rises with the fight
