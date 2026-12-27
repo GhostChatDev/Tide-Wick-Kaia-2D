@@ -427,75 +427,231 @@ def blade_frame(pose):
 
 def hero(studio, pose, stamps):
     p = pose
-    # Flat pixel look: dark leggings with short light-blue shorts and pointed boots.
-    for side, depth, far, group in (("_f", 3.4, True, 20), ("_n", -3.4, False, 24)):
+    # Slim dark leggings and brown shoes with a cuff and a small heel.
+    for side, depth, far, group in (("_f", 3.0, True, 20), ("_n", -3.0, False, 24)):
         hip, knee = p.lines["thigh" + side]
         ankle = p.lines["shin" + side][1]
-        limb(studio, "thigh" + side, hip, knee, [4.7, 4.4, 3.4, 2.8], "legs", group, depth, far, stops=[0, 0.3, 0.75, 1.0])
-        sx, sy = hip[0] + (knee[0] - hip[0]) * 0.10, hip[1] + (knee[1] - hip[1]) * 0.10
-        tx, ty = hip[0] + (knee[0] - hip[0]) * 0.46, hip[1] + (knee[1] - hip[1]) * 0.46
-        studio.tube("short" + side, [V(sx, sy, depth), V(tx, ty, depth)], [4.7, 4.2], "shorts", group + 1, far, cap=False)
-        joint(studio, "knee" + side, knee, 2.5, "legs", group, depth, far)
-        limb(studio, "shin" + side, knee, ankle, [2.8, 3.1, 2.5, 2.2], "legs", group, depth, far, stops=[0, 0.25, 0.6, 1.0])
-        bx, by = knee[0] + (ankle[0] - knee[0]) * 0.45, knee[1] + (ankle[1] - knee[1]) * 0.45
-        limb(studio, "boot" + side, (bx, by), ankle, [3.4, 3.3, 2.5, 2.4], "boot", group + 2, depth, far, stops=[0, 0.3, 0.8, 1.0])
+        limb(studio, "thigh" + side, hip, knee, [3.9, 3.7, 2.9, 2.3], "legging", group, depth, far, stops=[0, 0.3, 0.75, 1.0])
+        joint(studio, "knee" + side, knee, 2.2, "legging", group, depth, far)
+        limb(studio, "shin" + side, knee, ankle, [2.2, 2.6, 2.0, 1.5], "legging", group, depth, far, stops=[0, 0.28, 0.65, 1.0])
+        bx, by = knee[0] + (ankle[0] - knee[0]) * 0.70, knee[1] + (ankle[1] - knee[1]) * 0.70
+        limb(studio, "shoe" + side, (bx, by), ankle, [2.6, 2.2, 1.9, 2.0], "shoe", group + 2, depth, far, paints=["shoe_cuff", "shoe", "shoe", "shoe"],
+             stops=[0, 0.28, 0.6, 1.0])
         foot = p.__dict__["foot" + side]
         deg = p.__dict__["foot" + side + "_deg"]
-        sole = [(-2.8, -1.0), (1.0, -1.4), (4.2, 0.5), (8.4, 1.2), (9.4, 2.0)]
-        studio.tube("foot" + side, [V(*add(foot, turned(x, y, deg)), depth) for x, y in sole], [2.4, 2.6, 2.0, 1.3, 0.7], "boot", group + 2, far)
-    # Purple cloak, light-blue shorts, and a bare midriff.
-    torso(studio, "shorts", p, [(-2.2, 4.0, 4.8, 0), (0.8, 4.7, 5.1, -0.1), (3.8, 3.8, 4.2, 0)], "shorts", 30)
-    torso(studio, "waist", p, [(4.3, 3.2, 3.8, 0), (6.6, 2.55, 3.1, 0.1), (9.0, 2.8, 3.4, 0.2), (11.2, 3.4, 3.9, 0.2)], "skin", 31)
-    torso(studio, "belt", p, [(3.6, 3.75, 4.35, 0), (5.1, 3.5, 4.05, 0)], "dark", 32)
-    torso(studio, "cloak", p, [(8.8, 4.3, 4.9, 0.0), (12.0, 5.3, 5.6, 0.4), (14.2, 4.7, 5.3, 0.2), (16.8, 3.5, 4.8, -0.2), (18.6, 2.3, 3.4, 0.0)], "top", 33)
-    torso(studio, "collar", p, [(16.4, 2.5, 2.8, 0.1), (19.4, 2.0, 2.2, 0.2)], "dark", 34)
-    buckle = p.trunk(3.4, -4.4)
-    studio.ball("buckle", V(*buckle, -3.6), (1.1, 0.8, 1.1), "gold", 35)
-    brooch = p.trunk(4.0, -13.6)
-    studio.ball("brooch", V(*brooch, -3.8), (1.0, 0.8, 1.0), "gold", 35)
-    # Wick's cage on the belt
-    cage = p.trunk(-4.4, -1.0)
-    studio.ball("wick", V(*cage, -5.0), (1.2, 1.2, 1.6), "glow", 36)
-    for i, dx in enumerate((-2.0, 2.0)):
-        studio.tube("bar%d" % i, [V(cage[0] + dx, cage[1] - 2.2, -5.4), V(cage[0] + dx, cage[1] + 2.2, -5.4)], [0.55, 0.55], "brass", 37)
-    for i, dy in enumerate((-2.4, 2.4)):
-        studio.tube("lid%d" % i, [V(cage[0] - 2.4, cage[1] + dy, -5.4), V(cage[0] + 2.4, cage[1] + dy, -5.4)], [0.7, 0.7], "brass", 37)
-    # two ribbons of the jacket behind
-    chain_tube(studio, "sash_far", p.cloth["sash_far"], [1.9, 2.4, 2.2, 0.3], "top", 38, 2.4, 0.3, True)
-    chain_tube(studio, "sash_near", p.cloth["sash_near"], [2.1, 2.8, 2.6, 0.3], "top", 39, -1.2, 0.3)
-    # Arms: short purple sleeves and dark tight forearms, bare hands.
-    for side, depth, far, group in (("_f", 5.2, True, 40), ("_n", -6.2, False, 50)):
-        shoulder, elbow = p.lines["upper" + side]
-        hand = p.lines["lower" + side][1]
-        joint(studio, "shoulder" + side, shoulder, 2.9, "top", group, depth, far)
-        mx, my = shoulder[0] + (elbow[0] - shoulder[0]) * 0.55, shoulder[1] + (elbow[1] - shoulder[1]) * 0.55
-        limb(studio, "sleeve" + side, shoulder, (mx, my), [2.8, 2.6, 2.3], "top", group + 1, depth, far)
-        limb(studio, "upper" + side, (mx, my), elbow, [1.85, 1.7], "dark", group, depth, far)
-        joint(studio, "elbow" + side, elbow, 1.7, "dark", group, depth, far)
-        limb(studio, "lower" + side, elbow, hand, [1.75, 1.9, 1.35], "dark", group + 2, depth, far)
-        studio.ball("hand" + side, V(*hand, depth - 0.2), (1.9, 1.7, 1.9), "skin", group + 4, far)
-    # the revolver: only while she shoots
+        sole = [(-2.6, -0.4), (0.4, -0.8), (3.6, 0.6), (6.6, 1.5), (8.0, 1.9)]
+        studio.tube("foot" + side, [V(*add(foot, turned(x, y, deg)), depth) for x, y in sole], [2.0, 2.2, 1.8, 1.4, 0.8], "shoe", group + 2, far)
+    robe_skirt(studio, p)
+    robe_top(studio, p)
+    hip_things(studio, p)
+    for side, depth, far, group in (("_f", 6.0, True, 40), ("_n", -10.5, False, 50)):
+        wide_sleeve(studio, p, side, depth, far, group)
+    # the revolver in her hand: only while she shoots, then the holster is empty
     if p.loose >= 0.1:
-        deg = p.hand_f_deg
-        def g(x, y):
-            return add(p.hand_f, turned(x, y, deg))
-        studio.slab("barrel", [g(*q) for q in ((0.4, -3.4), (12.6, -3.2), (12.6, -0.8), (5.6, -0.6), (4.6, 1.2), (0.0, 1.0))], -7.4, 1.8, "gun", 46)
-        studio.slab("handle", [g(*q) for q in ((1.6, 0.4), (0.6, 4.8), (-1.9, 4.6), (-1.2, 0.0))], -7.4, 1.6, "grip", 46)
-        studio.ball("drum", V(*g(3.6, -1.9), -7.8), (2.1, 1.7, 2.1), "gold", 47)
+        revolver(studio, "drawn", lambda x, y: add(p.hand_f, turned(x, y, p.hand_f_deg)), -11.6, 46)
     # Low Tide: bound grip, small guard, a long curved blade with a bright edge
     at = blade_frame(p)
-    studio.tube("grip", [V(*at(-8.0, 0), -8.0), V(*at(2.0, 0), -8.0)], [1.25, 1.35], "grip", 60)
-    studio.ball("pommel", V(*at(-8.6, 0), -8.0), (1.7, 1.7, 1.7), "gold", 61)
-    studio.slab("guard", [at(*q) for q in ((1.4, -3.3), (3.4, -3.3), (3.4, 3.3), (1.4, 3.3))], -8.4, 2.6, "gold", 61)
+    studio.tube("grip", [V(*at(-8.0, 0), -12.0), V(*at(2.0, 0), -12.0)], [1.15, 1.25], "grip", 60)
+    studio.ball("pommel", V(*at(-8.6, 0), -12.0), (1.5, 1.5, 1.5), "gold", 61)
+    studio.slab("guard", [at(*q) for q in ((1.4, -3.0), (3.2, -3.0), (3.2, 3.0), (1.4, 3.0))], -12.4, 2.6, "gold", 61)
     back = [(3, -1.5), (14, -1.9), (26, -2.9), (36, -4.5), (46, -7.0)]
     edge = [(43, -3.0), (34, -0.4), (22, 1.0), (12, 1.5), (3, 1.5)]
     middle = [(45.0, -5.4), (35, -2.4), (24, -0.6), (13, 0.1), (3, 0.2)]
-    studio.slab("blade", [at(*q) for q in back + middle], -8.2, 1.0, "blade", 62)
-    studio.slab("edge", [at(*q) for q in [(46, -7.0)] + edge + middle[::-1]], -8.4, 1.0, "edge", 62)
+    studio.slab("blade", [at(*q) for q in back + middle], -12.2, 1.0, "blade", 62)
+    studio.slab("edge", [at(*q) for q in [(46, -7.0)] + edge + middle[::-1]], -12.4, 1.0, "edge", 62)
     head_and_hair(studio, p, stamps)
 
 
-HEAD = 1.24                                   # a large, clear face for the flat pixel look
+def curve(chain, steps=3):
+    """The swung chain as one soft curve (Catmull-Rom), so that hair and cloth never show a corner."""
+    out = []
+    n = len(chain) - 1
+    for i in range(n):
+        a, b, c, d = chain[max(i - 1, 0)], chain[i], chain[i + 1], chain[min(i + 2, n)]
+        for k in range(steps):
+            t = k / steps
+            out.append(tuple(0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t
+                                    + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t ** 3) for m in (0, 1)))
+    return out + [tuple(chain[n])]
+
+
+def along(line, t):
+    """The place t (0..1) of the way along a line of places."""
+    lengths = [math.dist(line[i], line[i + 1]) for i in range(len(line) - 1)]
+    want = max(0.0, min(t, 1.0)) * sum(lengths)
+    for i, long in enumerate(lengths):
+        if want <= long or i == len(lengths) - 1:
+            k = want / max(long, 1e-6)
+            return (line[i][0] + (line[i + 1][0] - line[i][0]) * k, line[i][1] + (line[i + 1][1] - line[i][1]) * k)
+        want -= long
+
+
+SKIRT = 31.0                                  # px from the belt to the hem: below the knee, the shoes stay free
+SKIRT_ROWS, SKIRT_SIDES = 18, 54
+
+
+def robe_skirt(studio, p):
+    """The long robe under the belt, open in front. The back hangs on the swung chain "robe" and lies over the leg behind; the front edge goes half
+    way with the leg in front. In depth it is always wider than the legs, so no leg can go through it: they show in the opening and under the hem."""
+    legs = [[p.lines["thigh" + s][0], p.lines["thigh" + s][1], p.lines["shin" + s][1]] for s in ("_n", "_f")]
+    chain = curve(p.cloth["robe"], 4)
+    total = sum(math.dist(leg[i], leg[i + 1]) for leg in legs[:1] for i in range(2))
+    lead = max(legs, key=lambda leg: along(leg, 0.55)[0])
+    root_f, root_b = p.trunk(3.1, -5.0), p.trunk(-3.1, -5.0)
+    front, behind = [], []
+    for i in range(SKIRT_ROWS + 1):
+        t = i / SKIRT_ROWS
+        hang = along(chain, t)
+        k = min(t * 5.0, 1.0)
+        b = (root_b[0] + (hang[0] - root_b[0]) * k, root_b[1] + (hang[1] - root_b[1]) * k)
+        ahead = turned(6.6 + 7.0 * t, 0.0, p.lean * (1.0 - t) * 0.6)
+        free = add(hang, ahead)
+        leg = along(lead, t * SKIRT / total)
+        f = (free[0] + (leg[0] + 2.6 - free[0]) * 0.50, free[1] + (leg[1] - free[1]) * 0.50)
+        f = (root_f[0] + (f[0] - root_f[0]) * k, root_f[1] + (f[1] - root_f[1]) * k)
+        front.append(f)
+        behind.append(b)
+    push = []                                                 # the cloth lies over the leg behind, it never cuts it
+    for i, (f, b) in enumerate(zip(front, behind)):
+        t = i / SKIRT_ROWS
+        long = max(math.dist(f, b), 1e-3)
+        u = ((b[0] - f[0]) / long, (b[1] - f[1]) / long)
+        over = max(0.0, 7.0 - long) if t > 0.2 else 0.0
+        for leg in legs:
+            q = along(leg, t * SKIRT / total)
+            over = max(over, (q[0] - b[0]) * u[0] + (q[1] - b[1]) * u[1] + 3.6 * min(t * 6, 1.0))
+        push.append((min(over, 11.0), u))
+    for i in range(1, SKIRT_ROWS + 1):
+        near_ = [push[j][0] for j in range(max(i - 2, 0), min(i + 3, SKIRT_ROWS + 1))]
+        o = sum(near_) / len(near_)
+        behind[i] = (behind[i][0] + push[i][1][0] * o, behind[i][1] + push[i][1][1] * o)
+    if not p.air:
+        front = [(x, min(y, -3.0)) for x, y in front]
+        behind = [(x, min(y, -3.0)) for x, y in behind]
+    verts, faces, near_faces, near_paint, far_faces, far_paint = [], [], [], [], [], []
+    for i, (f, b) in enumerate(zip(front, behind)):
+        t = i / SKIRT_ROWS
+        a0, a1 = -0.62 - 0.62 * t ** 0.7, -0.50 + 0.75 * t ** 0.7     # the two edges of the opening, seen from above (0 = straight ahead)
+        deep = 4.4 + 4.6 * min(t * 1.8, 1.0)
+        mid = ((f[0] + b[0]) / 2, (f[1] + b[1]) / 2)
+        half = ((f[0] - b[0]) / 2, (f[1] - b[1]) / 2)
+        for k in range(SKIRT_SIDES + 1):
+            a = a0 + (a1 - 2 * math.pi - a0) * k / SKIRT_SIDES
+            fold = math.sin(k * 0.92 + 1.1 * t) * 0.95 * t + math.sin(k * 0.41 + 2.0) * 0.5 * t
+            c, s = math.cos(a), math.sin(a)
+            y = math.copysign(abs(s) ** 0.62, s) * (deep + fold)
+            wave = c * (1.0 + 0.05 * fold)
+            verts.append(V(mid[0] + half[0] * wave, mid[1] + half[1] * wave + 0.45 * fold * t, y))
+    ring = SKIRT_SIDES + 1
+    for i in range(SKIRT_ROWS):
+        for k in range(SKIRT_SIDES):
+            face = (i * ring + k, i * ring + k + 1, (i + 1) * ring + k + 1, (i + 1) * ring + k)
+            hem = i >= SKIRT_ROWS - 2 or k < 2 or k >= SKIRT_SIDES - 2
+            if k < SKIRT_SIDES // 2:
+                near_faces.append(face)
+                near_paint.append("indigo_edge" if hem else "indigo")
+            else:
+                far_faces.append(face)
+                far_paint.append("lining_edge" if hem else "lining")
+    studio.mesh("skirt_n", verts, near_faces, "indigo", 30, face_paint=near_paint)
+    studio.mesh("skirt_f", verts, far_faces, "lining", 29, face_paint=far_paint)
+
+
+CHEST = [(3.6, 3.7, 4.1, 0.0), (6.6, 2.9, 3.3, 0.1), (9.0, 3.1, 3.6, 0.2), (11.6, 3.9, 4.3, 0.55), (13.4, 3.9, 4.6, 0.45), (15.4, 3.1, 4.7, 0.0),
+         (17.0, 2.3, 3.6, 0.0), (18.4, 1.7, 2.1, 0.1)]     # height over the hip, half depth, half width, shift forward
+
+
+def on_chest(p, height, way, out=0.0):
+    """A place on the skin of the upper body: height over the hip, way round it (0 ahead, -pi/2 to the camera), px over the cloth."""
+    for low, high in zip(CHEST, CHEST[1:]):
+        if height <= high[0] or high is CHEST[-1]:
+            k = max(0.0, min((height - low[0]) / (high[0] - low[0]), 1.0))
+            _, deep, wide, shift = [a + (b - a) * k for a, b in zip(low, high)]
+            break
+    x, y = p.trunk(shift + math.cos(way) * (deep + out), -height)
+    return V(x, y, math.sin(way) * (wide + out))
+
+
+def robe_top(studio, p):
+    """The robe over the chest, crossed in front, with the dark edge of its collar; a dark sash and a brown belt with a gold buckle."""
+    torso(studio, "robe", p, CHEST, "indigo", 33, sides=36, turn=0.0)
+    left = [(18.6, -2.5), (17.6, -1.75), (15.6, -1.25), (13.2, -1.0), (10.6, -0.70), (7.6, -0.35)]
+    right = [(18.6, 1.2), (17.6, 0.55), (15.6, -0.15), (13.2, -0.55), (11.4, -0.75)]
+    verts, faces = [], []                                      # her throat, and a pale shirt where the robe crosses
+    for (h1, w1), (h2, w2) in zip(left[:5], right):
+        verts += [on_chest(p, h1, w1 + (w2 - w1) * k / 6.0, 0.25) for k in range(7)]
+    for i in range(4):
+        faces += [(i * 7 + k, i * 7 + k + 1, i * 7 + k + 8, i * 7 + k + 7) for k in range(6)]
+    studio.mesh("throat", verts, faces, "kaia", 34, face_paint=["kaia" if i < 12 else "shirt" for i in range(24)])
+    studio.tube("collar_f", [on_chest(p, h, w, 0.35) for h, w in right], [0.8, 0.95, 1.05, 1.05, 0.9], "indigo_edge", 35)
+    studio.tube("collar_n", [on_chest(p, h, w, 0.5) for h, w in left], [0.9, 1.05, 1.15, 1.2, 1.15, 1.0], "indigo_edge", 36)
+    torso(studio, "sash", p, [(4.6, 3.9, 4.6, 0.0), (6.4, 3.35, 3.95, 0.1), (8.4, 3.35, 3.95, 0.15)], "sash", 37)
+    torso(studio, "belt", p, [(3.0, 4.3, 5.1, 0.0), (5.0, 4.15, 4.95, 0.0)], "leather", 38)
+    front = V(*p.trunk(3.0, -4.0), -4.6)
+    studio.ball("buckle", front, (1.5, 0.8, 1.35), "gilt", 39, tilt=p.lean)
+
+
+def revolver(studio, key, at, depth, group):
+    """Bellwether: at gives a place along (x) and across (y) the barrel."""
+    studio.slab(key + "_barrel", [at(*q) for q in ((0.4, -3.2), (12.8, -3.2), (12.8, -1.2), (5.8, -0.9), (4.6, 1.0), (0.0, 1.0))], depth, 1.8, "gunmetal", group)
+    studio.tube(key + "_handle", [V(*at(0.4, -0.6), depth), V(*at(-0.6, 2.2), depth), V(*at(-1.4, 4.9), depth)], [1.4, 1.25, 1.55], "walnut", group + 1)
+    studio.ball(key + "_drum", V(*at(3.4, -1.3), depth - 0.6), (2.0, 1.5, 1.8), "gilt", group + 2)
+
+
+def hip_things(studio, p):
+    """On the near side of the belt: the holster with the revolver, gold on both. Behind it Wick's cage. Behind her the two ends of the sash."""
+    hip, knee = p.lines["thigh_n"]
+    leg = math.degrees(math.atan2(-(knee[0] - hip[0]), knee[1] - hip[1]))
+    deg = p.lean * 0.45 + max(-50.0, min(leg, 40.0)) * 0.30 + 6.0
+    root = p.trunk(0.2, -3.4)
+
+    def at(x, y):                                               # x forward, y down along the holster
+        return add(root, turned(x, y, deg))
+    studio.slab("strap", [at(*q) for q in ((-1.9, -0.8), (1.7, -0.8), (1.9, 4.0), (-2.0, 4.0))], -10.4, 1.0, "leather_dark", 63)
+    points = [(0.0, 2.2), (0.0, 4.0), (-0.1, 7.5), (-0.3, 11.0), (-0.5, 14.0)]
+    studio.tube("holster", [V(*at(*q), -10.6) for q in points], [2.9, 3.1, 2.7, 2.1, 1.7], "leather", 64, depth_radii=[1.6, 1.8, 1.6, 1.3, 1.1])
+    studio.tube("holster_rim", [V(*at(0.0, 2.6), -10.9), V(*at(0.0, 3.9), -10.9)], [3.25, 3.3], "gilt", 65, depth_radii=[1.9, 2.0], cap=False)
+    studio.tube("holster_tip", [V(*at(-0.45, 12.8), -10.9), V(*at(-0.55, 14.6), -10.9)], [2.05, 1.7], "gilt", 65, depth_radii=[1.5, 1.2])
+    studio.ball("holster_stud", V(*at(-0.1, 7.2), -12.4), (0.95, 0.6, 0.95), "gilt", 65)
+    if p.loose < 0.1:
+        studio.tube("held_handle", [V(*at(0.6, 2.4), -11.0), V(*at(0.2, -0.6), -11.0), V(*at(-1.5, -3.6), -11.0)], [1.5, 1.35, 1.6], "walnut", 66)
+        studio.ball("held_drum", V(*at(1.0, 1.0), -11.2), (1.9, 1.3, 1.6), "gunmetal", 67)
+        studio.ball("held_cap", V(*at(-1.75, -4.1), -11.0), (1.45, 1.2, 0.95), "gilt", 67, tilt=deg)
+    cage = add(p.trunk(-5.0, -2.6), (0.0, 3.2))
+    studio.ball("wick", V(*cage, -8.6), (1.1, 1.1, 1.5), "glow", 68)
+    for i, dx in enumerate((-1.7, 1.7)):
+        studio.tube("bar%d" % i, [V(cage[0] + dx, cage[1] - 2.0, -9.0), V(cage[0] + dx, cage[1] + 2.0, -9.0)], [0.45, 0.45], "gilt", 69)
+    for i, dy in enumerate((-2.2, 2.2)):
+        studio.tube("lid%d" % i, [V(cage[0] - 2.0, cage[1] + dy, -9.0), V(cage[0] + 2.0, cage[1] + dy, -9.0)], [0.6, 0.6], "gilt", 69)
+    chain_tube(studio, "sash_far", curve(p.cloth["sash_far"]), [1.2, 1.7, 1.9, 1.6], "sash", 28, 1.2, 0.3, True)
+    chain_tube(studio, "sash_near", curve(p.cloth["sash_near"]), [1.3, 1.9, 2.2, 1.9], "sash", 48, -9.4, 0.3)
+
+
+def wide_sleeve(studio, p, side, depth, far, group):
+    """A robe sleeve: narrow at the shoulder, wide at the wrist, its lower side hangs down; inside it a dark fitted sleeve and her hand."""
+    shoulder, elbow = p.lines["upper" + side]
+    hand = p.lines["lower" + side][1]
+    top = "robe_far" if far else "indigo"
+    joint(studio, "shoulder" + side, shoulder, 2.7, top, group + 1, depth * 0.72, far)
+    way = (hand[0] - elbow[0], hand[1] - elbow[1])
+    long = max(math.hypot(*way), 1e-3)
+    way = (way[0] / long, way[1] / long)
+    drop = (-way[1] * way[0], 1.0 - way[1] * way[1])            # down, but across the arm
+    pts, wide = [], []
+    for a, b, t, r, hang in ((shoulder, elbow, 0.0, 2.7, 0.0), (shoulder, elbow, 0.5, 2.7, 0.0), (shoulder, elbow, 0.95, 2.9, 0.3), (elbow, hand, 0.30, 3.4, 0.9),
+                             (elbow, hand, 0.58, 4.1, 1.8), (elbow, hand, 0.72, 4.4, 2.2), (elbow, hand, 0.86, 4.6, 2.5)):
+        x, y = a[0] + (b[0] - a[0]) * t + drop[0] * hang, a[1] + (b[1] - a[1]) * t + drop[1] * hang
+        pts.append(V(x, y, depth * (0.72 + 0.28 * min(t + (0.6 if a is elbow else 0.0), 1.0))))
+        wide.append(r)
+    edge = "robe_far_edge" if far else "indigo_edge"
+    studio.tube("sleeve" + side, pts, wide, top, group + 1, far, sides=24, depth_radii=[r * 0.8 for r in wide], paints=[top] * 5 + [edge], cap=False)
+    a, b = pts[-2] + (pts[-1] - pts[-2]) * 0.7, pts[-1]
+    studio.tube("inside" + side, [a, a + (b - a) * 0.2], [wide[-1] * 0.93] * 2, "lining", group + 2, far, sides=24, depth_radii=[wide[-1] * 0.72] * 2)
+    limb(studio, "lower" + side, along([elbow, hand], 0.4), hand, [1.5, 1.45, 1.2], "legging", group + 3, depth - 0.6, far)
+    studio.ball("hand" + side, V(*add(hand, (way[0] * 0.6, way[1] * 0.6)), depth - 0.8), (1.75, 1.5, 1.6), "kaia", group + 4, far, tilt=math.degrees(math.atan2(way[1], way[0])))
+
+
+HEAD = 0.80                                   # a grown woman: about six heads high
 
 
 def head_and_hair(studio, p, stamps):
