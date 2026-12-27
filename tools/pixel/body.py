@@ -9,7 +9,7 @@ W, H = 176, 128              # one cell
 CX, GROUND = 84, 112         # where she stands
 FINE = 3                     # px of the picture for one px of the pose
 K = 6                        # painted this fine, then brought down to FINE: that makes the edges smooth
-LINE = 0.85                  # the one width of every line
+LINE = 0.55                  # the one width of every line: thin enough that her face and the folds still show
 
 
 def rgb(h):

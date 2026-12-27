@@ -42,7 +42,7 @@ func _worn() -> void:
 	root.add_child(hero)
 	var skin := hero.skin as SprSkin
 	check(skin != null and skin.sheet.texture.resource_path == PLAY + ".png", "the player wears the pixel art")
-	check(is_equal_approx(skin.body.scale.x, 1.5), "one pixel of the art is 1.5 px of the game: %s" % skin.body.scale)
+	check(is_equal_approx(skin.body.scale.x, 0.5), "two px of the art are one px of the game: %s" % skin.body.scale)
 	var body := float(hero.size.y)
 	var tall: float = -hero.look_points().head.y + hero.position.y
 	check(tall > body * 0.6 and tall < body * 1.2, "her head is where the hit box ends: %.0f of %.0f px" % [tall, body])
