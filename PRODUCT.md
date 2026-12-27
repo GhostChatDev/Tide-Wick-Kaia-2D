@@ -1,4 +1,4 @@
-# Tidewick: what we are making
+# Kaia: The Night Tide (was Tidewick): what we are making
 A fast 2D hack-and-slash action adventure with a story, in painted 3D. Sword and gun, parry and posture, long air combos. Mobile first (Android), then Windows, Mac and web.
 
 ## The hero: Kaia Harrow, 26

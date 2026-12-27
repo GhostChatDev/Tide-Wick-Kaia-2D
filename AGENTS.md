@@ -1,4 +1,4 @@
-# Tidewick Kaia
+# Kaia: The Night Tide (was Tidewick)
 
 A Godot 4.7 game seen from the side: Kaia Harrow with katana and revolver, parry and dodge, against the Drowned. Milestone 1 is one room, four tides of foes.
 
