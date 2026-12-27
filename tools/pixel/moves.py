@@ -2,6 +2,8 @@
 two: 1 puts her second hand on the katana's grip as well."""
 import math
 
+from body import GROUND, joints
+
 # The guard of a samurai: low and wide, front knee bent, both hands on the grip, the point at the foe's throat.
 STAND = {"hip": (1, 23.5), "lean": 4, "head": (0, 0), "face": "calm", "hand_n": (14, 10), "elbow_n": 1, "hand_f": (6, 12), "elbow_f": 1, "sword": -30, "two": 1.0, "gun": None,
          "foot_n": (-18, 0, 0), "foot_f": (17, 0, 0)}
@@ -144,8 +146,46 @@ def mix(a, b, t):
     return out
 
 
+BLOWS = ("slash_1", "slash_2", "slash_3", "up_cut")          # cuts with her feet on the floor
+
+
+def clear(p):
+    """The katana never goes into the floor: turned up as little as it needs."""
+    hand = joints(p)["hand_n"][1]
+    deg = p["sword"]
+    way = -1 if math.cos(math.radians(deg)) >= 0 else 1
+    for _ in range(90):
+        a = math.radians(deg)
+        if hand + 35 * math.sin(a) - 5.4 * math.cos(a) <= GROUND - 1:
+            break
+        deg += way
+    return {**p, "sword": deg}
+
+
+def step_back(p, a, b, t):
+    """Back to the guard one foot after the other, each lifted while it moves, so nothing slides."""
+    out = dict(p)
+    for foot, start in (("foot_f", 0.0), ("foot_n", 0.5)):
+        if abs(a[foot][0] - b[foot][0]) < 0.5:
+            continue
+        u = min(max((t - start) * 2, 0.0), 1.0)
+        x, y, turn = (v + (w - v) * u for v, w in zip(a[foot], b[foot]))
+        out[foot] = (x, y + 2.5 * math.sin(math.pi * u), turn)
+    return out
+
+
 def pose(move, f):
     """The pose at picture f (it may lie between two)."""
+    if move not in BLOWS:
+        return between(move, f)
+    p, keys = between(move, f), MOVES[move]["keys"]
+    (fa, a), (fb, b) = keys[-2:]
+    if fa < f < fb:
+        p = step_back(p, a, b, (f - fa) / (fb - fa))
+    return clear(p)
+
+
+def between(move, f):
     m = MOVES[move]
     if "live" in m:
         return m["live"](f / m["n"] % 1.0)
