@@ -188,7 +188,7 @@ const HINTS: Dictionary = {
 ## The words on the title and at the end. keys: which button does what, in small letters below the name; "" for none.
 ## _touch: the same for whoever plays with thumbs.
 const WORDS: Dictionary = {
-	"name": "TIDEWICK", "story": "STORY 1: THE NIGHT TIDE",
+	"name": "KAIA", "story": "THE NIGHT TIDE",             # together the name of the game, as config/name in project.godot
 	"begin": "PRESS JUMP  (SPACE OR A)",
 	"keys": "X CUT   V SHOOT   SPACE JUMP   C DODGE   F PARRY   G LAST LIGHT",
 	"won": "THE LAMP HOLDS", "lost": "THE TIDE TAKES YOU", "again": "JUMP: AGAIN",

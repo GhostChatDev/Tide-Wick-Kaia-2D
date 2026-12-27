@@ -5,12 +5,8 @@ extends Node2D
 const LINE: int = 20                   # px from one line of a menu to the next
 ## The letters of the title, drawn for it: the small font of the kit can not tell its W from an H when it is large.
 const LOGO: Dictionary = {
-	"T": ["#######", "#######", "..###..", "..###..", "..###..", "..###..", "..###..", "..###..", "..###.."],
+	"A": ["..###..", ".#####.", "###.###", "##...##", "##...##", "#######", "#######", "##...##", "##...##"],
 	"I": ["#####", "#####", ".###.", ".###.", ".###.", ".###.", ".###.", "#####", "#####"],
-	"D": ["#####..", "######.", "##..###", "##...##", "##...##", "##...##", "##..###", "######.", "#####.."],
-	"E": ["#######", "#######", "##.....", "##.....", "#####..", "##.....", "##.....", "#######", "#######"],
-	"W": ["##...##", "##...##", "##...##", "##.#.##", "##.#.##", "##.#.##", "#######", "###.###", "##...##"],
-	"C": [".#####.", "#######", "##...##", "##.....", "##.....", "##.....", "##...##", "#######", ".#####."],
 	"K": ["##...##", "##..##.", "##.##..", "####...", "###....", "####...", "##.##..", "##..##.", "##...##"],
 }
 
@@ -25,7 +21,7 @@ func _draw() -> void:
 		GameMain.Mode.TITLE:
 			draw_rect(Rect2(0, 36, picture.x, 96), Color(col.line, 0.72))
 			_logo(Vector2(middle.x, 42), GameData.WORDS.name, 3, col)
-			ActText.write(self, Vector2(middle.x, 80), GameData.WORDS.story, col.soft, true)
+			_big(Vector2(middle.x, 73), GameData.WORDS.story, 2.0, col.ink)
 			_big(Vector2(middle.x, 94), game.word("begin"), 2.0, col.gold if game.clock / 30 % 2 == 0 else col.ink)
 			ActText.write(self, Vector2(middle.x, 120), game.word("keys"), col.soft, true)
 			return
