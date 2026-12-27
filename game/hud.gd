@@ -42,6 +42,8 @@ func _draw() -> void:
 		_big(Vector2(middle.x, 8), wave, 1.0, col.ink)
 	_rank(col, picture)
 	if game.mode == GameMain.Mode.PLAY and game.room.hero.broken_foe != null:
+		var wide := ActText.width(GameData.WORDS.last_light) * 3.0 + 24.0
+		draw_rect(Rect2(middle.x - wide * 0.5, 42, wide, 30), Color(col.line, 0.8))   # gold words on a golden clock need a dark band
 		_big(Vector2(middle.x, 48), GameData.WORDS.last_light, 3.0, Color.WHITE if game.clock / 6 % 2 == 0 else col.gold)
 
 
@@ -88,7 +90,7 @@ func _health(col: Dictionary) -> void:
 	draw_rect(Rect2(10, 10, hero.hp * 8, 7), col.health if hero.hp > 3 or game.clock / 8 % 2 == 0 else col.danger)
 	for i in range(1, hero.feel.max_hp):
 		draw_rect(Rect2(10 + i * 8 - 1, 10, 1, 7), col.line)
-	_big(Vector2(12 + wide * 0.5, 13), str(hero.hp), 1.0, Color.WHITE)
+	_big(Vector2(12 + wide * 0.5, 11), str(hero.hp), 1.0, Color.WHITE)
 
 
 ## Six lamp-glass rounds; while the drum is open a bar with the glint on it.
