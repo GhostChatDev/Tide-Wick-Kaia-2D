@@ -161,7 +161,8 @@ def draw(p, cloth, fx=None):
     cloak(c, j, cloth.at["cloak"])
     hair(c, cloth.at["hair"])
     c.strip(cloth.at["bow"] + np.array([0, 1.0]), [1.8, 2.2, 1.8, 0.6], "red")
-    if p["gun"] is None or p["gun"] == "holster":
+    both = p["two"] > 0.6 and p["sword"] is not None and p["gun"] is None      # two hands on the katana
+    if p["gun"] is None and not both:
         arm(c, j, "f", False)
     near_skirt = skirt(c, j, cloth, p)
     leg(c, j, "f")
@@ -186,14 +187,14 @@ def draw(p, cloth, fx=None):
     c.shape([h + (-2.6, -1), h + (3, -1), h + (2.6, 8) + lag, h + (-0.6, 9) + lag], "hide1")
     c.shape([h + (-2.6, -1), h + (-0.6, -1), h + (0.8, 9) + lag, h + (-0.8, 9) + lag], "hide0")
     c.dot(*(h + (-1, 7) + lag), "gold", 3, 2)
-    if p["gun"] in (None, "holster", "reach"):
+    if p["gun"] in (None, "reach"):
         c.shape([h + (-1, -1), h + (2.4, -1), h + (3.6, -5), h + (0.8, -5.4)], "gun1")
     c.strip([j["back"] + up * 1.5, neck + side * 3 + up * 0.6], [2.0, 1.4], "robe3")      # the cloak's collar, under her chin
     head(c, j, p)
     c.dot(*(j["tail"] + (-0.5, 0)), "red", 3, 4)
     c.dot(*(j["tail"] + (-0.5, 2)), "red0", 3, 1)
     c.dot(*(neck + side * 2.6 + up * 1), "gold2", 2, 2)
-    if p["gun"] not in (None, "holster"):
+    if p["gun"] is not None:
         if p["gun"] == "reach":                                  # her hand is on the grip, the gun still in its holster
             arm(c, j, "f", False)
         else:
@@ -206,9 +207,11 @@ def draw(p, cloth, fx=None):
                 smoke(c, j["hand_f"], p["gun"], fx[1])
     if p["sword"] is not None:
         sword(c, j["hand_n"], p["sword"])
+    if both:
+        arm(c, j, "f", False, p["sword"])
     arm(c, j, "n", True, p["sword"])
     if fx and fx[0] == "spark":
-        at = j["hand_n"] + np.array(fx[1])
+        at = j[fx[3] if len(fx) > 3 else "hand_n"] + np.array(fx[1])
         for i in range(8):
             a = i * math.pi / 4 + 0.3
             r = fx[2] * (1.0 if i % 2 else 0.6)

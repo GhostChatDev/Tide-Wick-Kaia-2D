@@ -20,7 +20,7 @@ from moves import MOVES, STAND, pose               # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "art", "pixel")
-COLUMNS = 12
+COLUMNS = 14
 STEPS = 4                    # steps of the cloth between two pictures
 
 

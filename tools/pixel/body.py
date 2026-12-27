@@ -144,7 +144,11 @@ def joints(p):
     j["tail"] = j["head"] + np.array([-6.5, -5.0])
     j["waist"] = hip + up * 3
     for s in "nf":
-        j["elb_" + s], j["hand_" + s] = bend(j["sh_" + s], j["sh_" + s] + np.array(p["hand_" + s]), 10, 10, p["elbow_" + s])
+        want = j["sh_" + s] + np.array(p["hand_" + s])
+        if s == "f" and p["two"] > 0 and p["sword"] is not None:        # her second hand goes to the end of the grip
+            a = math.radians(p["sword"])
+            want = want + (j["hand_n"] - np.array([math.cos(a), math.sin(a)]) * 6.5 - want) * p["two"]
+        j["elb_" + s], j["hand_" + s] = bend(j["sh_" + s], want, 10, 10, p["elbow_" + s])
         x, y, turn = p["foot_" + s]
         a = math.radians(turn)
         low = max(7.2 * math.sin(a), -2.8 * math.sin(a)) + 3 * math.cos(a)          # how far toe or heel reaches below the ankle
@@ -178,7 +182,7 @@ def sword(c, hand, deg):
 
     def at(x, y):
         return hand + f * x + n * y
-    c.shape([at(-7, -1), at(3, -1), at(3, 1), at(-7, 1)], "hide0", need=0.4)
+    c.shape([at(-11, -1), at(3, -1), at(3, 1), at(-11, 1)], "hide0", need=0.4)
     blade = [at(3, -1.4), at(16, -2.0), at(28, -3.6), at(35, -5.4), at(30, -1.4), at(17, 1.1), at(3, 1.5)]
     m = c.shape(blade, "steel1", need=0.42)
     c.shape([at(3, 0.2), at(18, -0.4), at(35, -4.6), at(30, 0), at(3, 3)], "steel0", clip=m)
