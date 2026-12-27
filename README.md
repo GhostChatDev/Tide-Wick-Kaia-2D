@@ -1,4 +1,6 @@
-# Tidewick
+# Kaia: The Night Tide
+
+(Called Tidewick until its first page on itch.io; other games there use that word. App ids and file names keep it.)
 
 A fast 2D hack-and-slash about Kaia Harrow, who comes home to a city that sinks each night. Sword and revolver together, parry, break the guard, finish with Last Light.
 

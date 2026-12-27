@@ -1,4 +1,5 @@
-"""Kaia as chunky pixel art: flat colours, no outline, a big cloak. One call of draw() paints one picture from a pose and the cloth."""
+"""Kaia in monoline: flat colours and one ink line of one width round every part. One call of figure.draw() paints one picture from a pose and the cloth.
+All lengths are in px of the pose (she is 58 high); the picture itself has FINE times as many."""
 import math
 
 import numpy as np
@@ -6,7 +7,9 @@ from PIL import Image, ImageDraw
 
 W, H = 176, 128              # one cell
 CX, GROUND = 84, 112         # where she stands
-SS = 4                       # shapes are cut out this much finer, then snapped to whole pixels
+FINE = 3                     # px of the picture for one px of the pose
+K = 6                        # painted this fine, then brought down to FINE: that makes the edges smooth
+LINE = 0.55                  # the one width of every line: thin enough that her face and the folds still show
 
 
 def rgb(h):
@@ -14,37 +17,16 @@ def rgb(h):
 
 
 C = {k: rgb(v) for k, v in {
-    "robe0": "141b45", "robe1": "22347a", "robe2": "3350a6", "robe3": "5078c8",
-    "far0": "0d1230", "far1": "171f4c",
-    "trim": "d99a4a", "wrap": "8a1a30", "wrap2": "b52b40",
-    "hair0": "8a2f5c", "hair1": "cf5a86", "hair2": "f08cac", "hair3": "ffbfca",
-    "skin0": "b8705c", "skin1": "eeb48e", "skin2": "fbd3b0",
-    "leg0": "0c0c16", "leg1": "1c1c2c", "rim0": "3a62a0", "rim1": "4a74b4", "smoke": "a8acb4", "shoe0": "4a2818", "shoe1": "85502c",
-    "steel0": "6f8a94", "steel1": "b8d0cc", "steel2": "f0f8e8", "gold": "e08c2c", "gold2": "ffc860",
-    "hide0": "4a2818", "hide1": "8a5430", "red": "d02c40", "red0": "8c1830", "gun0": "3c4454", "gun1": "8a98a4",
-    "teal": "22b4b4", "white": "fffaf0", "ink": "2a1026", "shadow": "0a0a12", "fire": "ff9a30", "spark": "fff0a0"}.items()}
-
-HEAD = """
-....hhpppp.....
-..hhppqqqpph...
-.hhppqqqqpppp..
-khhppppppppppp.
-khhpppppppppph.
-khhpppppphpphp.
-khhppphpphfphp.
-kkhpphhphfffhf.
-.khpphsphffddd.
-.khphssshffweef
-.kkhphsfhffweef
-..khphsfffffffff
-..khhhssffffff.
-...khh.sffffmm.
-...kh...sffff..
-....h...ss.....
-""".strip("\n").split("\n")                    # seen from the side: she looks where she goes and strikes
-EYE = [(11, 9), (12, 9), (13, 9), (11, 10), (12, 10), (13, 10)]
-MOUTH = (11, 13)
-KEY = {"k": "hair0", "h": "hair1", "p": "hair2", "q": "hair3", "s": "skin0", "f": "skin2", "d": "ink", "w": "white", "e": "teal", "m": "skin0"}
+    "line": "160f2c",
+    "robe0": "1b2558", "robe1": "2a3f8e", "robe2": "3f62bd", "robe3": "6b93e0",
+    "far0": "141b45", "far1": "1f2c68",
+    "trim": "e8ae58", "wrap": "7a1c36", "wrap2": "a83048",
+    "hair0": "a83c70", "hair1": "d9648f", "hair2": "f48fb0", "hair3": "ffc4d2",
+    "skin0": "c98068", "skin1": "eeb48e", "skin2": "fdd8b8",
+    "leg0": "24243c", "leg1": "3a3b5c", "smoke": "a8acb4", "shoe0": "5a3220", "shoe1": "8f5a34",
+    "steel0": "7f9aa6", "steel1": "c6dcda", "steel2": "f6fcf0", "gold": "e08c2c", "gold2": "ffc860",
+    "hide0": "5a3220", "hide1": "9a6038", "red": "d8344a", "red0": "8c1830", "gun0": "4a5468", "gun1": "9aa8b4",
+    "teal": "18a8ae", "white": "fffaf0", "ink": "2a1026", "shadow": "0a0a12", "fire": "ff9a30", "spark": "fff0a0"}.items()}
 
 
 def smooth(pts, steps=6):
@@ -71,29 +53,43 @@ def spine(pts, steps=5):
 
 
 class Canvas:
-    def __init__(self):
-        self.px = np.zeros((H, W, 4), np.uint8)
+    """Colours in px, and in ids which part each px belongs to: where two parts meet, finish() draws the line."""
 
-    def mask(self, polys, need=0.5):
-        im = Image.new("L", (W * SS, H * SS))
+    def __init__(self):
+        self.px = np.zeros((H * K, W * K, 4), np.uint8)
+        self.ids = np.zeros((H * K, W * K), np.int16)
+        self.count = 0
+        self.id = 0
+        self.lines = []
+
+    def part(self):
+        """What follows is a new part with a line round it."""
+        self.count += 1
+        self.id = self.count
+
+    def free(self):
+        """What follows has no line: light, smoke."""
+        self.id = 0
+
+    def mask(self, polys):
+        im = Image.new("1", (W * K, H * K))
         d = ImageDraw.Draw(im)
         for poly in polys:
-            d.polygon([(x * SS, y * SS) for x, y in poly], fill=255)
-        a = np.asarray(im, float).reshape(H, SS, W, SS).mean((1, 3)) / 255
-        return a >= need
+            d.polygon([(round(x * K), round(y * K)) for x, y in poly], fill=1)
+        return np.array(im)
 
     def put(self, mask, colour):
         self.px[mask] = C[colour] + (255,)
+        self.ids[mask] = self.id
 
-    def shape(self, pts, colour, clip=None, curved=False, need=0.5):
-        m = self.mask([smooth(pts) if curved else pts], need)
+    def shape(self, pts, colour, clip=None, curved=False):
+        m = self.mask([smooth(pts) if curved else pts])
         if clip is not None:
             m &= clip
         self.put(m, colour)
         return m
 
-    def strip(self, pts, widths, colour, clip=None, shift=0.0, scale=1.0):
-        """A ribbon along a line. shift: to its left (-) or right (+) side, as a part of the width."""
+    def ribbon(self, pts, widths, shift=0.0, scale=1.0):
         line = spine(pts)
         ws = np.interp(np.linspace(0, 1, len(line)), np.linspace(0, 1, len(widths)), widths)
         a, b = [], []
@@ -104,16 +100,56 @@ class Canvas:
             mid = p + n * shift * ws[i]
             a.append(mid + n * ws[i] * scale)
             b.append(mid - n * ws[i] * scale)
-        quads = [[a[i], a[i + 1], b[i + 1], b[i]] for i in range(len(a) - 1)]
-        m = self.mask(quads)
+        return self.mask([[a[i], a[i + 1], b[i + 1], b[i]] for i in range(len(a) - 1)])
+
+    def strip(self, pts, widths, colour, clip=None, shift=0.0, scale=1.0):
+        """A ribbon along a line. shift: to its left (-) or right (+) side, as a part of the width."""
+        m = self.ribbon(pts, widths, shift, scale)
         if clip is not None:
             m &= clip
         self.put(m, colour)
         return m
 
-    def dot(self, x, y, colour, w=1, h=1):
-        x, y = int(round(x)), int(round(y))
-        self.px[max(y, 0):y + h, max(x, 0):x + w] = C[colour] + (255,)
+    def line(self, pts, clip=None, colour="line", width=LINE):
+        """A fold or a strand: a line on this part, hidden where another part lies over it."""
+        m = self.ribbon(pts, [width / 2, width / 2])
+        if clip is not None:
+            m &= clip
+        self.lines.append((m, self.id, colour))
+
+    def dot(self, x, y, colour, w=1.0, h=1.0):
+        """A round spot with its upper left corner at x, y."""
+        ring = [(x + w / 2 + w / 2 * math.cos(i * math.pi / 8), y + h / 2 + h / 2 * math.sin(i * math.pi / 8)) for i in range(16)]
+        return self.shape(ring, colour)
+
+    def finish(self):
+        """Draws all lines and gives the picture, FINE px for one."""
+        for m, part, colour in self.lines:
+            self.px[m & (self.ids == part)] = C[colour] + (255,)
+        ids = self.ids
+        edge = np.zeros(ids.shape, bool)
+        edge[:, 1:] |= ids[:, 1:] != ids[:, :-1]
+        edge[1:] |= ids[1:] != ids[:-1]
+        r = LINE * K / 2
+        ink = np.zeros(ids.shape, bool)
+        for y in range(-math.ceil(r), math.ceil(r) + 1):
+            for x in range(-math.ceil(r), math.ceil(r) + 1):
+                if x * x + y * y <= r * r:
+                    ink |= np.roll(np.roll(edge, y, 0), x, 1)
+        self.px[ink] = C["line"] + (255,)
+        self.px[round((GROUND + 1.4) * K):] = 0                 # nothing sinks into the floor
+        return down(self.px)
+
+
+def down(px):
+    """From K to FINE: the edges become smooth, no dark or light seam."""
+    n = K // FINE
+    p = px.astype(np.float32)
+    a = p[..., 3:] / 255
+    small = np.concatenate([p[..., :3] * a, a], 2).reshape(H * FINE, n, W * FINE, n, 4).mean((1, 3))
+    alpha = small[..., 3:]
+    colour = np.divide(small[..., :3], alpha, out=np.zeros_like(small[..., :3]), where=alpha > 0)
+    return np.concatenate([colour, alpha * 255], 2).round().astype(np.uint8)
 
 
 def bend(a, b, l1, l2, way):
@@ -159,21 +195,17 @@ def joints(p):
 
 
 def fist(c, at, axis, near):
-    """A closed hand round something that lies along axis: fingers side by side with a dark line between them, the thumb across the front end."""
+    """A closed hand round something that lies along axis: fingers side by side, the thumb across the front end."""
     light, dark = ("skin2", "skin0") if near else ("skin1", "skin0")
-    x0, y0 = int(round(at[0])) - 3, int(round(at[1])) - 3
-    ax, ay = abs(axis[0]), abs(axis[1])
-    way = "across" if ax > 2.2 * ay else "down" if ay > 2.2 * ax else "slant"
-    w, h = {"across": (6, 5), "down": (5, 6), "slant": (6, 6)}[way]
-    slope = 1 if axis[0] * axis[1] < 0 else -1
-    for y in range(h):
-        for x in range(w):
-            if (x in (0, w - 1)) and (y in (0, h - 1)):
-                continue
-            line = {"across": x % 2 == 1 and y > 0, "down": y % 2 == 1 and x > 0, "slant": (x - slope * y) % 3 == 0 and 0 < x + slope * y * 0 < w - 1}[way]
-            c.dot(x0 + x, y0 + y, dark if line else light)
-    tip = np.array([x0 + (w - 1) / 2, y0 + (h - 1) / 2]) + np.array(axis) * 1.8
-    c.dot(tip[0], tip[1], light, 2, 2)
+    f = np.array(axis, float) / (np.hypot(*axis) + 1e-6)
+    n = np.array([-f[1], f[0]])
+
+    def p(x, y):
+        return np.array(at, float) + f * x + n * y
+    c.part()
+    m = c.shape([p(-2.9, -1.6), p(-1.6, -2.7), p(1.6, -2.7), p(2.9, -1.4), p(2.9, 1.4), p(1.6, 2.7), p(-1.6, 2.7), p(-2.9, 1.6)], light, curved=True)
+    for x in (-1.0, 0.7):
+        c.line([p(x, -0.6), p(x, 2.6)], m, dark, 0.55)
 
 
 def sword(c, hand, deg):
@@ -182,12 +214,14 @@ def sword(c, hand, deg):
 
     def at(x, y):
         return hand + f * x + n * y
-    c.shape([at(-11, -1), at(3, -1), at(3, 1), at(-11, 1)], "hide0", need=0.4)
-    blade = [at(3, -1.4), at(16, -2.0), at(28, -3.6), at(35, -5.4), at(30, -1.4), at(17, 1.1), at(3, 1.5)]
-    m = c.shape(blade, "steel1", need=0.42)
-    c.shape([at(3, 0.2), at(18, -0.4), at(35, -4.6), at(30, 0), at(3, 3)], "steel0", clip=m)
-    c.shape([at(12, -3), at(28, -5), at(35, -7), at(27, -2.6), at(12, -0.8)], "steel2", clip=m)
-    c.shape([at(1.6, -3), at(3.4, -3), at(3.4, 3), at(1.6, 3)], "gold", need=0.4)
+    c.part()
+    c.shape([at(-11, -1.2), at(3, -1.2), at(3, 1.2), at(-11, 1.2)], "wrap2")
+    c.part()
+    blade = [at(3, -1.6), at(16, -2.2), at(28, -3.8), at(35.6, -5.8), at(30, -1.2), at(17, 1.3), at(3, 1.7)]
+    m = c.shape(blade, "steel2")
+    c.shape([at(3, 0.2), at(18, -0.4), at(35, -4.8), at(30, 0), at(3, 3)], "steel0", clip=m)
+    c.part()
+    c.shape([at(1.4, -3.2), at(3.4, -3.2), at(3.4, 3.2), at(1.4, 3.2)], "gold2")
 
 
 def pistol(c, hand, deg):
@@ -196,8 +230,11 @@ def pistol(c, hand, deg):
 
     def at(x, y):
         return hand + f * x + n * y
-    c.shape([at(-1.5, -2), at(2, -2), at(0.5, 4), at(-3.5, 4)], "hide1", need=0.4)
-    m = c.shape([at(-2, -6), at(17, -6), at(17, -2.2), at(9, -1.6), at(8, 0), at(-2, 0)], "gun0", need=0.4)
-    c.shape([at(-2, -8), at(18, -8), at(18, -4), at(-2, -4)], "gun1", clip=m)
-    c.shape([at(3.4, -5.4), at(8, -5.4), at(8, 1), at(3.4, 1)], "gold", clip=m)         # the drum
-    c.shape([at(-3.4, -7), at(-1, -6.4), at(-1, -4), at(-2.6, -4)], "gun0", need=0.4)     # the hammer
+    c.part()
+    c.shape([at(-1.5, -2), at(2, -2), at(0.5, 4), at(-3.5, 4)], "hide1")
+    c.part()
+    c.shape([at(-3.6, -7.4), at(-1, -6.4), at(-1, -4), at(-2.6, -4)], "gun0")     # the hammer
+    m = c.shape([at(-2, -6), at(17, -6), at(17, -2.2), at(9, -1.6), at(8, 0), at(-2, 0)], "gun0")
+    c.shape([at(-2, -8), at(18, -8), at(18, -3.6), at(-2, -3.6)], "gun1", clip=m)
+    c.part()
+    c.shape([at(3.4, -5.4), at(8, -5.4), at(8, 0.4), at(3.4, 0.4)], "gold")         # the drum

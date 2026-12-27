@@ -1,7 +1,7 @@
 """The moves only the game asks for (moves.py has the rest), and LINKS: which pictures each clip and phase of the game shows. Used by make_play.py."""
 import math
 
-from moves import AIM, AIR, LOW, ONE, STAND, P
+from moves import AIM, AIR, LOW, MOVES, ONE, STAND, P
 
 SKY = P(AIR, hip=(0, 34), lean=6)                                    # the middle of an air cut
 AIRGUN = P(AIR, hip=(-1, 34), lean=-8, gun=0, hand_f=(19, 1), hand_n=(-12, 8), sword=164)
@@ -62,8 +62,16 @@ EXTRA = {
 }
 
 
+CALM = ("idle", "crouch", "wall_slide", "fall", "defeat")        # slow enough: these have no pictures between the pictures
+
+
 def R(move, first, last):
-    return [(move, i) for i in range(first, last + 1)]
+    """The pictures first to last, and the ones between them: 1, 1.5, 2, 2.5 ... The one after the last leads over to what follows."""
+    if move in CALM:
+        return [(move, i) for i in range(first, last + 1)]
+    m = {**MOVES, **EXTRA}[move]
+    end = last if not m["loop"] and last == m["n"] - 1 else last + 0.5
+    return [(move, i / 2) for i in range(first * 2, round(end * 2) + 1)]
 
 
 # Clip and phase as kit/action asks for them. "idle" comes first: the sheet shows it when a clip is missing.

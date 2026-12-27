@@ -22,8 +22,8 @@ const SIZE: float = 1.3
 const HD: int = 2
 ## Kaia has more animation frames; this keeps her entire sheet within a phone's 4096 px texture limit.
 const HERO_HD: float = 1.8
-## Kaia as the player sees her is pixel art (tools/pixel/make_play.py): one pixel of the art is 1.5 px of the game.
-const PIXEL_HD: float = 1.0 / 1.5
+## Kaia as the player sees her is drawn in monoline (tools/pixel/make_play.py): two px of the art for one px of the game, like the hall.
+const PIXEL_HD: float = 2.0
 
 ## The hero: all numbers of this preset (kit/action/act_feel.gd shows them), and here those that you want different. Every name of ActFeel may stand here.
 ## chain: X, X, X. air_chain: the same in the air. specials: "up" (up + X), "crouch" (down + X), "dash" (X in a dodge), "air_up", "air_down".
@@ -188,7 +188,7 @@ const HINTS: Dictionary = {
 ## The words on the title and at the end. keys: which button does what, in small letters below the name; "" for none.
 ## _touch: the same for whoever plays with thumbs.
 const WORDS: Dictionary = {
-	"name": "TIDEWICK", "story": "STORY 1: THE NIGHT TIDE",
+	"name": "KAIA", "story": "THE NIGHT TIDE",             # together the name of the game, as config/name in project.godot
 	"begin": "PRESS JUMP  (SPACE OR A)",
 	"keys": "X CUT   V SHOOT   SPACE JUMP   C DODGE   F PARRY   G LAST LIGHT",
 	"won": "THE LAMP HOLDS", "lost": "THE TIDE TAKES YOU", "again": "JUMP: AGAIN",
