@@ -1,0 +1,25 @@
+{
+  "fps": 60,
+  "note": "Frames at 60 fps. total = startup + active + recovery. Damage is against a 100 HP basic enemy.",
+  "moves": [
+    {"id": "light_1", "name": "Light 1 (Brush Cut)", "input": "X", "startup": 4, "active": 3, "recovery": 9, "damage": 10, "meter": 4, "cancel": "Light 2 from frame 8. Dash, roll or jump on hit."},
+    {"id": "light_2", "name": "Light 2 (Back Cut)", "input": "X, X", "startup": 4, "active": 3, "recovery": 10, "damage": 12, "meter": 4, "cancel": "Light 3 from frame 8. Heavy or launcher on hit."},
+    {"id": "light_3", "name": "Light 3 (Rising Flick)", "input": "X, X, X", "startup": 6, "active": 4, "recovery": 14, "damage": 18, "meter": 6, "cancel": "Launcher or dash on hit. Nothing on whiff."},
+    {"id": "heavy", "name": "Heavy (Full Stroke)", "input": "Y", "startup": 12, "active": 4, "recovery": 20, "damage": 34, "meter": 8, "cancel": "Dash on hit from frame 17. Nothing on whiff."},
+    {"id": "heavy_charged", "name": "Charged Heavy (Soaked Stroke)", "input": "hold Y 0.5 s", "startup": 30, "active": 5, "recovery": 24, "damage": 60, "meter": 12, "cancel": "None. Breaks guard. Armour on frames 10 to 30."},
+    {"id": "launcher", "name": "Launcher (Lift)", "input": "Up + Y", "startup": 8, "active": 4, "recovery": 18, "damage": 16, "meter": 6, "cancel": "Jump on hit from frame 9: hero follows the enemy up."},
+    {"id": "dash", "name": "Dash", "input": "RB", "startup": 2, "active": 10, "recovery": 6, "damage": 0, "meter": 0, "cancel": "Light or heavy from frame 8 becomes Dash Cut. 0.6 s cooldown. One air dash per air time."},
+    {"id": "dash_cut", "name": "Dash Cut", "input": "RB, X", "startup": 5, "active": 4, "recovery": 14, "damage": 20, "meter": 5, "cancel": "Light 2 on hit."},
+    {"id": "roll", "name": "Dodge-roll", "input": "B", "startup": 3, "active": 14, "recovery": 7, "damage": 0, "meter": 0, "cancel": "None. Invincible on the 14 active frames. Ground only."},
+    {"id": "jump", "name": "Jump", "input": "A", "startup": 2, "active": 22, "recovery": 0, "damage": 0, "meter": 0, "cancel": "Any air move from frame 3. Release A early for a short hop."},
+    {"id": "double_jump", "name": "Double Jump", "input": "A in air", "startup": 1, "active": 18, "recovery": 0, "damage": 0, "meter": 0, "cancel": "Any air move from frame 2. Comes back on landing or on an air launcher hit."},
+    {"id": "air_1", "name": "Air Light 1", "input": "X in air", "startup": 3, "active": 3, "recovery": 8, "damage": 8, "meter": 4, "cancel": "Air Light 2 from frame 7. Hit holds the hero in the air for 8 frames."},
+    {"id": "air_2", "name": "Air Light 2", "input": "X, X in air", "startup": 3, "active": 3, "recovery": 8, "damage": 9, "meter": 4, "cancel": "Air Light 3 from frame 7. Air dash on hit."},
+    {"id": "air_3", "name": "Air Light 3 (Wheel)", "input": "X, X, X in air", "startup": 5, "active": 4, "recovery": 12, "damage": 14, "meter": 6, "cancel": "Double jump or air dash on hit. Pops the enemy up 1 tile."},
+    {"id": "air_slam", "name": "Air Heavy (Seal Slam)", "input": "Y in air", "startup": 10, "active": 20, "recovery": 16, "damage": 30, "meter": 8, "cancel": "None. Active until landing, 20 frames at most. Bounces the enemy 2 tiles."},
+    {"id": "parry", "name": "Parry (Blot)", "input": "LB", "startup": 2, "active": 8, "recovery": 16, "damage": 0, "meter": 25, "cancel": "On success: recovery is skipped, the enemy is staggered for 60 frames."},
+    {"id": "special_half", "name": "Special: Indigo Stroke", "input": "RT, 50 meter", "startup": 6, "active": 6, "recovery": 16, "damage": 70, "meter": -50, "cancel": "Can be started from any hit. Screen-wide line 8 tiles long."},
+    {"id": "special_full", "name": "Special: Unfading", "input": "LT + RT, 100 meter", "startup": 8, "active": 12, "recovery": 20, "damage": 150, "meter": -100, "cancel": "Can be started from any hit. Invincible on frames 1 to 20. Restores colour: heals 15 HP."}
+  ],
+  "meter": {"max": 100, "gain_on_hit": "see meter column", "gain_on_parry": 25, "gain_on_perfect_roll": 10, "loss_on_hurt": 10, "decay": "none"}
+}

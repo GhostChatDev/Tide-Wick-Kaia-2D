@@ -20,14 +20,18 @@ const COLOURS: Dictionary = {
 const SIZE: float = 1.3
 ## How many px of the drawn picture one px of the game is: the characters and the painted hall are made this much finer. Rules do not change.
 const HD: int = 2
+## Kaia has more animation frames; this keeps her entire sheet within a phone's 4096 px texture limit.
+const HERO_HD: float = 1.8
 
 ## The hero: all numbers of this preset (kit/action/act_feel.gd shows them), and here those that you want different. Every name of ActFeel may stand here.
 ## chain: X, X, X. air_chain: the same in the air. specials: "up" (up + X), "crouch" (down + X), "dash" (X in a dodge), "air_up", "air_down".
 const PRESET: String = "pixel480"
 const HERO: Dictionary = {
 	"max_hp": 12,
-	"run_speed": 5.75, "run_steps": 5, "stop_steps": 4,
-	"jump_height": 138.0, "rise_steps": 20, "fall_ratio": 1.5, "apex_part": 0.5, "jump_cut": 0.35,
+	# Run and jump: docs/indigo/data/feel.json. Times as there, distances by her height (its hero is 128 px, she is 72 before SIZE).
+	"run_speed": 5.4, "run_steps": 6, "stop_steps": 5,
+	"jump_height": 126.0, "rise_steps": 22, "fall_ratio": 1.7, "fall_max": 14.06, "apex_part": 1.0, "jump_cut": 0.5,
+	"air_jumps": 1, "air_jump_height": 90.0, "coyote": 6, "buffer": 7, "attack_buffer": 9,
 	"dash_speed": 10.0, "dash_steps": 18, "air_dash_steps": 14, "dash_rest": 4,
 	"parry": 9, "parry_recovery": 14, "eight_ways": true,
 	"chain": ["cut_1", "cut_2", "cut_3"], "air_chain": ["air_1", "air_2", "air_3"],
@@ -39,12 +43,13 @@ const HERO: Dictionary = {
 ## weight: "light", "mid", "heavy" or "finisher": how long the world stops, shake, sparks and sound follow from it. cancel: from which step on what may
 ## start; cancel_hit: the same, only after a hit. "shoot" lets the revolver go off between two cuts. cuts_shots: a blade cuts bullets out of the air.
 const MOVES: Array[Dictionary] = [
-	{"name": "cut_1", "clip": "sword_1", "startup": 3, "active": 4, "recovery": 12, "box": Rect2i(4, -66, 88, 52), "weight": "light", "damage": 2, "knock": 2.5, "lunge": 4.7, "lunge_in": 3, "cuts_shots": true,
-		"cancel": {"next": 9, "dash": 8, "jump": 10, "shoot": 9}, "cancel_hit": {"next": 7, "up": 6, "dash": 5, "jump": 6, "shoot": 6}},
-	{"name": "cut_2", "clip": "sword_2", "startup": 3, "active": 4, "recovery": 13, "box": Rect2i(0, -62, 94, 52), "weight": "mid", "damage": 2, "knock": 3.0, "lunge": 5.7, "lunge_in": 3, "cuts_shots": true,
-		"cancel": {"next": 9, "dash": 8, "jump": 10, "shoot": 9}, "cancel_hit": {"next": 7, "up": 6, "dash": 5, "jump": 6, "shoot": 6}},
-	{"name": "cut_3", "clip": "sword_3", "startup": 6, "active": 5, "recovery": 17, "box": Rect2i(-14, -92, 118, 96), "weight": "heavy", "damage": 4, "knock": 4.0, "stun": 24, "lunge": 9.0, "lunge_in": 3, "cuts_shots": true,
-		"cancel": {"dash": 14, "shoot": 14}, "cancel_hit": {"up": 9, "crouch": 9, "dash": 9, "jump": 11, "shoot": 9}},
+	# Light cuts 1 to 3: frames and cancels of docs/indigo/data/moves.json (its frame 8 is step 7 here). "shoot" and "crouch" are Kaia's own.
+	{"name": "cut_1", "clip": "sword_1", "startup": 4, "active": 3, "recovery": 9, "box": Rect2i(4, -66, 88, 52), "weight": "light", "damage": 2, "knock": 2.5, "lunge": 4.7, "lunge_in": 3, "cuts_shots": true,
+		"cancel": {"next": 7, "shoot": 9}, "cancel_hit": {"up": 6, "dash": 4, "jump": 4, "shoot": 6}},
+	{"name": "cut_2", "clip": "sword_2", "startup": 4, "active": 3, "recovery": 10, "box": Rect2i(0, -62, 94, 52), "weight": "mid", "damage": 2, "knock": 3.0, "lunge": 5.7, "lunge_in": 3, "cuts_shots": true,
+		"cancel": {"next": 7, "shoot": 9}, "cancel_hit": {"up": 4, "shoot": 6}},
+	{"name": "cut_3", "clip": "sword_3", "startup": 6, "active": 4, "recovery": 14, "box": Rect2i(-14, -92, 118, 96), "weight": "heavy", "damage": 4, "knock": 4.0, "stun": 24, "lunge": 9.0, "lunge_in": 3, "cuts_shots": true,
+		"cancel": {"shoot": 14}, "cancel_hit": {"up": 6, "crouch": 9, "dash": 6, "shoot": 9}},
 	{"name": "lift", "clip": "sword_up", "startup": 4, "active": 7, "recovery": 14, "box": Rect2i(-8, -130, 88, 126), "weight": "heavy", "damage": 3, "knock": 0.3, "launch": 12.0, "stun": 30, "follow": 118.0, "lunge": 8.0, "lunge_in": 3, "cuts_shots": true,
 		"cancel_hit": {"jump": 7, "dash": 8, "shoot": 8}},
 	{"name": "air_1", "clip": "sword_air", "startup": 3, "active": 4, "recovery": 9, "box": Rect2i(-14, -84, 104, 92), "weight": "light", "damage": 2, "knock": 0.3, "launch": 5.5, "stun": 26, "hold": 10, "hang": true, "cuts_shots": true,
@@ -121,7 +126,7 @@ const FEEL: Dictionary = {
 const FOES: Dictionary = {
 	"watch": {
 		"kind": "walker", "size": Vector2i(34, 66), "hp": 64, "damage": 2, "touch": false, "speed": 1.7, "sight": 900, "sight_y": 300, "near": 62, "reach": 92, "rest": 46,
-		"juggle": 10, "bounce": 0.5, "material": "cloth", "posture": 150.0, "body": "watch", "flinch_most": 3,
+		"juggle": 10, "bounce": 0.5, "material": "cloth", "posture": 210.0, "body": "watch", "flinch_most": 3,
 		"moves": [
 			{"type": "strike", "warn": 30, "active": 5, "lunge": 3.6, "recover": 30, "box": Rect2i(0, -62, 76, 62)},
 			{"type": "strike", "warn": 34, "active": 6, "lunge": 5.0, "recover": 40, "box": Rect2i(-10, -54, 100, 54), "pierces_guard": true, "damage": 3, "weight": "heavy", "clip": "slam"},
@@ -198,10 +203,10 @@ const MUSIC: String = "res://game/tune.res"          # made from game/tune.txt, 
 
 
 ## Dresses an actor in a painted sheet: its pictures have HD px for one px of the game, so they are shown that much smaller.
-static func wear(who: Node2D, art: SprSheet) -> void:
+static func wear(who: Node2D, art: SprSheet, density: float = HD) -> void:
 	var skin := SprSkin.wear(who, art)
-	skin.body.scale = Vector2.ONE / HD
-	skin.over.scale = Vector2.ONE / HD
+	skin.body.scale = Vector2.ONE / density
+	skin.over.scale = Vector2.ONE / density
 
 
 static func room() -> GameRoom:

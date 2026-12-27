@@ -1,0 +1,75 @@
+{
+  "note": "7 areas. A full run goes through all 7 in order. Areas 2-3 and 4-5 can be played in either order.",
+  "areas": [
+    {
+      "n": 1, "name": "The Paper Terraces",
+      "look": "Stepped rice fields painted in wet washes. Half the hills are still green; the far half is bare paper with only pencil lines left.",
+      "palette": [["Rice green", "#7FA66B"], ["Wash blue", "#8FB7C9"], ["Paper", "#F0EAD2"], ["Clay path", "#B5764A"], ["Hero indigo", "#3F5F8A"]],
+      "music": "Calm and bright. Bamboo flute and plucked strings, 96 BPM. Drums join only in fights.",
+      "enemies": ["Husk", "Smudge Hound"],
+      "midboss": "Scarecrow Warden: a field scarecrow with a long rake. Teaches spacing.",
+      "boss": "The Blank Ox",
+      "secret": "Behind the third waterfall: a painted door. Parry the falling water 3 times to open it. Holds the first Pigment Seed."
+    },
+    {
+      "n": 2, "name": "Inkwell Marsh",
+      "look": "Black ink pools under grey reeds. Lanterns of fireflies. Platforms are giant floating brush handles.",
+      "palette": [["Ink black", "#1B1D26"], ["Reed grey", "#6F7A78"], ["Firefly", "#E6D36A"], ["Marsh teal", "#2F6B68"], ["Mist", "#C9D3D1"]],
+      "music": "Slow and low. Bowed bass strings and water drops, 80 BPM. A lone voice hums in boss rooms.",
+      "enemies": ["Ink Leech", "Reed Archer"],
+      "midboss": "Ferryman of Blots: poles a raft across the arena and sweeps the floor. Teaches jumping over low attacks.",
+      "boss": "Mother Blot",
+      "secret": "Sink into the one ink pool that has no fireflies above it. A hidden room below holds the Reed Flute weapon scroll."
+    },
+    {
+      "n": 3, "name": "Kiln Town",
+      "look": "A potters' town of red brick and glowing kilns. Glazed roofs. Cracked giant vases as buildings.",
+      "palette": [["Kiln red", "#B4472E"], ["Ember", "#F08A3C"], ["Soot", "#3A2F2B"], ["Glaze jade", "#5FA38C"], ["Ash white", "#DDD6C8"]],
+      "music": "Driving. Hand drums and metal bowls, 132 BPM. A reed horn leads the melody.",
+      "enemies": ["Kiln Brute", "Shard Wasp"],
+      "midboss": "The Twin Potters: two enemies that share one health bar. Teaches target switching.",
+      "boss": "Glazier Vohn",
+      "secret": "Break every vase in the market street in one go without being hit: the last vase holds a Kiln Charm (+10% heavy damage)."
+    },
+    {
+      "n": 4, "name": "The Hanging Scrolls",
+      "look": "Sheer cliffs hung with scrolls 30 metres long. The player climbs up painted scenes. Wind moves everything.",
+      "palette": [["Cliff slate", "#55606E"], ["Scroll cream", "#EFE3C0"], ["Seal red", "#C0392B"], ["Pine", "#2E5D4B"], ["Sky", "#A9C7DD"]],
+      "music": "Light and fast. Zither runs and wood blocks, 144 BPM. The wind is part of the mix.",
+      "enemies": ["Scroll Kite", "Seal Stamper"],
+      "midboss": "The Wind Scribe: writes gusts that push the hero. Teaches air control and the air dash.",
+      "boss": "The Long Scroll",
+      "secret": "One scroll shows a door that is drawn, not real. Use the Indigo Stroke special on it and it becomes a real door to a challenge room."
+    },
+    {
+      "n": 5, "name": "Mirror Lake Archive",
+      "look": "A library sunk under a still lake. Rooms are flipped: the lower half of the screen is a painted reflection that can lie.",
+      "palette": [["Deep water", "#1F3A5F"], ["Glass", "#9FD3E0"], ["Old gold", "#C9A24B"], ["Shelf brown", "#5A4632"], ["Pearl", "#EDEFF2"]],
+      "music": "Glassy and sad. Bells, soft piano-like plucks, 72 BPM. Reversed notes when the reflection lies.",
+      "enemies": ["Mirror Twin", "Page Swarm"],
+      "midboss": "The Archivist: hides among bookshelves and fires from the reflection. Teaches reading the real tell, not the fake.",
+      "boss": "Sorai's Reflection",
+      "secret": "In the room with two reflections, attack the one that blinks. It drops the Mirror Shard item (a second parry window each 20 s)."
+    },
+    {
+      "n": 6, "name": "The Pale Court",
+      "look": "A white palace where almost all colour is gone. Only outlines remain. Each hit the hero lands splashes colour back for 2 seconds.",
+      "palette": [["Bone white", "#F4F1EA"], ["Line grey", "#8C8C8C"], ["Faded gold", "#D9C99A"], ["Blanch", "#E3E7EB"], ["Hero indigo", "#3F5F8A"]],
+      "music": "Cold and formal. Court drums, a single high string, 108 BPM. Music gains layers as colour returns.",
+      "enemies": ["Blanch Knight", "Eraser Monk"],
+      "midboss": "The Court Painter's Hand: a giant hand that paints hazards onto the floor. Teaches moving before the tell ends.",
+      "boss": "Regent of White",
+      "secret": "Finish the throne hall without the hero losing colour (no hits taken). A hidden gallery opens with the truth: portraits of Sorai at every age."
+    },
+    {
+      "n": 7, "name": "The Unpainted",
+      "look": "Blank canvas. No floor line until the hero stands on it. The player's own dashes and cuts paint the level as they go.",
+      "palette": [["Canvas", "#FAF7F0"], ["Pencil", "#B8B2A6"], ["Hero indigo", "#3F5F8A"], ["First red", "#C0392B"], ["First gold", "#E0B84C"]],
+      "music": "Near silence at first: one flute. Every area's theme joins, one by one, as the boss loses health. 120 BPM at the end.",
+      "enemies": ["Sketch", "The Erased"],
+      "midboss": "First Draft: a rough, unfinished copy of the hero with half his moves. Teaches the player their own moveset from the other side.",
+      "boss": "The Painter",
+      "secret": "Do not strike the Painter's final 1 HP. Wait 10 seconds with the blade lowered. This opens the true ending, where Sorai paints beside him."
+    }
+  ]
+}

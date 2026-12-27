@@ -29,7 +29,8 @@ func _initialize() -> void:
 	for name: String in body.bones:
 		bones[name] = _plain(body.bones[name])
 	var file := FileAccess.open(o.out, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"sheet": sheet, "bones": bones, "frames": frames, "size": GameData.SIZE, "hd": GameData.HD}))
+	var density: float = GameData.HERO_HD if o.body.get_file() == "hero_body.gd" else GameData.HD
+	file.store_string(JSON.stringify({"sheet": sheet, "bones": bones, "frames": frames, "size": GameData.SIZE, "hd": density}))
 	quit()
 
 

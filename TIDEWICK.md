@@ -10,7 +10,7 @@ Ossen is a harbor city that sinks a little every night into a black tide. Every 
 ## The hero: Kaia Harrow, 26
 - A swordswoman and gunslinger. Attractive, sharp and sure of herself, with a dry wit.
 - Painted 3D cartoon, after the owner's references: rose-pink hair in a high tail tied with a red ribbon, big teal eyes.
-- A cropped wine jacket with dark sleeves, fitted dark trousers with a strap on each thigh, tall boots. (The owner's choice; it replaces the long coat and menswear.)
+- Pixel art: the indigo robe of our own hero painting (docs/indigo/art/hero.jpg), wide sleeves, dark sash, brown shoes, the revolver in a leather holster on her hip. (The owner's choice; it replaces the jacket and trousers.)
 - **Katana "Low Tide"** at her hip. **Revolver "Bellwether"**, six lamp-glass rounds.
 - **Wick**, a tiny blue flame in a brass cage on her belt. Wick lights dark places and marks foes.
 
@@ -71,7 +71,7 @@ A market on boats and canals, where memories are bought and sold.
 ---
 
 # The full game prompt
-Give this to the builder, with the game's repository, the studio `remi-2d-and-3d-studio` and `ghost-skills`:
+Give this to the builder, with the game's repository, the studio `remi-2d-and-3d-studio` and `ghost-game-skills`:
 
 ```
 Build Tidewick from TIDEWICK.md and ROADMAP.md in this repository.

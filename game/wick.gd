@@ -13,14 +13,19 @@ func _init(hero: ActBody) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	_clock += 1
+	if ActStep.running() and not ActJuice.calm:
+		_clock += 1
+	# Keep following Kaia even when the flame itself is still.
 	queue_redraw()
 
 
 func _draw() -> void:
 	var hip: Vector2 = _hero.look_points().get("hip", _hero.position - Vector2(0, _hero.size.y * 0.45))
-	var p := (hip + Vector2(_hero.facing * 3, -1)).round()
-	var col := GameData.COLOURS
-	var flicker := sin(_clock * 0.31) + sin(_clock * 0.53)
-	draw_circle(p, (11.0 + flicker) * GameData.SIZE, Color(col.wick, 0.08))
-	draw_circle(p, (6.0 + flicker * 0.5) * GameData.SIZE, Color(col.wick, 0.14))
+	var p := hip + Vector2(_hero.facing * 3, -1)
+	var col: Color = GameData.COLOURS.wick
+	# Slow, gentle breathing; a static glow for the less-motion setting.
+	var breath := 0.0 if ActJuice.calm else sin(_clock * 0.035) * 0.7 + sin(_clock * 0.057) * 0.3
+	for i in 6:
+		var radius := (15.0 - i * 2.0 + breath * 0.5) * GameData.SIZE
+		draw_circle(p, radius, Color(col, 0.018 + i * 0.007))
+	draw_circle(p, (2.0 + breath * 0.15) * GameData.SIZE, Color(0.75, 0.96, 1.0, 0.32))
