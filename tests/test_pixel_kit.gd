@@ -1,7 +1,8 @@
 extends TestKit
 ## The pixel art kit (tools/pixel/make_kit.py): Godot opens it, every move is there and plays, no picture is empty or cut off, loops loop.
 
-const MOVES: Array[String] = ["idle", "walk", "run", "jump", "fall", "land", "slash_1", "slash_2", "slash_3", "dash", "parry", "shoot", "hurt", "defeat"]
+const MOVES: Array[String] = ["idle", "walk", "run", "jump", "fall", "land", "slash_1", "slash_2", "slash_3", "dash", "parry", "shoot", "hurt", "defeat",
+	"hip_shots", "kick", "gun_strike", "cut_and_shoot"]
 const LOOPS: Array[String] = ["idle", "walk", "run", "fall"]
 
 

@@ -3,7 +3,7 @@ two: 1 puts her second hand on the katana's grip as well."""
 import math
 
 # The guard of a samurai: low and wide, front knee bent, both hands on the grip, the point at the foe's throat.
-STAND = {"hip": (1, 21.5), "lean": 4, "head": (0, 0), "face": "calm", "hand_n": (14, 10), "elbow_n": 1, "hand_f": (6, 12), "elbow_f": 1, "sword": -30, "two": 1.0, "gun": None,
+STAND = {"hip": (1, 23.5), "lean": 4, "head": (0, 0), "face": "calm", "hand_n": (14, 10), "elbow_n": 1, "hand_f": (6, 12), "elbow_f": 1, "sword": -30, "two": 1.0, "gun": None,
          "foot_n": (-18, 0, 0), "foot_f": (17, 0, 0)}
 
 
@@ -42,7 +42,7 @@ def gait(t, stride, lift, height, bob, lean, step_part, swing, base):
 
 def breathe(t):
     s, late = math.sin(2 * math.pi * t), math.sin(2 * math.pi * t - 0.9)
-    return P(hip=(1 + 0.3 * s, 21.3 + 0.8 * s), lean=4 - 1.5 * s, head=(0, 0.5 * late), hand_n=(14 + 0.4 * late, 10 - 1.2 * late), sword=-30 - 3 * late,
+    return P(hip=(1 + 0.3 * s, 23.3 + 0.8 * s), lean=4 - 1.5 * s, head=(0, 0.5 * late), hand_n=(14 + 0.4 * late, 10 - 1.2 * late), sword=-30 - 3 * late,
              face="shut" if 0.60 < t < 0.70 else "calm")
 
 
@@ -112,7 +112,7 @@ MOVES = {
         (0, P(KICK, hip=(-1, 21), lean=8, foot_n=(-14, 0, 20))), (1, P(KICK, hip=(2, 26), lean=-4, foot_n=(5, 17, 10), foot_f=(8, 0, 0))), (2, P(KICK, hip=(3, 27), lean=-10, foot_n=(8, 21, -30), foot_f=(7, 0, 0))),
         (3, P(KICK, hip=(5, 27.5), lean=-24, foot_n=(34, 27, -78), foot_f=(6, 0, 0), hand_f=(2, 11), face="shout")), (5, P(KICK, hip=(5, 27.5), lean=-22, foot_n=(33, 26, -74), foot_f=(6, 0, 0), hand_f=(2, 11))),
         (6, P(KICK, hip=(3, 26), lean=-6, foot_n=(12, 14, -10), foot_f=(8, 0, 0))), (7, P(hip=(2, 23), hand_n=(4, 12), sword=60, foot_n=(-10, 0, 10), foot_f=(14, 0, 0))), (8, P())],
-        "fx": {3: ("spark", (6, -4), 11, "foot_n"), 4: ("spark", (6, -4), 7, "foot_n")}},
+        "fx": {3: ("spark", (9, -5), 10, "foot_n"), 4: ("spark", (9, -5), 6, "foot_n")}},
     # out of the holster and down with the butt of the revolver, for a foe who stands too near to cut
     "gun_strike": {"fps": 16, "loop": False, "wind": (-12, -4), "n": 9, "keys": [
         (0, P(AIM, gun="reach", hand_f=(-4, 14), hand_n=(-4, 15), sword=120, lean=8, hip=(-1, 22))), (1, P(AIM, gun=-60, hand_f=(4, -10), lean=-8, hip=(-4, 24))), (2, P(AIM, gun=-105, hand_f=(-1, -15), lean=-14, hip=(-5, 24))),

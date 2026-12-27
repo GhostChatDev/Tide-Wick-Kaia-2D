@@ -81,9 +81,13 @@ def arm(c, j, s, near, holds=None):
     if holds is None:
         fist(c, ha + d * 1.2, (-d[1], d[0]), near)
     else:
-        a = math.radians(holds)
-        grip = np.array([math.cos(a), math.sin(a)])
-        fist(c, ha - grip * 1.4, grip, near)                    # behind the guard, the grip goes in and comes out again
+        hold(c, ha, holds, near)
+
+
+def hold(c, hand, deg, near):
+    """A fist round a grip that points along deg: behind the guard, the grip goes in and comes out again."""
+    grip = np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg))])
+    fist(c, hand - grip * 1.4, grip, near)
 
 
 def cloak(c, j, line):
@@ -167,9 +171,13 @@ def draw(p, cloth, fx=None):
     near_skirt = skirt(c, j, cloth, p)
     leg(c, j, "f")
     foot(c, p, j, "f")
+    kicks = p["foot_n"][1] > 15 and p["foot_n"][0] > 0              # a leg that comes up in front parts the robe
+    if kicks:
+        near_skirt()
     leg(c, j, "n")
     foot(c, p, j, "n")
-    near_skirt()
+    if not kicks:
+        near_skirt()
     hip, up, side, neck = j["hip"], j["up"], j["side"], j["neck"]
     c.shape([neck - side * 1.8 + up * 5, neck + side * 1.8 + up * 5, neck + side * 2.2, neck - side * 2.2], "skin0")
     chest = [neck - side * 5, neck + side * 1 + up, neck + side * 5.5 - up * 2, hip + up * 11 + side * 6.8, hip + up * 3 + side * 4.6, hip + up * 3 - side * 4.8, hip + up * 11 - side * 5.6]
@@ -190,6 +198,13 @@ def draw(p, cloth, fx=None):
     if p["gun"] in (None, "reach"):
         c.shape([h + (-1, -1), h + (2.4, -1), h + (3.6, -5), h + (0.8, -5.4)], "gun1")
     c.strip([j["back"] + up * 1.5, neck + side * 3 + up * 0.6], [2.0, 1.4], "robe3")      # the cloak's collar, under her chin
+    high = {s: p["hand_" + s][1] < -8 for s in "nf"}                # raised arms pass behind her face, never over it
+    if high["f"] and p["gun"] not in (None, "reach"):
+        arm(c, j, "f", False, p["gun"] + 100)
+    if high["n"]:
+        if both:
+            arm(c, j, "f", False, p["sword"])
+        arm(c, j, "n", True, p["sword"])
     head(c, j, p)
     c.dot(*(j["tail"] + (-0.5, 0)), "red", 3, 4)
     c.dot(*(j["tail"] + (-0.5, 2)), "red0", 3, 1)
@@ -199,7 +214,10 @@ def draw(p, cloth, fx=None):
             arm(c, j, "f", False)
         else:
             pistol(c, j["hand_f"], p["gun"])
-            arm(c, j, "f", False, p["gun"] + 100)
+            if high["f"]:
+                hold(c, j["hand_f"], p["gun"] + 100, False)
+            else:
+                arm(c, j, "f", False, p["gun"] + 100)
             finger(c, j["hand_f"], p["gun"])
             if fx and fx[0] == "flash":
                 flash(c, j["hand_f"], p["gun"], fx[1])
@@ -207,9 +225,13 @@ def draw(p, cloth, fx=None):
                 smoke(c, j["hand_f"], p["gun"], fx[1])
     if p["sword"] is not None:
         sword(c, j["hand_n"], p["sword"])
+    if not high["n"]:
+        if both:
+            arm(c, j, "f", False, p["sword"])
+        arm(c, j, "n", True, p["sword"])
     if both:
-        arm(c, j, "f", False, p["sword"])
-    arm(c, j, "n", True, p["sword"])
+        hold(c, j["hand_f"], p["sword"], False)
+    hold(c, j["hand_n"], p["sword"], True)
     if fx and fx[0] == "spark":
         at = j[fx[3] if len(fx) > 3 else "hand_n"] + np.array(fx[1])
         for i in range(8):
@@ -240,7 +262,7 @@ def arc(c, j, fx):
 def flash(c, hand, deg, big):
     a = math.radians(deg)
     f, n = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
-    o = hand + f * 13 - n * 2.8
+    o = hand + f * 17 - n * 4
     c.shape([o, o + f * 5 * big - n * 5 * big, o + f * 7 * big - n * 1.5, o + f * 15 * big, o + f * 7 * big + n * 1.5, o + f * 5 * big + n * 5 * big], "fire")
     c.shape([o, o + f * 5 * big - n * 1.8, o + f * 10 * big, o + f * 5 * big + n * 1.8], "spark")
 
@@ -255,7 +277,7 @@ def finger(c, hand, deg):
 def smoke(c, hand, deg, age):
     """What the shot leaves at the muzzle: two puffs that rise, part and get smaller. age: 0 to 1."""
     a = math.radians(deg)
-    o = hand + np.array([math.cos(a), math.sin(a)]) * 17 + np.array([math.sin(a), -math.cos(a)]) * 4
+    o = hand + np.array([math.cos(a), math.sin(a)]) * 20 + np.array([math.sin(a), -math.cos(a)]) * 4
     for x, y, r in ((0, -2, 3.4), (4, -6, 2.6)):
         r *= 1 - 0.6 * age
         at = o + np.array([x + 2 * age, y - 7 * age])

@@ -197,6 +197,7 @@ def pistol(c, hand, deg):
     def at(x, y):
         return hand + f * x + n * y
     c.shape([at(-1.5, -2), at(2, -2), at(0.5, 4), at(-3.5, 4)], "hide1", need=0.4)
-    m = c.shape([at(-1.5, -5), at(14, -5), at(14, -1.8), at(6, -0.6), at(-1.5, -0.6)], "gun0", need=0.4)
-    c.shape([at(-1, -7), at(15, -7), at(15, -3.4), at(-1, -3.4)], "gun1", clip=m)
-    c.shape([at(1.6, -7), at(5, -7), at(5, 1), at(1.6, 1)], "gold", clip=m)
+    m = c.shape([at(-2, -6), at(17, -6), at(17, -2.2), at(9, -1.6), at(8, 0), at(-2, 0)], "gun0", need=0.4)
+    c.shape([at(-2, -8), at(18, -8), at(18, -4), at(-2, -4)], "gun1", clip=m)
+    c.shape([at(3.4, -5.4), at(8, -5.4), at(8, 1), at(3.4, 1)], "gold", clip=m)         # the drum
+    c.shape([at(-3.4, -7), at(-1, -6.4), at(-1, -4), at(-2.6, -4)], "gun0", need=0.4)     # the hammer

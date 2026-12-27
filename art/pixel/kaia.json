@@ -40,7 +40,7 @@
   },
   "land": {
    "row": 5,
-   "pictures": 6,
+   "pictures": 7,
    "fps": 14,
    "loop": false
   },
@@ -76,8 +76,8 @@
   },
   "shoot": {
    "row": 11,
-   "pictures": 7,
-   "fps": 14,
+   "pictures": 14,
+   "fps": 16,
    "loop": false
   },
   "hurt": {
@@ -90,6 +90,30 @@
    "row": 13,
    "pictures": 9,
    "fps": 10,
+   "loop": false
+  },
+  "hip_shots": {
+   "row": 14,
+   "pictures": 13,
+   "fps": 16,
+   "loop": false
+  },
+  "kick": {
+   "row": 15,
+   "pictures": 9,
+   "fps": 16,
+   "loop": false
+  },
+  "gun_strike": {
+   "row": 16,
+   "pictures": 9,
+   "fps": 16,
+   "loop": false
+  },
+  "cut_and_shoot": {
+   "row": 17,
+   "pictures": 14,
+   "fps": 16,
    "loop": false
   }
  }
