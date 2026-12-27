@@ -71,7 +71,7 @@ A market on boats and canals, where memories are bought and sold.
 ---
 
 # The full game prompt
-Give this to the builder, with the game's repository, the studio `remi-2d-and-3d-studio` and `ghost-skills`:
+Give this to the builder, with the game's repository, the studio `remi-2d-and-3d-studio` and `ghost-game-skills`:
 
 ```
 Build Tidewick from TIDEWICK.md and ROADMAP.md in this repository.
