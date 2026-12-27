@@ -143,8 +143,12 @@ def joints(p):
     j["waist"] = hip + up * 3
     for s in "nf":
         j["elb_" + s], j["hand_" + s] = bend(j["sh_" + s], j["sh_" + s] + np.array(p["hand_" + s]), 10, 10, p["elbow_" + s])
-        foot = np.array([CX + p["foot_" + s][0], GROUND - 3 - p["foot_" + s][1]], float)
+        x, y, turn = p["foot_" + s]
+        a = math.radians(turn)
+        low = max(7.2 * math.sin(a), -2.8 * math.sin(a)) + 3 * math.cos(a)          # how far toe or heel reaches below the ankle
+        foot = np.array([CX + x, GROUND - max(3 + y, low)], float)
         j["knee_" + s], j["foot_" + s] = bend(hip + np.array([-1.5 if s == "n" else 1.5, 1]), foot, 14.5, 14.5, -1)
+        j["knee_" + s][1] = min(j["knee_" + s][1], GROUND - 3.5)
     return j
 
 
@@ -168,7 +172,7 @@ def pistol(c, hand, deg):
 
     def at(x, y):
         return hand + f * x + n * y
-    c.shape([at(-1, -2), at(2, -2), at(0, 4), at(-3, 4)], "hide1")
-    c.shape([at(-1, -4), at(13, -4), at(13, -1.6), at(5, -1), at(-1, -1)], "gun0")
-    c.shape([at(1, -4), at(13, -4), at(13, -3), at(1, -3)], "gun1", need=0.4)
-    c.shape([at(2, -4), at(5, -4), at(5, -0.5), at(2, -0.5)], "gold")
+    c.shape([at(-1.5, -2), at(2, -2), at(0.5, 4), at(-3.5, 4)], "hide1", need=0.4)
+    m = c.shape([at(-1.5, -5), at(14, -5), at(14, -1.8), at(6, -0.6), at(-1.5, -0.6)], "gun0", need=0.4)
+    c.shape([at(-1, -7), at(15, -7), at(15, -3.4), at(-1, -3.4)], "gun1", clip=m)
+    c.shape([at(1.6, -7), at(5, -7), at(5, 1), at(1.6, 1)], "gold", clip=m)

@@ -35,6 +35,8 @@ class Cloth:
                         d /= np.hypot(*d)
                     p[i] = p[i - 1] + d * seg
                 p[:, 1] = np.minimum(p[:, 1], GROUND - 2)
+                if k in ("cloak", "hair"):
+                    p[1:, 0] = np.minimum(p[1:, 0], p[0][0] - 1.6 * np.arange(1, n))
         want = j["hip"][0] + wind[0] * 0.55 + math.sin(beat * 2 * math.pi) * 0.7
         self.speed = (self.speed + (want - self.hem[0]) * 0.22) * 0.70
         self.hem[0] += self.speed
@@ -174,11 +176,10 @@ def draw(p, cloth, fx=None):
     c.dot(*(h + (-1, 7) + lag), "gold", 3, 2)
     if p["gun"] in (None, "holster"):
         c.shape([h + (-1, -1), h + (2.4, -1), h + (3.6, -5), h + (0.8, -5.4)], "gun1")
+    c.strip([j["back"] + up * 1.5, neck + side * 3 + up * 0.6], [2.0, 1.4], "robe3")      # the cloak's collar, under her chin
     head(c, j, p)
     c.dot(*(j["tail"] + (-0.5, 0)), "red", 3, 4)
     c.dot(*(j["tail"] + (-0.5, 2)), "red0", 3, 1)
-    # the ends of her fringe lie over the cloak's collar
-    c.strip([j["back"] + up * 1.5, neck + side * 3 + up * 0.6], [2.0, 1.4], "robe3")
     c.dot(*(neck + side * 2.6 + up * 1), "gold2", 2, 2)
     if p["gun"] not in (None, "holster"):
         arm(c, j, "f", False)
@@ -196,8 +197,8 @@ def draw(p, cloth, fx=None):
             t = np.array([math.cos(a), math.sin(a)])
             c.strip([at + t * r * 0.35, at + t * r], [1.3, 0.3], "spark" if i % 2 else "fire", )
         c.dot(*(at - 1), "white", 3, 3)
-    c.px = tidy(c.px)
-    return c.px
+    c.px[GROUND + 1:] = 0                                      # nothing sinks into the floor
+    return tidy(c.px)
 
 
 def arc(c, j, fx):
@@ -208,8 +209,9 @@ def arc(c, j, fx):
     t = np.linspace(0, 1, n)
     ang = np.radians(a0 + (a1 - a0) * t)
     ring = np.stack([np.cos(ang), np.sin(ang)], 1)
-    for tone, inner in (("steel1", 0.62), ("steel2", 0.34)):
-        thick = 13 * inner * t ** 1.3
+    body = np.where(t < 0.72, (t / 0.72) ** 1.3, 1 - ((t - 0.72) / 0.28) ** 2)      # thin, thick, and to a point again at the blade
+    for tone, inner in (("steel1", 0.80), ("steel2", 0.45)):
+        thick = 14 * inner * body
         out = [o + ring[i] * r for i in range(n)]
         c.shape(out + [o + ring[i] * (r - thick[i] - 0.4) for i in reversed(range(n))], tone, need=0.35)
 

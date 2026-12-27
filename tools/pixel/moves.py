@@ -1,7 +1,7 @@
 """Every move as key poses. hip and feet: px from the spot she stands on, y up. Hands: px from the shoulder, y down. Angles: 0 forward, 90 down."""
 import math
 
-STAND = {"hip": (0, 26), "lean": 2, "head": (0, 0), "face": "calm", "hand_n": (-11, 13), "elbow_n": 1, "hand_f": (13, 5), "elbow_f": 1, "sword": 168, "gun": None,
+STAND = {"hip": (0, 28.6), "lean": 2, "head": (0, 0), "face": "calm", "hand_n": (-11, 13), "elbow_n": 1, "hand_f": (13, 5), "elbow_f": 1, "sword": 168, "gun": None,
          "foot_n": (-13, 0, 0), "foot_f": (13, 0, 0)}
 
 
@@ -10,7 +10,7 @@ def P(base=STAND, **kw):
 
 
 LOW = P(hip=(0, 17), lean=18, foot_n=(-16, 0, 0), foot_f=(15, 0, 0), hand_n=(-13, 6), hand_f=(10, 12), sword=186)
-AIM = P(lean=-4, gun=0, hand_f=(19.5, 1), hand_n=(-10, 14), sword=150, foot_n=(-14, 0, 0), foot_f=(14, 0, 0), hip=(-1, 25))
+AIM = P(lean=-4, gun=0, hand_f=(19.5, 1), hand_n=(-10, 14), sword=150, foot_n=(-14, 0, 0), foot_f=(14, 0, 0), hip=(-1, 27.6))
 AIR = P(hip=(0, 34), lean=8, foot_n=(-11, 8, 50), foot_f=(8, 15, 15), hand_n=(-15, 3), hand_f=(13, -4), sword=196)
 RUNARM = {"hand_n": (-14, 6), "sword": 182}
 
@@ -36,7 +36,7 @@ def gait(t, stride, lift, height, bob, lean, step_part, swing, base):
 
 def breathe(t):
     s, late = math.sin(2 * math.pi * t), math.sin(2 * math.pi * t - 0.9)
-    return P(hip=(0.3 * s, 25.6 + 0.9 * s), lean=2 - 1.5 * s, head=(0, 0.5 * late), hand_n=(-11 - 0.6 * late, 13 - 1.0 * late), hand_f=(13 + 0.5 * late, 5 - 1.2 * late), sword=168 + 3 * late,
+    return P(hip=(0.3 * s, 28.4 + 0.7 * s), lean=2 - 1.5 * s, head=(0, 0.5 * late), hand_n=(-11 - 0.6 * late, 13 - 1.0 * late), hand_f=(13 + 0.5 * late, 5 - 1.2 * late), sword=168 + 3 * late,
              face="shut" if 0.60 < t < 0.70 else "calm")
 
 
@@ -61,7 +61,8 @@ MOVES = {
     "slash_2": {"fps": 16, "loop": False, "wind": (-12, -4), "n": 8, "keys": [
         (0, P(hip=(-2, 21), lean=12, hand_n=(-9, 16), hand_f=(10, 8), sword=128)), (1, P(hip=(-3, 20), lean=14, hand_n=(-11, 15), hand_f=(10, 8), sword=136)),
         (2, P(hip=(5, 25), lean=2, hand_n=(15, -11), hand_f=(-10, 8), sword=-52, foot_f=(18, 0, 0), foot_n=(-13, 0, 24), face="shout")),
-        (4, P(hip=(5, 26), lean=-6, hand_n=(8, -18), hand_f=(-11, 9), sword=-98, foot_f=(18, 0, 0), foot_n=(-13, 0, 24))), (7, P())],
+        (4, P(hip=(5, 26), lean=-6, hand_n=(8, -18), hand_f=(-11, 9), sword=-98, foot_f=(18, 0, 0), foot_n=(-13, 0, 24))),
+        (5, P(hip=(3, 26), lean=-4, hand_n=(-8, -15), sword=-140, foot_f=(16, 0, 0))), (6, P(hip=(1, 26), lean=0, hand_n=(-15, 2), sword=-172)), (7, P(sword=-192))],
         "fx": {2: ("arc", 118, -50, 47), 3: ("arc", 10, -78, 47)}},
     "slash_3": {"fps": 16, "loop": False, "wind": (-12, -4), "n": 11, "keys": [
         (0, P(hip=(-4, 18), lean=10, hand_n=(-12, 8), hand_f=(6, 12), sword=170)), (2, P(hip=(-3, 29), lean=-16, hand_n=(-6, -18), hand_f=(3, -17), sword=-158, foot_n=(-11, 0, 0), foot_f=(10, 6, -14))),
@@ -69,7 +70,7 @@ MOVES = {
         (4, P(hip=(9, 17), lean=32, hand_n=(16, 9), hand_f=(11, 13), sword=22, foot_f=(24, 0, 0), foot_n=(-15, 0, 36), face="shout")),
         (6, P(hip=(10, 15), lean=36, hand_n=(14, 13), hand_f=(10, 15), sword=30, foot_f=(24, 0, 0), foot_n=(-15, 0, 36))), (10, P())],
         "fx": {4: ("arc", -150, 26, 52), 5: ("arc", -50, 34, 52)}},
-    "dash": {"fps": 16, "loop": False, "wind": (-32, -8), "calm": (-15, -4), "n": 7, "keys": [
+    "dash": {"fps": 16, "loop": False, "wind": (-36, -3), "calm": (-22, -4), "n": 7, "keys": [
         (0, P(LOW, lean=24, hip=(-2, 18))), (1, P(hip=(6, 19), lean=44, hand_n=(-18, 2), hand_f=(-10, 11), sword=184, foot_n=(-22, 6, 62), foot_f=(16, 5, 8))),
         (4, P(hip=(6, 18), lean=46, hand_n=(-18, 1), hand_f=(-11, 10), sword=182, foot_n=(-22, 7, 66), foot_f=(17, 4, 4))), (5, P(LOW, lean=8, hip=(-2, 18), foot_f=(18, 0, -10))), (6, P(lean=0, hip=(-1, 23)))]},
     "parry": {"fps": 14, "loop": False, "wind": (-13, -5), "n": 6, "keys": [
