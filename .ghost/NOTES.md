@@ -28,6 +28,8 @@ One sheet with idle, walk, run, jump, fall, land, three cuts, dash, parry, shoot
 - art/hero.png
 - art/lamp.json
 - art/lamp.png
+- art/pixel/kaia.png
+- art/pixel/preview.gif
 - art/watch.json
 - art/watch.png
 - design/MEDIA_PROMPTS.md

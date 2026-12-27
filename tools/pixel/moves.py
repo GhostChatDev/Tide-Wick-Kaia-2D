@@ -70,7 +70,7 @@ MOVES = {
         (4, P(hip=(9, 17), lean=32, hand_n=(16, 9), hand_f=(11, 13), sword=22, foot_f=(24, 0, 0), foot_n=(-15, 0, 36), face="shout")),
         (6, P(hip=(10, 15), lean=36, hand_n=(14, 13), hand_f=(10, 15), sword=30, foot_f=(24, 0, 0), foot_n=(-15, 0, 36))), (10, P())],
         "fx": {4: ("arc", -150, 26, 52), 5: ("arc", -50, 34, 52)}},
-    "dash": {"fps": 16, "loop": False, "wind": (-36, -3), "calm": (-22, -4), "n": 7, "keys": [
+    "dash": {"fps": 16, "loop": False, "wind": (-62, -17), "calm": (-30, -8), "n": 7, "keys": [
         (0, P(LOW, lean=24, hip=(-2, 18))), (1, P(hip=(6, 19), lean=44, hand_n=(-18, 2), hand_f=(-10, 11), sword=184, foot_n=(-22, 6, 62), foot_f=(16, 5, 8))),
         (4, P(hip=(6, 18), lean=46, hand_n=(-18, 1), hand_f=(-11, 10), sword=182, foot_n=(-22, 7, 66), foot_f=(17, 4, 4))), (5, P(LOW, lean=8, hip=(-2, 18), foot_f=(18, 0, -10))), (6, P(lean=0, hip=(-1, 23)))]},
     "parry": {"fps": 14, "loop": False, "wind": (-13, -5), "n": 6, "keys": [
