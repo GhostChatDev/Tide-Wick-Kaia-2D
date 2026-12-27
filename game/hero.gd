@@ -12,6 +12,11 @@ var there: bool = false                 # has won: nothing hurts any more
 var gun := GameGun.new(GameData.GUN)
 var broken_foe: GameFoe = null          # the one Last Light would end now
 var _perfect: bool = false              # this dodge has been perfect already
+var _shot_at: int = -1000               # step of the last shot
+var _drew: bool = false                 # that shot came straight out of the holster
+
+const SHOT_SHOWS: int = 12              # steps a shot is shown
+const HOLSTER_STEPS: int = 20           # then, if she stands still, the revolver goes back. Only a picture: she may do anything meanwhile
 
 
 func _init() -> void:
@@ -173,7 +178,9 @@ func shoot(charged: bool) -> void:
 	var from := muzzle()
 	ActShots.current.fire(ActBox.HERO, from, aim * float(shot_data.speed), shot_data)
 	gun_wait = data.every
-	shoot_t = SHOOT_POSE if charged else 12
+	shoot_t = SHOOT_POSE if charged else SHOT_SHOWS
+	_drew = steps - _shot_at > SHOOT_POSE + HOLSTER_STEPS
+	_shot_at = steps
 	if not on_floor:
 		vel.y = minf(vel.y, -float(data.air_rise) * (1.6 if charged else 1.0))
 		_cut = false
@@ -220,10 +227,14 @@ func state() -> Dictionary:
 		var clip := "shoot_up" if aim.y < -0.35 else ("shoot_down" if aim.y > 0.35 else "shoot")
 		if not on_floor:
 			clip = "shoot_air" if absf(aim.y) <= 0.35 else clip
+		elif _drew and clip == "shoot":
+			clip = "shoot_first"
 		if shows(clip):
 			s.clip = clip
 			s.phase = "active"
-			s.t = clampf(1.0 - float(shoot_t) / 12.0, 0.0, 1.0)
+			s.t = clampf(1.0 - float(shoot_t) / SHOT_SHOWS, 0.0, 1.0)
+	elif s.clip == "idle" and steps - _shot_at <= SHOOT_POSE + HOLSTER_STEPS and shows("holster"):
+		s.merge({"clip": "holster", "phase": "active", "t": clampf(float(steps - _shot_at - SHOT_SHOWS) / HOLSTER_STEPS, 0.0, 1.0)}, true)
 	s.charge = gun.charged_part()
 	return s
 

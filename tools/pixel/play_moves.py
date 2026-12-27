@@ -86,6 +86,8 @@ LINKS = {
     "hurt": {"stun": R("hurt", 0, 4)},
     "ko": {"stun": R("defeat", 0, 8)},
     "shoot": {"active": R("shoot", 5, 8)},
+    "shoot_first": {"active": R("shoot", 3, 3) + R("shoot", 5, 8)},             # out of the holster, then the same shot
+    "holster": {"active": R("shoot", 9, 13)},                                   # once round the finger and away
     "shoot_up": {"active": R("shoot_up", 0, 3)},
     "shoot_down": {"active": R("shoot_down", 0, 3)},
     "shoot_air": {"active": R("shoot_air", 0, 3)},
