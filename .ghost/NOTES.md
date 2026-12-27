@@ -3,31 +3,42 @@
 Written by Ghost Code from the task's records after each save.
 
 ## Goal
-Kaia uses a flat pixel-art design matching the reference palette and diagonal leap; her face is larger and more detailed than the current sprite; Python/Blender/Godot checks pass; the result is committed and remaining limits are stated
+One sheet with idle, walk, run, jump, fall, land, three cuts, dash, parry, shoot, hurt and defeat; chunky pixels, flat colours and no outline like the pin; cloak and hair swing in every move; nothing is cut off at a cell edge; loops close without a jump; it loads in Godot; you get the sheet and a mo
 
 ## Done
-- Study the uploaded reference and current Kaia files
-- Redraw Kaia in the flat pixel-art style with a better face
-- Build and review a leap animation preview
+- (nothing was ticked off yet when this was saved)
 
 ## Left
-- Run Godot import and relevant checks (in progress: its work so far is in this save, not checked yet)
-- Commit the finished work and state its limits
+- Drawing tool: pixel shapes, face, cloak and hair that swing (in progress: its work so far is in this save, not checked yet)
+- Moves: poses for all 14 animations
+- Look at it beside the pin, fix the weakest parts
+- Sheet, frame list, Godot file, moving preview; test that it loads
+- Save it to the pull request and hand over the downloads
 
 ## Decisions
-- Keep the existing painted-cartoon direction and current milestone scope.
-- One new reference image is enough; reuse it for any later matching art.
-- Use the existing render pipeline rather than replacing it.
+- About 6 heads high comes mostly from a smaller head and slimmer shapes, so sword reach, hit boxes and timing do not move
+- No new story and no other game changes: Tidewick already has its story, and this job is Kaia's look
+- PRODUCT.md, DESIGN.md and AGENTS.md still describe the old wine jacket, so I update only those lines to the indigo robe
+- docs/indigo/art/kaia_target.jpg is not in this repository, so I build from your 6 written points until you add it; I will not make up a target or claim a match
 
 ## Files touched
+- art/back/far.png
+- art/back/sky.png
 - art/hero.json
 - art/hero.png
 - art/lamp.json
 - art/lamp.png
+- art/pixel/kaia.png
+- art/pixel/preview.gif
 - art/watch.json
 - art/watch.png
 - design/MEDIA_PROMPTS.md
-- design/reference.jpg
-- game/hero_body.gd
-- ghost-scratch/make_hero_gif.py
+- design/kaia-rain-design.png
+- game/rain.gd
+- game/room.gd
+- tools/backdrop.py
+- tools/pixel/body.py
+- tools/pixel/figure.py
+- tools/pixel/make_kit.py
+- tools/pixel/moves.py
 - tools/render3d.py

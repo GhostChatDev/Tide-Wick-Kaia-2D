@@ -29,3 +29,6 @@ using the **same Python interpreter that runs the renderer**, for example:
 
 Run this from the project folder. A frame preview does not require `rectpack`.
 After baking, import the assets with `godot --headless --import`.
+
+---
+<img src="https://ghostchat.tech/icons/ghost-code-dev-px.png" width="20" height="20" alt="" align="top"> Built by [Ghost Code Dev](https://ghostchat.tech)

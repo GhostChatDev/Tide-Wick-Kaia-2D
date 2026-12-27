@@ -41,6 +41,7 @@ func _init() -> void:
 	var floor_line := float(map.rows * GameData.TILE - 2 * GameData.TILE)
 	add_child(GameDrips.new(camera, floor_line))
 	add_child(GameWater.new(camera, floor_line))
+	add_child(GameRain.new(camera))
 	view3d = GameDodgeView.new(camera, backdrop)
 	add_child(view3d)
 

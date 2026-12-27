@@ -6,9 +6,9 @@ extends RefCounted
 ##   godot --headless --import
 
 const RAMPS: Dictionary = {
-	"air": ["#0b0c1a", "#121829", "#1a263a", "#243a4c", "#31525e", "#477072", "#6c9488", "#a8bc9c", "#dcd8b0", "#f4e8c0"],      # the stone of the hall; the light in the air
-	"sun": ["#4a2440", "#8a3c44", "#cc6434", "#f89c3c", "#ffd05c", "#fff0b8"],                                                   # the sunset on everybody, and lamp light
-	"cloth": ["#0a1c24", "#10333a", "#1a5254", "#2c7a6c", "#52a888"]}                                                            # the weeds that hang
+	"air": ["#3a3a5a", "#4a4a6a", "#5a5a7c", "#6a6a8c", "#7a7a9c", "#8a8abc", "#9aa0c2", "#c2c4d0", "#d8d4cc", "#f4e8c0"],      # painterly blue-grey stone
+	"sun": ["#6a6ca8", "#8a8bc8", "#aab0cb", "#d8c8a0", "#ffeaa0", "#fff6d0"],                                                   # pale rainy light, and lamp light
+	"cloth": ["#2a3a4a", "#3a4a5c", "#4a5a6e", "#5a6a7e", "#7a8a9c"]}                                                            # the weeds that hang
 const TILE: int = GameData.TILE
 const GROUND: int = 2 * TILE                 # so much of the picture lies under the feet
 

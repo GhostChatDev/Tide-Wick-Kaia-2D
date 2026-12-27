@@ -70,16 +70,34 @@ func _logo(at: Vector2, text: String, k: int, col: Dictionary) -> void:
 			x += (rows[0].length() + 1) * k
 
 
+## A rounded, gold-trimmed panel in the painterly reference style.
+func _panel(at: Vector2, size: Vector2, fill: Color, trim: Color) -> void:
+	var r := 5.0
+	draw_rect(Rect2(at + Vector2(1, 1), size), fill)
+	draw_circle(at + Vector2(r, r), r, fill)
+	draw_circle(at + Vector2(size.x - r, r), r, fill)
+	draw_circle(at + Vector2(r, size.y - r), r, fill)
+	draw_circle(at + Vector2(size.x - r, size.y - r), r, fill)
+	draw_rect(Rect2(at.x + r, at.y, size.x - 2.0 * r, 2.0), trim)
+	draw_rect(Rect2(at.x + r, at.y + size.y - 2.0, size.x - 2.0 * r, 2.0), trim)
+	draw_rect(Rect2(at.x, at.y + r, 2.0, size.y - 2.0 * r), trim)
+	draw_rect(Rect2(at.x + size.x - 2.0, at.y + r, 2.0, size.y - 2.0 * r), trim)
+
+
 func _health(col: Dictionary) -> void:
 	var hero := game.room.hero
-	draw_rect(Rect2(9, 9, hero.feel.max_hp * 8 + 2, 9), col.line)
+	var wide := hero.feel.max_hp * 8 + 2
+	_panel(Vector2(6, 6), Vector2(wide + 4, 18), Color(0.10, 0.11, 0.22, 0.82), col.gold)
+	draw_rect(Rect2(10, 10, wide, 9), col.line)
 	draw_rect(Rect2(10, 10, hero.hp * 8, 7), col.health if hero.hp > 3 or game.clock / 8 % 2 == 0 else col.danger)
 	for i in range(1, hero.feel.max_hp):
 		draw_rect(Rect2(10 + i * 8 - 1, 10, 1, 7), col.line)
+	_big(Vector2(12 + wide * 0.5, 13), str(hero.hp), 1.0, Color.WHITE)
 
 
 ## Six lamp-glass rounds; while the drum is open a bar with the glint on it.
 func _drum(col: Dictionary, gun: GameGun) -> void:
+	_panel(Vector2(6, 26), Vector2(int(gun.data.rounds) * 9 + 10, 12), Color(0.10, 0.11, 0.22, 0.82), col.gold)
 	for i in int(gun.data.rounds):
 		var at := Vector2(12 + i * 9, 27)
 		draw_circle(at, 4.0, col.line)
@@ -101,7 +119,7 @@ func _rank(col: Dictionary, picture: Vector2) -> void:
 		return
 	var rank := style.rank()
 	var colour: Color = col.gold if rank in ["A", "S"] else col.ink
-	draw_rect(Rect2(picture.x - 48, 32, 48, 52), Color(col.line, 0.72))        # the sunset behind is bright
+	_panel(Vector2(picture.x - 48, 32), Vector2(48, 52), Color(0.10, 0.11, 0.22, 0.72), col.gold)
 	_big(Vector2(picture.x - 24, 36), rank, 4.0 if rank == "S" else 3.0, colour)
 	draw_rect(Rect2(picture.x - 44, 64, 40, 3), col.line)
 	draw_rect(Rect2(picture.x - 44, 64, 40.0 * clampf(style.points / float(GameData.STYLE.most), 0.0, 1.0), 2), colour)

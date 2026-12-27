@@ -9,8 +9,8 @@ const PICTURE: Vector2i = Vector2i(480, 270)        # after a change bake the pl
 ## Of the words and marks. Those of Kaia, the foes and the place stand in hero_body.gd, watch_body.gd, lamp_body.gd and place.gd.
 ## Red means danger and nothing else.
 const COLOURS: Dictionary = {
-	"light": Color("#ffe2a0"), "gold": Color("#ffd15c"), "line": Color("#10142a"), "ink": Color("#f4f0e0"), "soft": Color("#8fb4bc"), "health": Color("#f2e6c8"),
-	"danger": Color("#ff4f64"), "wick": Color("#6fc3ff"), "posture": Color("#ffb347"),
+	"light": Color("#fff2c4"), "gold": Color("#d8b860"), "line": Color("#22223a"), "ink": Color("#f4f0e0"), "soft": Color("#aab0cb"), "health": Color("#7ac86a"),
+	"danger": Color("#ff4f64"), "wick": Color("#4ac8c8"), "posture": Color("#e8d84a"),
 }
 
 # --------------------------------------------------------------------------------------------- Kaia
@@ -22,6 +22,8 @@ const SIZE: float = 1.3
 const HD: int = 2
 ## Kaia has more animation frames; this keeps her entire sheet within a phone's 4096 px texture limit.
 const HERO_HD: float = 1.8
+## Kaia as the player sees her is pixel art (tools/pixel/make_play.py): one pixel of the art is 1.5 px of the game.
+const PIXEL_HD: float = 1.0 / 1.5
 
 ## The hero: all numbers of this preset (kit/action/act_feel.gd shows them), and here those that you want different. Every name of ActFeel may stand here.
 ## chain: X, X, X. air_chain: the same in the air. specials: "up" (up + X), "crouch" (down + X), "dash" (X in a dodge), "air_up", "air_down".
@@ -113,7 +115,7 @@ const STYLE: Dictionary = {
 
 ## The light that a blade, a hit and a dodge leave: FxStyle (kit/feel/fx_style.gd). Five colours each, dark to light. signature: the blow that gets all.
 const FEEL: Dictionary = {
-	"blade": ["1d2a5e", "3f6fb8", "86c4ec", "dcf6ff", "ffffff"], "ghost": ["4f86b8", "3a5f8c", "2f4a72"], "signature": ["last_light", "final"],
+	"blade": ["5a6a8a", "8aa0bc", "c8d8e8", "f0f8ff", "ffffff"], "ghost": ["8aa0bc", "6a7a9c", "4a5a7c"], "signature": ["last_light", "final"],
 }
 
 # --------------------------------------------------------------------------------------------- Foes and the fight
