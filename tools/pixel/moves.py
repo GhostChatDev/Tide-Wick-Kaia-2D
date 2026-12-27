@@ -51,7 +51,7 @@ def breathe(t):
 MOVES = {
     "idle": {"fps": 10, "loop": True, "wind": (-13, -5), "n": 12, "live": breathe},
     "walk": {"fps": 12, "loop": True, "wind": (-14, -4), "n": 10, "live": lambda t: gait(t, 11, 5, 25, 0.9, 6, 0.60, 4, P(hand_n=(13, 11), sword=-24))},
-    "run": {"fps": 15, "loop": True, "wind": (-21, -7), "n": 10, "live": lambda t: gait(t, 17, 12, 24.5, 2.0, 20, 0.38, 11, P(ONE, **RUNARM))},
+    "run": {"fps": 15, "loop": True, "wind": (-21, -7), "n": 10, "live": lambda t: gait(t, 17, 12, 24.5, 2.0, 20, 0.38, 11, P(ONE, open=True, **RUNARM))},
     "jump": {"fps": 14, "loop": False, "wind": (-10, 9), "n": 6, "keys": [
         (0, P(LOW, hip=(0, 16))), (1, P(AIR, hip=(1, 30), lean=6, foot_n=(-9, 0, 62), foot_f=(4, 3, 40), hand_f=(9, -14), hand_n=(-12, 10), sword=-220)),
         (3, P(AIR, hip=(1, 36), foot_n=(-10, 10, 60), foot_f=(9, 20, 10), hand_f=(12, -10))), (5, AIR)]},
@@ -62,7 +62,7 @@ MOVES = {
         (5, P(hip=(1, 20), hand_n=(9, 2), sword=-68)), (6, STAND)]},
     "slash_1": {"fps": 16, "loop": False, "wind": (-12, -4), "n": 8, "keys": [
         (0, P(hip=(-3, 22), lean=-6, hand_n=(-3, -12), sword=-118)), (1, P(hip=(-4, 21), lean=-10, hand_n=(-6, -14), sword=-132)),
-        (2, P(hip=(5, 21), lean=16, hand_n=(17, 4), sword=28, foot_f=(20, 0, 0), foot_n=(-16, 0, 18), face="shout")),
+        (2, P(hip=(5, 21), lean=12, hand_n=(18, 9), sword=28, foot_f=(20, 0, 0), foot_n=(-16, 0, 18), face="shout")),
         (4, P(hip=(6, 20), lean=20, hand_n=(13, 13), sword=70, foot_f=(20, 0, 0), foot_n=(-16, 0, 18))), (7, P())],
         "fx": {2: ("arc", -118, 30, 47), 3: ("arc", -20, 50, 47)}},
     "slash_2": {"fps": 16, "loop": False, "wind": (-12, -4), "n": 8, "keys": [

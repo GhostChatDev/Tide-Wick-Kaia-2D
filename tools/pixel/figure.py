@@ -117,7 +117,7 @@ def hair(c, line):
 def skirt(c, j, cloth, p):
     hip, up, side = j["hip"], j["up"], j["side"]
     kn, kf = j["knee_n"], j["knee_f"]
-    y = min(GROUND - 9, max(kn[1], kf[1]) + 9 - cloth.hem[1])
+    y = min(GROUND - 9, max(kn[1], kf[1]) + (1 if p.get("open") else 9) - cloth.hem[1])      # open: she runs, the robe flies up off her shins
     y = max(y, hip[1] + 13)
     pull = cloth.hem[0] - hip[0]
     back = min(kn[0], kf[0], hip[0] - 3) - 7 + pull * 0.8
@@ -171,7 +171,7 @@ def draw(p, cloth, fx=None):
     near_skirt = skirt(c, j, cloth, p)
     leg(c, j, "f")
     foot(c, p, j, "f")
-    kicks = p["foot_n"][1] > 15 and p["foot_n"][0] > 0              # a leg that comes up in front parts the robe
+    kicks = p["foot_n"][0] > 0 and (p["foot_n"][1] > 15 or p.get("open", False))              # a leg that comes up in front parts the robe
     if kicks:
         near_skirt()
     leg(c, j, "n")
