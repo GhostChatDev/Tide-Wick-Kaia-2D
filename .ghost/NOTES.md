@@ -3,18 +3,17 @@
 Written by Ghost Code from the task's records after each save.
 
 ## Goal
-Hair, robe, face, body and holster each score 9 or more, or the report says which do not after 6 rounds; the ponytail reaches her waist and swings in run, jump and landing; the robe reads as an open robe below the knees with leggings and brown shoes visible; the holster and revolver show at her hip;
+One sheet with idle, walk, run, jump, fall, land, three cuts, dash, parry, shoot, hurt and defeat; chunky pixels, flat colours and no outline like the pin; cloak and hair swing in every move; nothing is cut off at a cell edge; loops close without a jump; it loads in Godot; you get the sheet and a mo
 
 ## Done
 - (nothing was ticked off yet when this was saved)
 
 ## Left
-- Compare pull request #3 with my unsaved model edit, keep the better base, list what is missing (in progress: its work so far is in this save, not checked yet)
-- tools/render3d.py and the Kaia model files: finish hair, robe, face, body, holster, real light and shadow
-- game/hero_body.gd: waist-long ponytail and cloth that swing; moves and timing untouched
-- Preview, score five parts, fix the weakest; 6 rounds at most
-- Paint hero, watch and lamp, import, full check; film and look at the six moves, fix faults
-- Update look notes and lessons, open the pull request with side by side picture and all scores
+- Drawing tool: pixel shapes, face, cloak and hair that swing (in progress: its work so far is in this save, not checked yet)
+- Moves: poses for all 14 animations
+- Look at it beside the pin, fix the weakest parts
+- Sheet, frame list, Godot file, moving preview; test that it loads
+- Save it to the pull request and hand over the downloads
 
 ## Decisions
 - About 6 heads high comes mostly from a smaller head and slimmer shapes, so sword reach, hit boxes and timing do not move
@@ -36,4 +35,8 @@ Hair, robe, face, body and holster each score 9 or more, or the report says whic
 - game/rain.gd
 - game/room.gd
 - tools/backdrop.py
+- tools/pixel/body.py
+- tools/pixel/figure.py
+- tools/pixel/make_kit.py
+- tools/pixel/moves.py
 - tools/render3d.py
